@@ -17,3 +17,7 @@ blinc_layout.workspace = true
 blinc_theme.workspace = true
 blinc_recorder = { workspace = true, features = ["headless"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
+
+[dev-dependencies]
+# The conformance rows every engine passes (local head of fs-core-engine until it is released).
+fs-core-engine-kit = { path = "../../../fs-core-engine/crates/fs-core-engine-kit" }
