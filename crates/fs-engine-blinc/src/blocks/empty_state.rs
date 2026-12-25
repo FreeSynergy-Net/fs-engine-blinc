@@ -9,18 +9,10 @@ use blinc_layout::text;
 use fs_core_component::empty_state::{EmptyState, MOST_ACTIONS};
 use fs_core_engine_contract::{Node, SceneRefusal, SlotValue};
 
+use super::{list_of, text_of};
+
 /// The parts this drawer sets as classes (every one must be a part of the block).
 pub const PARTS_USED: [&str; 5] = ["root", "icon", "title", "text", "action"];
-
-fn text_of(node: &Node, slot: &str) -> Option<String> {
-    node.slots
-        .iter()
-        .find(|s| s.name.as_str() == slot)
-        .and_then(|s| match &s.value {
-            SlotValue::Text(t) => Some(t.as_str().to_owned()),
-            _ => None,
-        })
-}
 
 /// The values the node carries.
 pub fn values(node: &Node) -> EmptyState {
@@ -32,15 +24,10 @@ pub fn values(node: &Node) -> EmptyState {
             SlotValue::Picture(p) => Some(p.as_str().to_owned()),
             _ => None,
         });
-    let actions = node
-        .slots
+    let actions = list_of(node, "activate")
         .iter()
-        .find(|s| s.name.as_str() == "activate")
-        .map(|s| match &s.value {
-            SlotValue::List(items) => items.iter().filter_map(|i| text_of(i, "label")).collect(),
-            _ => Vec::new(),
-        })
-        .unwrap_or_default();
+        .filter_map(|item| text_of(item, "label"))
+        .collect();
     EmptyState {
         icon,
         title: text_of(node, "title").unwrap_or_default(),

@@ -1,6 +1,6 @@
 [package]
 name = "fs-engine-blinc"
-description = "FreeSynergy engine on Blinc: draws the scene of the compositor (EngineDraw) with the block drawers of fs-core-blocks"
+description = "FreeSynergy engine on Blinc: draws the scene of the compositor (EngineDraw) with the Blinc drawers of the blocks of fs-core-component"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,14 +9,14 @@ rust-version.workspace = true
 publish = false
 
 [dependencies]
-# The one engine contract (local head of fs-core-engine until it is released).
-fs-core-engine-contract = { path = "../../../fs-core-engine/crates/fs-core-engine-contract" }
-fs-core-component = { path = "../../../fs-core-component/crates/fs-core-component" }
+# The one engine contract and the engine-free blocks (not released yet: local builds override them by path in an uncommitted config).
+fs-core-engine-contract = { version = "0.1.0", registry = "freesynergy" }
+fs-core-component = { version = "0.0.1", registry = "freesynergy" }
 blinc_layout.workspace = true
 blinc_theme.workspace = true
 blinc_recorder = { workspace = true, features = ["headless"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 
 [dev-dependencies]
-# The conformance rows every engine passes (local head of fs-core-engine until it is released).
-fs-core-engine-kit = { path = "../../../fs-core-engine/crates/fs-core-engine-kit" }
+# The conformance rows every engine passes.
+fs-core-engine-kit = { version = "0.1.0", registry = "freesynergy" }
