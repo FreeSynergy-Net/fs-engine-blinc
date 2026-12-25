@@ -57,7 +57,11 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
 
     fn draw(&self, target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {
         let scene = scene.scene();
-        let root = div().child(self.element(&scene.root)?);
+        let mut root = div().child(self.element(&scene.root)?);
+        // the trusted layer last: above the whole client tree, with drawers no client block name can reach
+        for surface in crate::trusted::surfaces(&scene.trusted) {
+            root = root.child(surface);
+        }
         let geometry = scene.root.geometry;
         let (width, height) = (geometry.width(), geometry.height());
         if width > MAX_SIDE || height > MAX_SIDE {

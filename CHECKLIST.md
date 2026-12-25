@@ -2,7 +2,9 @@
 
 - [x] 26.12. `BlincEngine` implements `EngineDraw`: scene check, drawers found by block name, `block-unsupported` for a block without a drawer, the raster behind a port.
 - [x] 26.12. The Blinc raster (element to a PNG frame, offscreen) behind the `Raster` port (`BlincRaster`; without a graphics adapter it answers `Unavailable`).
-- [ ] 26.12. The trusted layer (frame with program identity, AI mark, safe zone, door prompt) drawn last with built-in drawers that no client block can address.
+- [x] 26.12. The trusted layer (frame with the program name, AI mark, safe zone, vault or door prompt) is drawn last with built-in drawers that no block name can reach; a layer is never dropped. Open: the real look of the frame and the prompt (today a plain bar and a titled box).
 - [ ] 26.12. Gestures: input events aimed at a node id (`SceneEvent`), delivered by `deliver`.
 - [ ] 26.12. The other blocks (`form-field`, `select`, `table`, `detail-page`, `grid`) as their values arrive in `fs-core-component`.
 - [ ] 26.12. The dependencies on `fs-core-engine-contract`, `fs-core-engine-kit` and `fs-core-component` are version dependencies on the index; until those are released the lock and the CI cannot resolve them.
+- [ ] 26.12. Card: follow upstream Blinc (the mirror tag is 11 commits behind upstream main): a new mirror tag on an upstream commit, then re-run the rows.
+- [ ] 26.12. Card: a runner with a graphics adapter sets `FS_REQUIRE_GRAPHICS=1`, so the pixel rows can never be silently skipped there.

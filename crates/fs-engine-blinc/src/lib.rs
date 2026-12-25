@@ -1,11 +1,11 @@
 //! `fs-engine-blinc`: the 2D engine of the compositor on Blinc. It implements `EngineDraw`: it checks the scene, builds one element
-//! per client node with the drawer of its block and answers the frame.
+//! per client node with the drawer of its block, draws the trusted layer last with its own built-in drawers and answers the frame.
 //! The engine reads no record, calls no module and decides no action: a gesture goes back as a [`SceneEvent`] aimed at a node id.
 //!
 //! Blocks drawn today: `empty-state`, `board`, `board-column`, `board-card` and `text` (the blocks the cases of the first goal use); the
 //! other blocks of `fs-core-component` join one by one. The raster step (element to frame) is a port ([`Raster`]); the Blinc raster
-//! draws the pixels. The trusted layer (frame, AI mark, safe zone) is NOT drawn yet: it is a card, and until it is done an engine frame
-//! shows the client tree only.
+//! draws the pixels. The trusted layer (frame with the program name, the AI mark, the safe zone, the vault or door prompt) is drawn LAST
+//! above the client tree with built-in drawers that no block name can reach; a layer is never dropped.
 //!
 //! Pattern: Adapter (scene in, Blinc element out) with a Registry of drawers found by block name.
 
@@ -19,6 +19,7 @@ mod blocks;
 mod drawers;
 mod engine;
 mod raster;
+mod trusted;
 
 pub use drawers::{Drawer, Drawers};
 pub use engine::BlincEngine;
@@ -33,4 +34,5 @@ pub mod blocks_parts {
     pub use crate::blocks::empty_state::PARTS_USED as EMPTY_STATE;
     pub use crate::blocks::empty_state::draw_values as draw_empty_state;
     pub use crate::blocks::text::{PARTS_USED as TEXT, draw_values as draw_text, style_of};
+    pub use crate::trusted::surfaces as trusted_surfaces;
 }
