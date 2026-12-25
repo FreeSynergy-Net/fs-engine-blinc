@@ -17,4 +17,4 @@ mod raster;
 
 pub use drawers::{Drawer, Drawers};
 pub use engine::BlincEngine;
-pub use raster::{Raster, RasterFault};
+pub use raster::{BlincRaster, Raster, RasterFault};

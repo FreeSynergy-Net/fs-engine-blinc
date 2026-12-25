@@ -13,6 +13,7 @@ rust-version = "1.95"
 [workspace.dependencies]
 blinc_core = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5", version = "0.6.0" }
 blinc_layout = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5", version = "0.6.0" }
+blinc_recorder = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5", version = "0.6.0" }
 blinc_theme = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5", version = "0.6.0" }
 
 # Local heads of the neighbours until they are released (build against them, no waiting for the index).
