@@ -1,7 +1,7 @@
 //! Tests: the Blinc raster draws an element to a PNG of the asked size; without a graphics adapter it says so and draws nothing.
 
 use blinc_layout::div::div;
-use fs_core_compositor_scene::FrameFormat;
+use fs_core_engine_contract::FrameFormat;
 use fs_engine_blinc::{BlincRaster, Raster, RasterFault};
 
 #[test]

@@ -1357,7 +1357,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-core-compositor-scene"
+name = "fs-core-engine-contract"
 version = "0.1.0"
 dependencies = [
  "fs-kernel-types",
@@ -1372,7 +1372,7 @@ dependencies = [
  "blinc_theme",
  "fs-core-block-empty-state",
  "fs-core-blocks-model",
- "fs-core-compositor-scene",
+ "fs-core-engine-contract",
  "image",
 ]
 

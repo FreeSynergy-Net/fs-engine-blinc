@@ -9,8 +9,8 @@ rust-version.workspace = true
 publish = false
 
 [dependencies]
-# The draw contract below the compositor (local head 1a68248d of the compositor repository until it is released).
-fs-core-compositor-scene = { path = "../../../../scene-1a68/crates/fs-core-compositor-scene" }
+# The one engine contract (local head of fs-core-engine until it is released).
+fs-core-engine-contract = { path = "../../../fs-core-engine/crates/fs-core-engine-contract" }
 fs-core-blocks-model = { path = "../../../fs-core-blocks/crates/fs-core-blocks-model" }
 fs-core-block-empty-state = { path = "../../../fs-core-blocks/crates/fs-core-block-empty-state" }
 blinc_layout.workspace = true
