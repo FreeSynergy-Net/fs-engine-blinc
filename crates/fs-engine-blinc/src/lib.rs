@@ -11,6 +11,7 @@
 #![warn(clippy::pedantic)]
 #![allow(clippy::must_use_candidate)]
 
+mod blocks;
 mod drawers;
 mod engine;
 mod raster;
@@ -18,3 +19,9 @@ mod raster;
 pub use drawers::{Drawer, Drawers};
 pub use engine::BlincEngine;
 pub use raster::{BlincRaster, Raster, RasterFault};
+
+/// What the tests of the drawers need to see (the drawers themselves are found through [`Drawers`]).
+pub mod blocks_parts {
+    pub use crate::blocks::empty_state::PARTS_USED as EMPTY_STATE;
+    pub use crate::blocks::empty_state::draw_values as draw_empty_state;
+}

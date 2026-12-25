@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use blinc_layout::div::Div;
 use fs_core_engine_contract::{BlockName, Node, SceneCode, SceneRefusal, refuse};
 
-use crate::engine::empty_state;
+use crate::blocks::empty_state;
 
 /// The drawer of one block.
 pub type Drawer = fn(&Node) -> Result<Div, SceneRefusal>;
@@ -23,7 +23,7 @@ impl Drawers {
     pub fn first_light() -> Self {
         let mut all = Self::default();
         all.by_block
-            .insert("empty-state".to_owned(), empty_state as Drawer);
+            .insert("empty-state".to_owned(), empty_state::draw as Drawer);
         all
     }
 
