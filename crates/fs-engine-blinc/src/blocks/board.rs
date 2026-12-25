@@ -10,7 +10,7 @@ use blinc_layout::text;
 use fs_core_component::board::{BoardCard, CardMarks};
 use fs_core_engine_contract::{Node, SceneRefusal};
 
-use super::{flag_of, list_of, number_of, text_of};
+use super::read::{flag_of, list_of, number_of, text_of};
 
 /// The parts the board drawer sets as classes.
 pub const BOARD_PARTS_USED: [&str; 2] = ["root", "notice"];

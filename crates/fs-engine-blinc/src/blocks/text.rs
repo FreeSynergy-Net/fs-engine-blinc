@@ -7,7 +7,7 @@ use blinc_layout::text as run;
 use fs_core_component::text::{Text, TextStyle};
 use fs_core_engine_contract::{Node, SceneCode, SceneRefusal, refuse};
 
-use super::text_of;
+use super::read::text_of;
 
 /// The parts the drawer sets as classes.
 pub const PARTS_USED: [&str; 1] = ["run"];
