@@ -6,5 +6,6 @@ pub mod board;
 pub mod empty_state;
 pub mod grid;
 mod read;
+pub mod select;
 pub mod table;
 pub mod text;
