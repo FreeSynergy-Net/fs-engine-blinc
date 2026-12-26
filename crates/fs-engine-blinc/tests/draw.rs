@@ -47,6 +47,7 @@ fn the_capabilities_name_exactly_the_registered_blocks() {
     assert_eq!(
         blocks,
         [
+            "app-window",
             "board",
             "board-card",
             "board-column",
