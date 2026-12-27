@@ -177,7 +177,7 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
         // a target the engine has not seen gets its (empty) queue now, so a later `forget` has something to drop
         self.queues().entry(target).or_default();
         self.raster
-            .render(root, width, height, FrameFormat::Png)
+            .render(target, root, width, height, FrameFormat::Png)
             .map_err(|fault| match fault {
                 RasterFault::Unavailable => refuse(SceneCode::EngineFailed),
                 _ => refuse(SceneCode::SizeUnsupported)
@@ -206,6 +206,7 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
 
     fn forget(&self, target: DrawTarget) {
         self.queues().remove(&target);
+        self.raster.forget(target);
     }
 }
 

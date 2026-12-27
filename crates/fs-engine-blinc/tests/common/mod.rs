@@ -15,6 +15,7 @@ pub struct FakeRaster;
 impl Raster for FakeRaster {
     fn render(
         &self,
+        _target: fs_core_engine_contract::DrawTarget,
         _root: Div,
         width: u32,
         height: u32,

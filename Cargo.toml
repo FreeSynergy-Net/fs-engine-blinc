@@ -13,5 +13,7 @@ rust-version = "1.95"
 [workspace.dependencies]
 blinc_layout = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5", version = "0.6.0" }
 blinc_recorder = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5", version = "0.6.0" }
+blinc_app = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5", version = "0.6.0" }
+blinc_animation = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5", version = "0.6.0" }
 blinc_theme = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5", version = "0.6.0" }
 

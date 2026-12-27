@@ -18,12 +18,15 @@
 mod blocks;
 mod drawers;
 mod engine;
+pub mod live;
 mod look;
 mod raster;
 mod trusted;
 
 pub use drawers::{Drawer, Drawers};
 pub use engine::BlincEngine;
+pub use live::WindowRaster;
+pub use look::DEFAULT_LOOK;
 pub use raster::{BlincRaster, Raster, RasterFault};
 
 /// What the tests of the drawers need to see (the drawers themselves are found through [`Drawers`]).

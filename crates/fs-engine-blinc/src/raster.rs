@@ -3,7 +3,7 @@
 //! Pattern: Port – the Blinc raster (a window or an offscreen target) sits behind it; the tests use a fake.
 
 use blinc_layout::div::Div;
-use fs_core_engine_contract::{Frame, FrameFormat};
+use fs_core_engine_contract::{DrawTarget, Frame, FrameFormat};
 use image::ImageEncoder;
 
 /// Why a raster fails.
@@ -20,17 +20,23 @@ pub enum RasterFault {
 
 /// Turns the element of a window into a frame.
 pub trait Raster {
-    /// Draws `root` at `width` x `height` pixels.
+    /// Draws `root` (the element of the window `target`) at `width` x `height` pixels. The target names the window, so one raster
+    /// serves several windows (a live raster keeps one slot per target). An offscreen raster answers the pixels in the frame; a live
+    /// raster presents the element on screen and answers a frame with EMPTY bytes.
     ///
     /// # Errors
     /// A [`RasterFault`].
     fn render(
         &self,
+        target: DrawTarget,
         root: Div,
         width: u32,
         height: u32,
         format: FrameFormat,
     ) -> Result<Frame, RasterFault>;
+
+    /// The window `target` is gone: the raster drops what it keeps for it. An offscreen raster keeps nothing.
+    fn forget(&self, _target: DrawTarget) {}
 }
 
 /// The Blinc raster: the element is built and painted offscreen (`blinc_recorder::Headless`, needs a graphics adapter) and the pixels
@@ -61,6 +67,7 @@ impl BlincRaster {
 impl Raster for BlincRaster {
     fn render(
         &self,
+        _target: DrawTarget,
         root: Div,
         width: u32,
         height: u32,

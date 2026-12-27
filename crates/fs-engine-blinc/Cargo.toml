@@ -15,6 +15,9 @@ fs-core-component = { version = "0.0.1", registry = "freesynergy" }
 blinc_layout.workspace = true
 blinc_theme.workspace = true
 blinc_recorder = { workspace = true, features = ["headless"] }
+# The live window: the windowed app of Blinc and its scheduler (the same tag; blinc_recorder already pulls both in).
+blinc_app.workspace = true
+blinc_animation.workspace = true
 image = { version = "0.25", default-features = false, features = ["png"] }
 
 [dev-dependencies]
