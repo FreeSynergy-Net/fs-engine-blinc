@@ -39,7 +39,8 @@ pub mod blocks_parts {
     };
     pub use crate::blocks::list::{
         DISABLED_MARK as ITEM_DISABLED_MARK, ITEM_PARTS_USED as ITEM, Item,
-        LIST_PARTS_USED as LIST, draw_list, draw_values as draw_item, values as item_values,
+        LIST_PARTS_USED as LIST, SELECTED_MARK as ITEM_SELECTED_MARK, draw_list,
+        draw_values as draw_item, scroll_text, values as item_values,
     };
     pub use crate::blocks::menu::{
         BAR_PARTS_USED as MENU_BAR, DISABLED_MARK, ENTRY_PARTS_USED as MENU_ENTRY, MenuEntry, RULE,
