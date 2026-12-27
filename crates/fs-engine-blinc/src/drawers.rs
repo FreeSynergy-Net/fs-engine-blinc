@@ -9,7 +9,9 @@ use fs_core_engine_contract::{
     BlockName, MENU_BAR, MENU_ENTRY, Node, STATUS_LINE, SceneCode, SceneRefusal, refuse,
 };
 
-use crate::blocks::{app_window, board, empty_state, grid, menu, select, status_line, table, text};
+use crate::blocks::{
+    app_window, board, empty_state, grid, list, menu, select, status_line, table, text,
+};
 
 /// The drawer of one block.
 pub type Drawer = fn(&Node) -> Result<Div, SceneRefusal>;
@@ -32,6 +34,8 @@ impl Drawers {
             ("board-card", board::draw_card_node as Drawer),
             ("grid", grid::draw as Drawer),
             ("select", select::draw as Drawer),
+            ("item", list::draw_item_node as Drawer),
+            ("list", list::draw_list_node as Drawer),
             (MENU_BAR, menu::draw_bar_node as Drawer),
             (MENU_ENTRY, menu::draw_entry_node as Drawer),
             (STATUS_LINE, status_line::draw as Drawer),

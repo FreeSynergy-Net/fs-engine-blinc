@@ -4,6 +4,7 @@ Version = tag.
 
 ## 0.0.1
 
+- **Added (AI help, Claude Sonnet 5.5): the drawers of the blocks `list` and `item`.** The fallback of the menu blocks of the compositor: a list is a column of items; an item shows its `label` (and a dimmed `shortcut`), a `Disabled` item gets a class and a mark glyph (`x`) so it differs without a style sheet. Displayed values only, no route. The block `form-field` has no drawer yet (see the checklist).
 - **Added (AI help, Claude Sonnet 5.5): the drawers of the blocks `menu-bar` and `menu-entry`.** The bar is a strip of entries side by side; an entry shows `label` left and `shortcut` right (dimmed), the lines below it are its children, a separator is a rule without label, and a `Disabled` line gets a class and a mark glyph (`x`) so it differs without a style sheet. The drawers read displayed values only and build no route.
 - **Added (AI help, Claude Sonnet 5.5): the drawer of the block `status-line`.** Slot `text` is the line, slot `problem` (a flag) makes it a problem line; a mark glyph (`i` or `!`) and a class tell the kinds apart, so a problem stands out without a style sheet. An empty text draws an empty line.
 - **Added (AI help, Claude Sonnet 5.5): `BlincEngine`, the first engine on the draw contract of the compositor.** It draws the block `empty-state`, refuses a block without a drawer and a scene that fails the scene check, and takes the raster as a port.

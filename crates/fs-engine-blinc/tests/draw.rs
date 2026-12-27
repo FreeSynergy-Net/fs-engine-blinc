@@ -53,6 +53,8 @@ fn the_capabilities_name_exactly_the_registered_blocks() {
             "board-column",
             "empty-state",
             "grid",
+            "item",
+            "list",
             "menu-bar",
             "menu-entry",
             "select",
