@@ -40,6 +40,10 @@ pub mod blocks_parts {
     pub use crate::blocks::select::{
         PARTS_USED as SELECT, draw_values as draw_select, values as select_values,
     };
+    pub use crate::blocks::status_line::{
+        INFO_MARK, PARTS_USED as STATUS_LINE, PROBLEM_MARK, StatusLine,
+        draw_values as draw_status_line, values as status_line_values,
+    };
     pub use crate::blocks::table::{
         PARTS_USED as TABLE, draw_values as draw_table, values as table_values,
     };
