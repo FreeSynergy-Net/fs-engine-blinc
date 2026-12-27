@@ -5,9 +5,11 @@
 use std::collections::BTreeMap;
 
 use blinc_layout::div::Div;
-use fs_core_engine_contract::{BlockName, Node, STATUS_LINE, SceneCode, SceneRefusal, refuse};
+use fs_core_engine_contract::{
+    BlockName, MENU_BAR, MENU_ENTRY, Node, STATUS_LINE, SceneCode, SceneRefusal, refuse,
+};
 
-use crate::blocks::{app_window, board, empty_state, grid, select, status_line, table, text};
+use crate::blocks::{app_window, board, empty_state, grid, menu, select, status_line, table, text};
 
 /// The drawer of one block.
 pub type Drawer = fn(&Node) -> Result<Div, SceneRefusal>;
@@ -30,6 +32,8 @@ impl Drawers {
             ("board-card", board::draw_card_node as Drawer),
             ("grid", grid::draw as Drawer),
             ("select", select::draw as Drawer),
+            (MENU_BAR, menu::draw_bar_node as Drawer),
+            (MENU_ENTRY, menu::draw_entry_node as Drawer),
             (STATUS_LINE, status_line::draw as Drawer),
             ("table", table::draw as Drawer),
             ("text", text::draw as Drawer),
