@@ -3,7 +3,7 @@
 //! Layout rule (geometry wins): the frame root is one div of the root size. Every client node that carries a non-zero size is placed
 //! at its own geometry (x, y, width, height in logical pixels, window-relative, so absolute in the frame) as an absolutely positioned
 //! clipping box directly in that root, in the order of `draw_order` (a parent before its children, later children on top); the
-//! trusted layer comes last. The children of a node are NOT nested in its element, so the flow of a drawer cannot move them. Text
+//! lines of an open menu (entries below an entry) are placed after the whole body, so they are above it; the trusted layer comes last. The children of a node are NOT nested in its element, so the flow of a drawer cannot move them. Text
 //! cannot leave its box (the box clips). A node with a zero width or height has no place of its own: it is nested in the flow of its
 //! parent element, as before. Items a drawer draws itself from a slot list (grid, table, select) stay inside that drawer.
 //!
@@ -15,7 +15,8 @@ use std::sync::Mutex;
 use blinc_layout::div::{Div, div};
 use fs_core_engine_contract::{
     CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, Frame,
-    FrameFormat, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal, TrustedEvent, refuse,
+    FrameFormat, MENU_ENTRY, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal, TrustedEvent,
+    refuse,
 };
 
 use crate::{Drawers, Raster, RasterFault};
@@ -41,23 +42,29 @@ impl<R: Raster> BlincEngine<R> {
         }
     }
 
-    /// The own element of a node; the nodes with a size of their own are placed into `later`, the others nest in the flow.
-    fn flow(&self, node: &Node, later: &mut Vec<Div>) -> Result<Div, SceneRefusal> {
+    /// The own element of a node; the nodes with a size of their own are placed into `layers`, the others nest in the flow.
+    fn flow(&self, node: &Node, layers: &mut Layers) -> Result<Div, SceneRefusal> {
         let mut element = self.drawers.draw(node)?;
         for child in &node.children {
             if is_placed(child) {
-                self.place(child, later)?;
+                self.place(child, Some(node), layers)?;
             } else {
-                element = element.child(self.flow(child, later)?);
+                element = element.child(self.flow(child, layers)?);
             }
         }
         Ok(element)
     }
 
-    /// The box of a node at its geometry, then the boxes of its descendants (draw order).
-    fn place(&self, node: &Node, out: &mut Vec<Div>) -> Result<(), SceneRefusal> {
-        let mut later = Vec::new();
-        let element = self.flow(node, &mut later)?;
+    /// The box of a node at its geometry, then the boxes of its descendants (draw order). The lines of an open menu go to the
+    /// overlay (above the whole body), so the content never draws over them.
+    fn place(
+        &self,
+        node: &Node,
+        parent: Option<&Node>,
+        layers: &mut Layers,
+    ) -> Result<(), SceneRefusal> {
+        let mut inner = Layers::default();
+        let element = self.flow(node, &mut inner)?;
         let g = node.geometry;
         #[allow(clippy::cast_precision_loss)]
         let (x, y, width, height) = (
@@ -66,18 +73,59 @@ impl<R: Raster> BlincEngine<R> {
             g.width() as f32,
             g.height() as f32,
         );
-        out.push(
-            div()
-                .absolute()
-                .left(x)
-                .top(y)
-                .w(width)
-                .h(height)
-                .overflow_clip()
-                .child(element.w(width).h(height)),
-        );
-        out.extend(later);
+        let popup = popup_classes(node, parent);
+        let mut shell = div();
+        for class in &popup {
+            shell = shell.class(*class);
+        }
+        let mut shell = shell
+            .absolute()
+            .left(x)
+            .top(y)
+            .w(width)
+            .h(height)
+            .overflow_clip()
+            .child(element.w(width).h(height));
+        if !popup.is_empty() {
+            // text paints above the boxes of the body unless the box is an overlay root (set here: CSS has no such property)
+            shell = shell.overlay_root();
+        }
+        let target = if popup.is_empty() {
+            &mut layers.body
+        } else {
+            &mut layers.overlay
+        };
+        target.push(shell);
+        if popup.is_empty() {
+            layers.body.extend(inner.body);
+        } else {
+            layers.overlay.extend(inner.body);
+        }
+        layers.overlay.extend(inner.overlay);
         Ok(())
+    }
+}
+
+/// The placed boxes: the body in draw order, then the overlay of the open menus.
+#[derive(Default)]
+struct Layers {
+    body: Vec<Div>,
+    overlay: Vec<Div>,
+}
+
+/// The classes of the box of a line that opens below a menu entry (the look gives it an opaque panel); the last line closes the panel.
+fn popup_classes(node: &Node, parent: Option<&Node>) -> Vec<&'static str> {
+    let Some(parent) = parent else {
+        return Vec::new();
+    };
+    if node.block.as_str() != MENU_ENTRY || parent.block.as_str() != MENU_ENTRY {
+        return Vec::new();
+    }
+    let last = parent.children.last().is_some_and(|l| l.id == node.id);
+    if last {
+        vec!["fs-popup-line", "fs-popup-last"]
+    } else {
+        vec!["fs-popup-line"]
     }
 }
 
@@ -104,9 +152,9 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
         let (width, height) = (geometry.width(), geometry.height());
         #[allow(clippy::cast_precision_loss)]
         let mut root = div().w(width as f32).h(height as f32).overflow_clip();
-        let mut boxes = Vec::new();
-        self.place(&scene.root, &mut boxes)?;
-        for placed in boxes {
+        let mut layers = Layers::default();
+        self.place(&scene.root, None, &mut layers)?;
+        for placed in layers.body.into_iter().chain(layers.overlay) {
             root = root.child(placed);
         }
         // the trusted layer last: above the whole client tree, with drawers no client block name can reach

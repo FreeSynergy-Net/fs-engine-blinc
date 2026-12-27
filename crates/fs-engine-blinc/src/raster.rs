@@ -77,6 +77,7 @@ impl Raster for BlincRaster {
         let mut ui = blinc_recorder::testing::Headless::new(width, height)
             .map_err(|_| RasterFault::Unavailable)?;
         let take = std::rc::Rc::clone(&once);
+        ui.css(crate::look::DEFAULT_LOOK);
         ui.mount(move |_context| {
             take.borrow_mut()
                 .take()
