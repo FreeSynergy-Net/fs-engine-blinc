@@ -2,13 +2,15 @@
 //!
 //! Pattern: Facade over the drawers and the raster port.
 
+use std::collections::HashMap;
 use std::sync::Mutex;
 
 use blinc_layout::div::{Div, div};
 use fs_core_block_empty_state::{EmptyState, draw as draw_empty_state};
-use fs_core_compositor_scene::{
-    DrawTarget, EngineCapabilities, EngineDraw, Frame, FrameFormat, MaxSize, Node, Scene,
-    SceneCode, SceneEvent, SceneRefusal, SlotValue, refuse,
+use fs_core_engine_contract::{
+    CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, Frame,
+    FrameFormat, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal, SlotValue, TrustedEvent,
+    refuse,
 };
 
 use crate::{Drawers, Raster, RasterFault};
@@ -58,7 +60,7 @@ pub(crate) fn empty_state(node: &Node) -> Result<Div, SceneRefusal> {
 pub struct BlincEngine<R: Raster> {
     drawers: Drawers,
     raster: R,
-    events: Mutex<Vec<SceneEvent>>,
+    events: Mutex<HashMap<DrawTarget, Vec<SceneEvent>>>,
 }
 
 impl<R: Raster> BlincEngine<R> {
@@ -68,7 +70,7 @@ impl<R: Raster> BlincEngine<R> {
         Self {
             drawers: Drawers::first_light(),
             raster,
-            events: Mutex::new(Vec::new()),
+            events: Mutex::new(HashMap::new()),
         }
     }
 
@@ -93,8 +95,8 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
         }
     }
 
-    fn draw(&self, _target: DrawTarget, scene: &Scene) -> Result<Frame, SceneRefusal> {
-        scene.check()?;
+    fn draw(&self, target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {
+        let scene = scene.scene();
         let root = div().child(self.element(&scene.root)?);
         let geometry = scene.root.geometry;
         let (width, height) = (geometry.width(), geometry.height());
@@ -103,21 +105,45 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
                 .with_number("width", u64::from(width))
                 .with_number("height", u64::from(height)));
         }
+        // a target the engine has not seen gets its (empty) queue now, so a later `forget` has something to drop
+        self.queues().entry(target).or_default();
         self.raster
             .render(root, width, height, FrameFormat::Png)
             .map_err(|fault| match fault {
+                RasterFault::Unavailable => refuse(SceneCode::EngineFailed),
                 _ => refuse(SceneCode::SizeUnsupported)
                     .with_number("width", u64::from(width))
                     .with_number("height", u64::from(height)),
             })
     }
 
-    fn deliver(&self) -> Vec<SceneEvent> {
-        std::mem::take(
-            &mut *self
-                .events
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner),
-        )
+    fn deliver_client(&self, target: DrawTarget) -> Vec<SceneEvent> {
+        self.queues()
+            .get_mut(&target)
+            .map(std::mem::take)
+            .unwrap_or_default()
+    }
+
+    fn deliver_trusted(
+        &self,
+        _target: DrawTarget,
+        audience: ConnectionAudience,
+    ) -> Result<Vec<TrustedEvent>, SceneRefusal> {
+        if audience != ConnectionAudience::Compositor {
+            return Err(refuse(SceneCode::TrustedEventsNeedCompositorAudience));
+        }
+        Ok(Vec::new())
+    }
+
+    fn forget(&self, target: DrawTarget) {
+        self.queues().remove(&target);
+    }
+}
+
+impl<R: Raster> BlincEngine<R> {
+    fn queues(&self) -> std::sync::MutexGuard<'_, HashMap<DrawTarget, Vec<SceneEvent>>> {
+        self.events
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 }

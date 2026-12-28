@@ -3,7 +3,7 @@
 //! Pattern: Port – the Blinc raster (a window or an offscreen target) sits behind it; the tests use a fake.
 
 use blinc_layout::div::Div;
-use fs_core_compositor_scene::{Frame, FrameFormat};
+use fs_core_engine_contract::{Frame, FrameFormat};
 use image::ImageEncoder;
 
 /// Why a raster fails.
