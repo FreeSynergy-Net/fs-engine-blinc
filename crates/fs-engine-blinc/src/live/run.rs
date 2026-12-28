@@ -17,7 +17,8 @@ use blinc_app::windowed::WindowedApp;
 use blinc_layout::div::{Div, div};
 use blinc_layout::event_handler::EventContext;
 use fs_core_engine_contract::{
-    DrawTarget, Gesture, Point, Presenting, RawInput, WindowHost, WindowSpec,
+    DrawTarget, EngineFailure, Gesture, Point, Presenting, RawInput, SceneRefusal, WindowHost,
+    WindowSpec, engine_failed,
 };
 
 use super::keys::{HeldKeys, KeyDown, Modifiers, key_input, scroll_steps, text_input};
@@ -201,17 +202,18 @@ impl LiveWindow {
         }
     }
 
-    /// Opens the window and blocks until it closes (the thread must be the main thread). The caller sets `spec` (title and the size
-    /// of [`desktop_size`]; this function makes the window not resizable whatever `spec` says).
+    /// Opens the window and blocks until the PERSON closes it (the frontend's detach, never the end of the program; the thread must be
+    /// the main thread). The caller sets `spec` (title and the size of [`desktop_size`]); `spec.resizable()` is honoured as given. The
+    /// windows stand in a row sized once, so a caller that shows several windows sets it to false.
     ///
     /// # Errors
-    /// The words of the failure of Blinc (no display, no graphics adapter).
-    pub fn run<H: WindowHost>(spec: &WindowSpec, host: H) -> Result<(), String> {
+    /// `engine-failed` when Blinc fails (no display, no graphics adapter); the words of the failure go to standard error.
+    pub fn run<H: WindowHost>(spec: &WindowSpec, host: H) -> Result<(), SceneRefusal> {
         let config = WindowConfig {
-            title: spec.title.as_str().to_owned(),
-            width: spec.width,
-            height: spec.height,
-            resizable: false,
+            title: spec.title().as_str().to_owned(),
+            width: spec.width(),
+            height: spec.height(),
+            resizable: spec.resizable(),
             ..WindowConfig::default()
         };
         let router = Rc::new(Router {
@@ -228,7 +230,7 @@ impl LiveWindow {
                 ctx.add_css(crate::look::DEFAULT_LOOK);
                 *close.borrow_mut() = Some(ctx.close_callback());
                 if let Err(why) = router.host.borrow_mut().open() {
-                    eprintln!("live window: opening failed: {why}");
+                    eprintln!("live window: opening failed: {:?}", why.code());
                 }
             }
             match router.host.borrow_mut().redraw() {
@@ -238,12 +240,15 @@ impl LiveWindow {
                     }
                 }
                 Ok(Presenting::Keep) => {}
-                Err(why) => eprintln!("live window: redraw failed: {why}"),
+                Err(why) => eprintln!("live window: redraw failed: {:?}", why.code()),
             }
             let (root, placed) = row(WindowRaster::take_all());
             *router.placed.borrow_mut() = placed;
             router.attach(root)
         })
-        .map_err(|why| why.to_string())
+        .map_err(|why| {
+            eprintln!("live window: {why}");
+            engine_failed(EngineFailure::Other)
+        })
     }
 }
