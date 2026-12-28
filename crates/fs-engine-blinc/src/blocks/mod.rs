@@ -6,6 +6,7 @@ pub mod app_window;
 pub mod board;
 pub mod empty_state;
 pub mod grid;
+pub mod menu;
 mod read;
 pub mod select;
 pub mod status_line;

@@ -37,6 +37,10 @@ pub mod blocks_parts {
     pub use crate::blocks::grid::{
         PARTS_USED as GRID, draw_values as draw_grid, values as grid_values,
     };
+    pub use crate::blocks::menu::{
+        BAR_PARTS_USED as MENU_BAR, DISABLED_MARK, ENTRY_PARTS_USED as MENU_ENTRY, MenuEntry, RULE,
+        draw_bar as draw_menu_bar, draw_values as draw_menu_entry, values as menu_entry_values,
+    };
     pub use crate::blocks::select::{
         PARTS_USED as SELECT, draw_values as draw_select, values as select_values,
     };
