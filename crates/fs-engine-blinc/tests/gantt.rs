@@ -70,8 +70,8 @@ fn the_values_of_a_gantt_node_are_its_words_and_numbers() {
     assert_eq!((chart.bars[1].start, chart.bars[1].end), (100, 200));
     assert_eq!(
         chart.bars[1].progress,
-        Some(100),
-        "a progress is held to 100"
+        Some(250),
+        "a progress is never clamped: the check calls it faulty"
     );
     assert!(chart.bars[1].critical && !chart.bars[0].critical);
     assert_eq!(

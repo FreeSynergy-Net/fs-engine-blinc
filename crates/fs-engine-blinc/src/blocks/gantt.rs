@@ -204,7 +204,7 @@ pub fn draw_values(chart: &Gantt, width: f32, notice: Option<&str>, unread: usiz
         let why = notice.unwrap_or_default();
         return root
             .class("fs-gantt-empty")
-            .child(text(&noticed(why, left_out)));
+            .child(text(noticed(why, left_out)));
     }
     let scale = Scale::of(chart, width);
     for (index, row) in chart.rows.iter().enumerate() {
@@ -231,7 +231,7 @@ pub fn draw_values(chart: &Gantt, width: f32, notice: Option<&str>, unread: usiz
         let foot = top_of(chart.rows.len());
         root = root.child(
             piece("fs-gantt-notice", 0.0, foot, width, ROW_HEIGHT)
-                .child(text(&noticed(notice.unwrap_or_default(), left_out))),
+                .child(text(noticed(notice.unwrap_or_default(), left_out))),
         );
     }
     root
