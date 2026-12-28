@@ -62,6 +62,7 @@ fn the_capabilities_name_exactly_the_registered_blocks() {
             "menu-entry",
             "partial-notice",
             "select",
+            "split",
             "status-line",
             "table",
             "text",
@@ -120,6 +121,25 @@ fn a_workbench_scene_is_drawn_with_and_without_a_divider() {
             .expect("a frame");
         assert_eq!((frame.width, frame.height), (320, 200));
     }
+}
+
+#[test]
+fn a_split_scene_of_three_panes_is_drawn_with_two_dividers() {
+    use fs_core_engine_contract::{BlockName, Geometry, Node, NodeId};
+    let engine = BlincEngine::new(FakeRaster);
+    let pane = |id: u64, x: i32, width: u32| {
+        Node::new(
+            NodeId::new(id),
+            BlockName::parse("empty-state").expect("block"),
+            Geometry::new(x, 0, width, 200).expect("geometry"),
+        )
+    };
+    let mut root = node(1, "split");
+    root.children = vec![pane(2, 0, 128), pane(3, 128, 110), pane(4, 238, 82)];
+    let frame = engine
+        .draw(DrawTarget(1), checked(&scene(root)))
+        .expect("a frame");
+    assert_eq!((frame.width, frame.height), (320, 200));
 }
 
 #[test]

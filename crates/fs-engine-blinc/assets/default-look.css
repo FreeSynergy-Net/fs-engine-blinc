@@ -21,6 +21,8 @@
 .fs-app-window { background: var(--fs-page); color: var(--fs-ink); }
 .fs-workbench { background: var(--fs-page); color: var(--fs-ink); }
 .fs-workbench-divider { background: var(--fs-line); }
+.fs-split { background: var(--fs-page); color: var(--fs-ink); }
+.fs-split-divider { background: var(--fs-line); }
 
 /* detail page: the head over the fields, each field a label over its value (the direction, gaps and padding are set on the elements by the drawer) */
 .fs-detail-page { background: var(--fs-surface); color: var(--fs-ink); }
