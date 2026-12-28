@@ -35,6 +35,9 @@ pub fn values(node: &Node) -> DetailPage {
 pub fn draw_values(page: &DetailPage, more: Option<&str>) -> Div {
     let mut head = div()
         .class("fs-detail-page-head")
+        .flex_col()
+        .gap(1.0)
+        .pb(2.0)
         .child(div().class("fs-detail-page-title").child(text(&page.title)));
     if let Some(summary) = &page.summary {
         head = head.child(div().class("fs-detail-page-summary").child(text(summary)));
@@ -42,11 +45,13 @@ pub fn draw_values(page: &DetailPage, more: Option<&str>) -> Div {
     if let Some(state) = &page.state {
         head = head.child(div().class("fs-detail-page-state").child(text(state)));
     }
-    let mut section = div().class("fs-detail-page-section");
+    let mut section = div().class("fs-detail-page-section").flex_col().gap(2.0);
     for field in page.shown_fields() {
         section = section.child(
             div()
                 .class("fs-detail-page-field")
+                .flex_col()
+                .gap(0.5)
                 .child(
                     div()
                         .class("fs-detail-page-label")
@@ -59,7 +64,11 @@ pub fn draw_values(page: &DetailPage, more: Option<&str>) -> Div {
                 ),
         );
     }
-    let mut body = div().class("fs-detail-page-body").child(section);
+    let mut body = div()
+        .class("fs-detail-page-body")
+        .flex_col()
+        .gap(2.0)
+        .child(section);
     if page.hidden() > 0 {
         body = body.child(
             div()
@@ -67,7 +76,13 @@ pub fn draw_values(page: &DetailPage, more: Option<&str>) -> Div {
                 .child(text(more_text(page.hidden(), more))),
         );
     }
-    div().class("fs-detail-page").child(head).child(body)
+    div()
+        .class("fs-detail-page")
+        .flex_col()
+        .p(3.0)
+        .gap(3.0)
+        .child(head)
+        .child(body)
 }
 
 /// The words of the line that says how many fields are not drawn: the displayed text the node carries (`more`), else `+N`.

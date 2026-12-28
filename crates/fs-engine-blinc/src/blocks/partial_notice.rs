@@ -21,11 +21,15 @@ pub fn values(node: &Node) -> PartialNotice {
 
 /// The element of the notice.
 pub fn draw_values(notice: &PartialNotice) -> Div {
-    div().class("fs-partial-notice").child(
-        div()
-            .class("fs-partial-notice-text")
-            .child(text(&notice.text)),
-    )
+    div()
+        .class("fs-partial-notice")
+        .padding_x_px(12.0)
+        .padding_y_px(4.0)
+        .child(
+            div()
+                .class("fs-partial-notice-text")
+                .child(text(&notice.text)),
+        )
 }
 
 /// The drawer of a scene node.

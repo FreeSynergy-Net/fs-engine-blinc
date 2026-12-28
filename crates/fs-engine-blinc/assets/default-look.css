@@ -22,10 +22,10 @@
 .fs-workbench { background: var(--fs-page); color: var(--fs-ink); }
 .fs-workbench-divider { background: var(--fs-line); }
 
-/* detail page: the head, then the fields as label and value */
+/* detail page: the head over the fields, each field a label over its value (the direction, gaps and padding are set on the elements by the drawer) */
 .fs-detail-page { background: var(--fs-surface); color: var(--fs-ink); }
 .fs-detail-page-head { border-bottom: 1px solid var(--fs-line); }
-.fs-detail-page-title { font-weight: 600; font-size: 18px; }
+.fs-detail-page-title { font-weight: 600; font-size: 20px; }
 .fs-detail-page-summary { color: var(--fs-ink-dim); }
 .fs-detail-page-state { color: var(--fs-ink-dim); font-size: 12px; }
 .fs-detail-page-label { color: var(--fs-ink-dim); font-size: 12px; }
