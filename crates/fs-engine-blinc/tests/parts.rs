@@ -2,7 +2,9 @@
 
 use fs_core_component::{
     BlockName, Catalog,
+    board::{BOARD, CARD, COLUMN},
     empty_state::{BLOCK, EmptyState, MOST_ACTIONS},
+    text::{self, TextStyle},
 };
 
 #[test]
@@ -25,4 +27,32 @@ fn the_drawer_draws_no_more_actions_than_the_slot_takes() {
     };
     assert!(view.actions.len() > MOST_ACTIONS);
     let _drawn = fs_engine_blinc::blocks_parts::draw_empty_state(&view);
+}
+
+#[test]
+fn the_board_and_text_drawers_use_only_parts_of_their_blocks() {
+    let catalog = Catalog::first_light();
+    for (block, parts) in [
+        (BOARD, &fs_engine_blinc::blocks_parts::BOARD[..]),
+        (COLUMN, &fs_engine_blinc::blocks_parts::BOARD_COLUMN[..]),
+        (CARD, &fs_engine_blinc::blocks_parts::BOARD_CARD[..]),
+        (text::BLOCK, &fs_engine_blinc::blocks_parts::TEXT[..]),
+    ] {
+        let known = catalog
+            .get(&BlockName::parse(block).expect("name"))
+            .expect("the block");
+        for part in parts {
+            assert!(known.has_part(part), "{part} is no part of {block}");
+        }
+    }
+}
+
+#[test]
+fn every_style_word_of_the_text_block_is_understood_by_the_drawer() {
+    for style in TextStyle::ALL {
+        if let Some(word) = style.variant() {
+            assert_eq!(fs_engine_blinc::blocks_parts::style_of(word), Some(style));
+        }
+    }
+    assert_eq!(fs_engine_blinc::blocks_parts::style_of("shouting"), None);
 }

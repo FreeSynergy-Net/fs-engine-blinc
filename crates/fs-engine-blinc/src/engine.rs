@@ -8,8 +8,7 @@ use std::sync::Mutex;
 use blinc_layout::div::{Div, div};
 use fs_core_engine_contract::{
     CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, Frame,
-    FrameFormat, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal, SlotValue, TrustedEvent,
-    refuse,
+    FrameFormat, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal, TrustedEvent, refuse,
 };
 
 use crate::{Drawers, Raster, RasterFault};

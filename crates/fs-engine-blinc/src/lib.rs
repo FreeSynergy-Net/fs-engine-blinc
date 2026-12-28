@@ -1,15 +1,19 @@
 //! `fs-engine-blinc`: the 2D engine of the compositor on Blinc. It implements `EngineDraw`: it checks the scene, builds one element
-//! per client node with the drawer of its block, draws the trusted layer last with its own built-in drawers and answers the frame.
+//! per client node with the drawer of its block and answers the frame.
 //! The engine reads no record, calls no module and decides no action: a gesture goes back as a [`SceneEvent`] aimed at a node id.
 //!
-//! First light: the block `empty-state`; the other blocks of `fs-core-blocks` join one by one. The raster step (element to frame)
-//! is a port ([`Raster`]); the Blinc raster is the next head, a fake serves the tests.
+//! Blocks drawn today: `empty-state`, `board`, `board-column`, `board-card` and `text` (the blocks the cases of the first goal use); the
+//! other blocks of `fs-core-component` join one by one. The raster step (element to frame) is a port ([`Raster`]); the Blinc raster
+//! draws the pixels. The trusted layer (frame, AI mark, safe zone) is NOT drawn yet: it is a card, and until it is done an engine frame
+//! shows the client tree only.
 //!
 //! Pattern: Adapter (scene in, Blinc element out) with a Registry of drawers found by block name.
 
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 #![allow(clippy::must_use_candidate)]
+// Every drawer has the type `Drawer` and may refuse; a drawer that cannot refuse today still returns the `Result`.
+#![allow(clippy::unnecessary_wraps)]
 
 mod blocks;
 mod drawers;
@@ -22,6 +26,11 @@ pub use raster::{BlincRaster, Raster, RasterFault};
 
 /// What the tests of the drawers need to see (the drawers themselves are found through [`Drawers`]).
 pub mod blocks_parts {
+    pub use crate::blocks::board::{
+        BOARD_PARTS_USED as BOARD, CARD_PARTS_USED as BOARD_CARD,
+        COLUMN_PARTS_USED as BOARD_COLUMN, card_values, draw_card,
+    };
     pub use crate::blocks::empty_state::PARTS_USED as EMPTY_STATE;
     pub use crate::blocks::empty_state::draw_values as draw_empty_state;
+    pub use crate::blocks::text::{PARTS_USED as TEXT, draw_values as draw_text, style_of};
 }

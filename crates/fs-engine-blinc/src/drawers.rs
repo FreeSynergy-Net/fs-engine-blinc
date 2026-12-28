@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use blinc_layout::div::Div;
 use fs_core_engine_contract::{BlockName, Node, SceneCode, SceneRefusal, refuse};
 
-use crate::blocks::empty_state;
+use crate::blocks::{board, empty_state, text};
 
 /// The drawer of one block.
 pub type Drawer = fn(&Node) -> Result<Div, SceneRefusal>;
@@ -22,12 +22,22 @@ impl Drawers {
     /// The drawers of the first light.
     pub fn first_light() -> Self {
         let mut all = Self::default();
-        all.by_block
-            .insert("empty-state".to_owned(), empty_state::draw as Drawer);
+        for (name, drawer) in [
+            ("empty-state", empty_state::draw as Drawer),
+            ("board", board::draw_board_node as Drawer),
+            ("board-column", board::draw_column_node as Drawer),
+            ("board-card", board::draw_card_node as Drawer),
+            ("text", text::draw as Drawer),
+        ] {
+            all.by_block.insert(name.to_owned(), drawer);
+        }
         all
     }
 
     /// The names of the blocks that can be drawn.
+    ///
+    /// # Panics
+    /// Never: every registered name is a block name (a test reads them).
     pub fn blocks(&self) -> Vec<BlockName> {
         self.by_block
             .keys()
