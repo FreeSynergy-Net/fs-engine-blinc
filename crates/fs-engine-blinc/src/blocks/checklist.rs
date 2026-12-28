@@ -38,13 +38,13 @@ pub fn values(node: &Node) -> Checklist {
 
 /// The element of the checklist.
 pub fn draw_values(list: &Checklist, more: Option<&str>) -> Div {
-    let mut root = div().class("fs-checklist");
+    let mut root = div().class("fs-checklist").flex_col();
     for item in list.shown() {
         let mut tick =
             div()
                 .class("fs-checklist-tick")
                 .child(text(if item.done { DONE } else { OPEN }));
-        let mut row = div().class("fs-checklist-item");
+        let mut row = div().class("fs-checklist-item").flex_row();
         if item.done {
             tick = tick.class("fs-checklist-tick-done");
             row = row.class("fs-checklist-item-done");
@@ -55,6 +55,7 @@ pub fn draw_values(list: &Checklist, more: Option<&str>) -> Div {
         }
         let mut words = div()
             .class("fs-checklist-words")
+            .flex_col()
             .child(div().class("fs-checklist-label").child(text(&item.label)));
         if item.disabled {
             let reason = item.reason.as_deref().unwrap_or(NO_REASON);
