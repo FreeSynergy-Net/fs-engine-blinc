@@ -13,7 +13,8 @@ use fs_core_engine_contract::{
 use fs_engine_blinc::{BlincEngine, BlincRaster};
 
 const FRAME: (u32, u32, u32, u32) = (0, 0, 320, 24);
-const PROMPT: (u32, u32, u32, u32) = (40, 60, 240, 80);
+/// The prompt without its rounded corners (a radius shows what lies below the corner pixels, which is no overpaint): inset by 6 px.
+const PROMPT: (u32, u32, u32, u32) = (46, 66, 228, 68);
 
 fn layer() -> TrustedLayer {
     let frame = FrameFace {
