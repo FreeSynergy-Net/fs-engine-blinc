@@ -46,7 +46,14 @@ fn the_capabilities_name_exactly_the_registered_blocks() {
         .collect();
     assert_eq!(
         blocks,
-        ["board", "board-card", "board-column", "empty-state", "text"]
+        [
+            "board",
+            "board-card",
+            "board-column",
+            "empty-state",
+            "table",
+            "text"
+        ]
     );
     assert_eq!(engine.deliver_client(DrawTarget(1)).len(), 0);
 }

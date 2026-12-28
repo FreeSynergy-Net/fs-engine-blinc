@@ -56,3 +56,14 @@ fn every_style_word_of_the_text_block_is_understood_by_the_drawer() {
     }
     assert_eq!(fs_engine_blinc::blocks_parts::style_of("shouting"), None);
 }
+
+#[test]
+fn the_table_drawer_uses_only_parts_of_its_block() {
+    let catalog = Catalog::first_light();
+    let block = catalog
+        .get(&BlockName::parse(fs_core_component::table::BLOCK).expect("name"))
+        .expect("the block");
+    for part in fs_engine_blinc::blocks_parts::TABLE {
+        assert!(block.has_part(part), "{part} is no part of the block");
+    }
+}

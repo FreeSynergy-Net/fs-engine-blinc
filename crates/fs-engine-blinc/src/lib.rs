@@ -33,6 +33,9 @@ pub mod blocks_parts {
     };
     pub use crate::blocks::empty_state::PARTS_USED as EMPTY_STATE;
     pub use crate::blocks::empty_state::draw_values as draw_empty_state;
+    pub use crate::blocks::table::{
+        PARTS_USED as TABLE, draw_values as draw_table, values as table_values,
+    };
     pub use crate::blocks::text::{PARTS_USED as TEXT, draw_values as draw_text, style_of};
     pub use crate::trusted::surfaces as trusted_surfaces;
 }
