@@ -10,7 +10,7 @@ use fs_core_engine_contract::{
 };
 
 use crate::blocks::{
-    app_window, board, empty_state, grid, list, menu, select, status_line, table, text,
+    app_window, board, empty_state, gantt, grid, list, menu, select, status_line, table, text,
 };
 
 /// The drawer of one block.
@@ -32,6 +32,7 @@ impl Drawers {
             ("board", board::draw_board_node as Drawer),
             ("board-column", board::draw_column_node as Drawer),
             ("board-card", board::draw_card_node as Drawer),
+            ("gantt", gantt::draw as Drawer),
             ("grid", grid::draw as Drawer),
             ("select", select::draw as Drawer),
             ("item", list::draw_item_node as Drawer),

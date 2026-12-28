@@ -52,6 +52,7 @@ fn the_capabilities_name_exactly_the_registered_blocks() {
             "board-card",
             "board-column",
             "empty-state",
+            "gantt",
             "grid",
             "item",
             "list",

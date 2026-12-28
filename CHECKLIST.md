@@ -1,5 +1,6 @@
 # Checklist
 
+- [ ] 28.12. Block `gantt` drawer (built, CI-only): open: the time axis with ticks (parts `axis`, `tick`, zone and scale as the drawer's), arrowheads on the link lines and a gap for a lag, the text of an empty chart (today the node's `notice` slot; the reason comes from the page), the diamond glyph of a milestone in a real picture (font coverage), the bar labels clipped to the bar, a pixel row for the critical border; `fs-plannings` hands records, never geometry.
 - [x] 26.12. `BlincEngine` implements `EngineDraw`: scene check, drawers found by block name, `block-unsupported` for a block without a drawer, the raster behind a port.
 - [x] 26.12. The Blinc raster (element to a PNG frame, offscreen) behind the `Raster` port (`BlincRaster`; without a graphics adapter it answers `Unavailable`).
 - [x] 26.12. The trusted layer (frame with the program name, AI mark, safe zone, vault or door prompt) is drawn last with built-in drawers that no block name can reach; a layer is never dropped. Open: the real look of the frame and the prompt (today a plain bar and a titled box).

@@ -35,6 +35,9 @@ pub mod blocks_parts {
     };
     pub use crate::blocks::empty_state::PARTS_USED as EMPTY_STATE;
     pub use crate::blocks::empty_state::draw_values as draw_empty_state;
+    pub use crate::blocks::gantt::{
+        MILESTONE_MARK, PARTS_USED as GANTT, draw_values as draw_gantt, values as gantt_values,
+    };
     pub use crate::blocks::grid::{
         PARTS_USED as GRID, draw_values as draw_grid, values as grid_values,
     };

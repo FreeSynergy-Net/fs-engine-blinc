@@ -71,3 +71,15 @@
 
 /* plain text blocks */
 .fs-text { padding: var(--fs-space) var(--fs-space-large); color: var(--fs-ink); }
+
+/* the task chart: rows, bars on a time axis, a diamond for a milestone, lines for the dependencies */
+.fs-gantt { background: var(--fs-surface); color: var(--fs-ink); }
+.fs-gantt-empty { padding: var(--fs-space-large); color: var(--fs-ink-dim); }
+.fs-gantt-row { border-bottom: 1px solid var(--fs-bar); align-items: center; }
+.fs-gantt-row-label { padding: 0 var(--fs-space); color: var(--fs-ink); }
+.fs-gantt-bar { background: var(--fs-accent); color: var(--fs-accent-ink); border-radius: var(--fs-radius); overflow: hidden; }
+.fs-gantt-bar-critical { border: 2px solid var(--fs-problem-ink); }
+.fs-gantt-bar-progress { background: var(--fs-title); }
+.fs-gantt-bar-label { padding: 0 var(--fs-space-small); }
+.fs-gantt-milestone { color: var(--fs-accent-ink); align-items: center; justify-content: center; }
+.fs-gantt-link { background: var(--fs-ink-dim); }
