@@ -4,6 +4,7 @@ Version = tag.
 
 ## 0.0.1
 
+- **Added (AI help, Claude Sonnet 5.5): a selected item and a scroll position line in the `list` and `item` drawers.** An item with the state `Selected` gets a class and the mark glyph `>` (not colour only). A list that carries the slots `count` (all items) and `offset` (first item shown, from 0) starts with a position line such as `3-5/12`; without the slots nothing is drawn.
 - **Added (AI help, Claude Sonnet 5.5): the drawers of the blocks `list` and `item`.** The fallback of the menu blocks of the compositor: a list is a column of items; an item shows its `label` (and a dimmed `shortcut`), a `Disabled` item gets a class and a mark glyph (`x`) so it differs without a style sheet. Displayed values only, no route. The block `form-field` has no drawer yet (see the checklist).
 - **Added (AI help, Claude Sonnet 5.5): the drawers of the blocks `menu-bar` and `menu-entry`.** The bar is a strip of entries side by side; an entry shows `label` left and `shortcut` right (dimmed), the lines below it are its children, a separator is a rule without label, and a `Disabled` line gets a class and a mark glyph (`x`) so it differs without a style sheet. The drawers read displayed values only and build no route.
 - **Added (AI help, Claude Sonnet 5.5): the drawer of the block `status-line`.** Slot `text` is the line, slot `problem` (a flag) makes it a problem line; a mark glyph (`i` or `!`) and a class tell the kinds apart, so a problem stands out without a style sheet. An empty text draws an empty line.
