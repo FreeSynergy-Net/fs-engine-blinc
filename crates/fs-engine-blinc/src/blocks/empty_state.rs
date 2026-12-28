@@ -9,7 +9,7 @@ use blinc_layout::text;
 use fs_core_component::empty_state::{EmptyState, MOST_ACTIONS};
 use fs_core_engine_contract::{Node, SceneRefusal, SlotValue};
 
-use super::{list_of, text_of};
+use super::read::{list_of, text_of};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
 pub const PARTS_USED: [&str; 5] = ["root", "icon", "title", "text", "action"];
