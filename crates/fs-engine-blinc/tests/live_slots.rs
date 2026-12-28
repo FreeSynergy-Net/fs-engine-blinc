@@ -34,7 +34,7 @@ fn a_call_off_the_thread_of_the_loop_is_refused_and_keeps_nothing() {
     // this test thread never entered the loop
     let drawn = WindowRaster.render(A, div(), 8, 8, FrameFormat::Png);
     assert_eq!(drawn.unwrap_err(), RasterFault::Unavailable);
-    assert!(WindowRaster::targets().is_empty());
+    assert_eq!(WindowRaster::targets().len(), 0);
     // a thread that entered the loop does not make another thread present
     WindowRaster::enter_loop();
     let other = std::thread::spawn(|| WindowRaster.render(A, div(), 8, 8, FrameFormat::Png));
@@ -42,7 +42,7 @@ fn a_call_off_the_thread_of_the_loop_is_refused_and_keeps_nothing() {
         other.join().expect("thread").unwrap_err(),
         RasterFault::Unavailable
     );
-    assert!(WindowRaster::targets().is_empty());
+    assert_eq!(WindowRaster::targets().len(), 0);
 }
 
 #[test]

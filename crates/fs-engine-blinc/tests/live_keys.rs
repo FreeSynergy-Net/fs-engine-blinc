@@ -1,4 +1,4 @@
-//! Tests: the input words of the live window: key names, text, AltGr, repeat from the held set, scroll steps.
+//! Tests: the input words of the live window: key names, text, `AltGr`, repeat from the held set, scroll steps.
 
 use fs_core_engine_contract::{DisplayText, Gesture, KeyName};
 use fs_engine_blinc::live::{
@@ -16,6 +16,8 @@ const O: u32 = 79;
 const Q: u32 = 81;
 const TAB: u32 = 9;
 
+// the rows compare with `Option<KeyName>` (a key that is no key is `None`), so the expected side is wrapped too
+#[allow(clippy::unnecessary_wraps)]
 fn name(word: &str) -> Option<KeyName> {
     Some(KeyName::parse(word).expect("a key name"))
 }
