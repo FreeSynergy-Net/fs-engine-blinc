@@ -129,9 +129,9 @@ fn the_detail_page_the_notice_and_the_checklist_are_drawn() {
     let engine = BlincEngine::new(FakeRaster);
     let (title_name, title) = text("title", "Write the report");
     // a field with no value has no `value` slot at all (a displayed text is never empty): it is drawn with an empty value
-    let field = |label: &str, value: Option<&str>| {
+    let field = |id: u64, label: &str, value: Option<&str>| {
         let (ln, lv) = text("label", label);
-        let item = node(11, "text").with_slot(ln, lv);
+        let item = node(id, "text").with_slot(ln, lv);
         match value {
             Some(v) => {
                 let (vn, vv) = text("value", v);
@@ -144,7 +144,10 @@ fn the_detail_page_the_notice_and_the_checklist_are_drawn() {
         .with_slot(title_name, title)
         .with_slot(
             SlotName::parse("fields").expect("a slot name"),
-            SlotValue::List(vec![field("Due", Some("Friday")), field("Priority", None)]),
+            SlotValue::List(vec![
+                field(11, "Due", Some("Friday")),
+                field(12, "Priority", None),
+            ]),
         );
     let (note_name, note) = text("text", "Some tasks are hidden");
     let notice = node(1, "partial-notice").with_slot(note_name, note);
