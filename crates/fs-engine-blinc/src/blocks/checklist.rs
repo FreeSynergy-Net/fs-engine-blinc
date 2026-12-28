@@ -12,7 +12,10 @@ use fs_core_engine_contract::{Node, SceneRefusal};
 use super::read::{flag_of, list_of, text_of};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
-pub const PARTS_USED: [&str; 5] = ["root", "item", "tick", "label", "reason"];
+pub const PARTS_USED: [&str; 6] = ["root", "item", "tick", "label", "reason", "more"];
+
+/// The reason line of a disabled item that has no reason: the gap is seen, never hidden.
+const NO_REASON: &str = "\u{2026}";
 
 /// The mark of a done item and of an open one.
 const DONE: &str = "\u{2713}";
@@ -34,7 +37,7 @@ pub fn values(node: &Node) -> Checklist {
 }
 
 /// The element of the checklist.
-pub fn draw_values(list: &Checklist) -> Div {
+pub fn draw_values(list: &Checklist, more: Option<&str>) -> Div {
     let mut root = div().class("fs-checklist");
     for item in list.shown() {
         let mut tick =
@@ -53,10 +56,15 @@ pub fn draw_values(list: &Checklist) -> Div {
         let mut words = div()
             .class("fs-checklist-words")
             .child(div().class("fs-checklist-label").child(text(&item.label)));
-        if let (true, Some(reason)) = (item.disabled, &item.reason) {
+        if item.disabled {
+            let reason = item.reason.as_deref().unwrap_or(NO_REASON);
             words = words.child(div().class("fs-checklist-reason").child(text(reason)));
         }
         root = root.child(row.child(tick).child(words));
+    }
+    if list.hidden() > 0 {
+        let line = more.map_or_else(|| format!("+{}", list.hidden()), str::to_owned);
+        root = root.child(div().class("fs-checklist-more").child(text(line)));
     }
     root
 }
@@ -66,5 +74,5 @@ pub fn draw_values(list: &Checklist) -> Div {
 /// # Errors
 /// Never today; the type is the one of every drawer.
 pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
-    Ok(draw_values(&values(node)))
+    Ok(draw_values(&values(node), text_of(node, "more").as_deref()))
 }

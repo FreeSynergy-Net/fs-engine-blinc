@@ -30,6 +30,7 @@
 .fs-detail-page-state { color: var(--fs-ink-dim); font-size: 12px; }
 .fs-detail-page-label { color: var(--fs-ink-dim); font-size: 12px; }
 .fs-detail-page-value { color: var(--fs-ink); }
+.fs-detail-page-more { color: var(--fs-ink-dim); font-size: 12px; }
 
 /* a quiet line: some of the data is not shown */
 .fs-partial-notice { background: var(--fs-bar); color: var(--fs-ink-dim); }
@@ -41,6 +42,7 @@
 .fs-checklist-tick-disabled { background: var(--fs-bar); color: var(--fs-ink-dim); }
 .fs-checklist-item-done .fs-checklist-label { color: var(--fs-ink-dim); text-decoration: line-through; }
 .fs-checklist-reason { color: var(--fs-ink-dim); font-size: 12px; }
+.fs-checklist-more { color: var(--fs-ink-dim); font-size: 12px; }
 
 /* the frame title bar of the trusted layer */
 .fs-trusted-frame {
