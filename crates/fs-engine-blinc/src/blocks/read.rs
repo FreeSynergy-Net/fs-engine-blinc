@@ -4,10 +4,15 @@
 
 use fs_core_engine_contract::{Node, SlotValue};
 
-/// The displayed text of the slot `slot` of a node, when it has one.
+/// What a hidden value shows: always the same dots.
+pub const MASK: &str = "••••••";
+
+/// The displayed text of the slot `slot` of a node, when it has one; a masked slot shows [`MASK`].
 pub fn text_of(node: &Node, slot: &str) -> Option<String> {
     slot_value(node, slot).and_then(|value| match value {
         SlotValue::Text(t) => Some(t.as_str().to_owned()),
+        // a secret: dots of a fixed count, so the reader sees that a value is hidden and nothing of its length
+        SlotValue::Masked => Some(MASK.to_owned()),
         _ => None,
     })
 }
@@ -39,3 +44,6 @@ fn slot_value<'a>(node: &'a Node, slot: &str) -> Option<&'a SlotValue> {
         .find(|s| s.name.as_str() == slot)
         .map(|s| &s.value)
 }
+
+#[cfg(test)]
+mod tests;
