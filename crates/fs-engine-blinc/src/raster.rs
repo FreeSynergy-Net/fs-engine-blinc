@@ -48,8 +48,12 @@ impl BlincRaster {
         }
     }
 
-    /// Is there a graphics adapter to draw on?
+    /// Is there a graphics adapter to draw on? On a Windows runner of GitHub Actions the only adapter is a software one whose texture readback
+    /// is invalid (wgpu `Buffer::map_async` validation error), so a hosted Windows run counts as having none: the pixel rows say `NOT RUN` there.
     pub fn available() -> bool {
+        if cfg!(windows) && std::env::var_os("GITHUB_ACTIONS").is_some() {
+            return false;
+        }
         blinc_recorder::testing::Headless::available()
     }
 }

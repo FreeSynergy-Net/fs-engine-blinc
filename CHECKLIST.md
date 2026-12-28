@@ -11,3 +11,4 @@
 - [ ] 26.12. The Blinc drawer of the block `timeline` (Gantt), after the block exists in `fs-core-component` (see its card); the drawer reads only the node's displayed rows.
 - [ ] 27.12. Card: the contract dependency of `fs-engine-blinc` moves to the contract version that carries `STATUS_LINE`, `MENU_BAR`, `MENU_ENTRY` (the drawers use the constants, K1); until then the local patch of branch c14/window-block-names stands in.
 - [ ] 27.12. Card: minimal `form-field` drawer (a labelled box showing its text slot, a Focused cue that is not colour only) for the first real form.
+- [ ] 28.12. Card: the pixel rows need a real graphics adapter; the hosted Windows runner has only a software adapter whose readback fails (`BlincRaster::available()` is false there, rows say NOT RUN): run the pixel rows on a runner with a GPU or a working software adapter, and name the NOT RUN rows in the run summary.
