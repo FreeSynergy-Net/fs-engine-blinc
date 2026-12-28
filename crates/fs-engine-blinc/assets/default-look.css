@@ -117,3 +117,7 @@
 .fs-trusted-prompt-vault { border: 3px solid var(--fs-accent-ink); }
 .fs-trusted-prompt-door { border: 3px solid var(--fs-problem-ink); }
 .fs-trusted-prompt-title { font-weight: 700; }
+.fs-tile-grid { background: var(--fs-page); color: var(--fs-ink); }
+.fs-tile { background: var(--fs-page); color: var(--fs-ink); border: 1px solid var(--fs-line); }
+.fs-tile-selected { background: var(--fs-accent); }
+.fs-tile-face { background: var(--fs-line); }

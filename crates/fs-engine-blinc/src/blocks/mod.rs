@@ -19,4 +19,5 @@ pub mod split;
 pub mod status_line;
 pub mod table;
 pub mod text;
+pub mod tile;
 pub mod workbench;

@@ -155,3 +155,22 @@ fn the_split_drawer_uses_only_parts_of_its_block() {
         assert!(block.has_part(part), "{part} is no part of the block");
     }
 }
+
+#[test]
+fn the_tile_drawers_use_only_parts_of_their_blocks() {
+    let catalog = Catalog::first_light();
+    for (name, parts) in [
+        (
+            "tile-grid",
+            fs_engine_blinc::blocks_parts::TILE_GRID.as_slice(),
+        ),
+        ("tile", fs_engine_blinc::blocks_parts::TILE.as_slice()),
+    ] {
+        let block = catalog
+            .get(&BlockName::parse(name).expect("name"))
+            .expect("the block");
+        for part in parts {
+            assert!(block.has_part(part), "{part} is no part of {name}");
+        }
+    }
+}

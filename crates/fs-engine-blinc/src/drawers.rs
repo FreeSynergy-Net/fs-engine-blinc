@@ -11,7 +11,7 @@ use fs_core_engine_contract::{
 
 use crate::blocks::{
     app_window, board, checklist, detail_page, empty_state, gantt, grid, list, menu,
-    partial_notice, select, split, status_line, table, text, workbench,
+    partial_notice, select, split, status_line, table, text, tile, workbench,
 };
 
 /// The drawer of one block.
@@ -47,6 +47,8 @@ impl Drawers {
             (STATUS_LINE, status_line::draw as Drawer),
             ("table", table::draw as Drawer),
             ("text", text::draw as Drawer),
+            ("tile", tile::draw_tile_node as Drawer),
+            ("tile-grid", tile::draw_grid_node as Drawer),
             ("workbench", workbench::draw as Drawer),
         ] {
             all.by_block.insert(name.to_owned(), drawer);

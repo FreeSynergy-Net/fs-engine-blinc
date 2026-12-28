@@ -66,6 +66,8 @@ fn the_capabilities_name_exactly_the_registered_blocks() {
             "status-line",
             "table",
             "text",
+            "tile",
+            "tile-grid",
             "workbench"
         ]
     );
@@ -136,6 +138,36 @@ fn a_split_scene_of_three_panes_is_drawn_with_two_dividers() {
     };
     let mut root = node(1, "split");
     root.children = vec![pane(2, 0, 128), pane(3, 128, 110), pane(4, 238, 82)];
+    let frame = engine
+        .draw(DrawTarget(1), checked(&scene(root)))
+        .expect("a frame");
+    assert_eq!((frame.width, frame.height), (320, 200));
+}
+
+#[test]
+fn a_tile_grid_of_two_tiles_is_drawn_with_a_face_by_name() {
+    use fs_core_engine_contract::{BlockName, DisplayText, Geometry, Node, NodeId, PictureName};
+    use fs_core_engine_contract::{SlotName, SlotValue};
+    let engine = BlincEngine::new(FakeRaster);
+    let tile = |id: u64, x: i32, face: Option<&str>| {
+        let one = Node::new(
+            NodeId::new(id),
+            BlockName::parse("tile").expect("block"),
+            Geometry::new(x, 0, 160, 160).expect("geometry"),
+        )
+        .with_slot(
+            SlotName::parse("title").expect("slot"),
+            SlotValue::Text(DisplayText::new("Window").expect("text")),
+        );
+        face.map_or(one.clone(), |name| {
+            one.with_slot(
+                SlotName::parse("face").expect("slot"),
+                SlotValue::Picture(PictureName::parse(name).expect("name")),
+            )
+        })
+    };
+    let mut root = node(1, "tile-grid");
+    root.children = vec![tile(2, 0, Some("shot-1")), tile(3, 160, None)];
     let frame = engine
         .draw(DrawTarget(1), checked(&scene(root)))
         .expect("a frame");
