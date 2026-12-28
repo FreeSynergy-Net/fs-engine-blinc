@@ -8,3 +8,4 @@
 - [ ] 26.12. The dependencies on `fs-core-engine-contract`, `fs-core-engine-kit` and `fs-core-component` are version dependencies on the index; until those are released the lock and the CI cannot resolve them.
 - [ ] 26.12. Card: follow upstream Blinc (the mirror tag is 11 commits behind upstream main): a new mirror tag on an upstream commit, then re-run the rows.
 - [ ] 26.12. Card: a runner with a graphics adapter sets `FS_REQUIRE_GRAPHICS=1`, so the pixel rows can never be silently skipped there.
+- [ ] 26.12. The Blinc drawer of the block `timeline` (Gantt), after the block exists in `fs-core-component` (see its card); the drawer reads only the node's displayed rows.
