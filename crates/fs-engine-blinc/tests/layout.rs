@@ -136,3 +136,29 @@ fn a_child_sits_at_its_own_rect_and_not_inside_the_flow_of_its_parent() {
     assert!(differing(&empty, &nested, (200, 120, 80, 20)) > 20);
     assert_eq!(differing(&empty, &nested, (0, 0, 190, 110)), 0);
 }
+
+#[test]
+fn the_canvas_reaches_to_the_far_edge_of_a_root_that_sits_below_the_frame_bar() {
+    if !BlincRaster::available() {
+        assert!(
+            std::env::var_os("FS_REQUIRE_GRAPHICS").is_none(),
+            "no graphics adapter"
+        );
+        println!("NOT RUN: no graphics adapter");
+        return;
+    }
+    // a root of 320 x 100 at y = 24 (the frame bar above it): the window is 320 x 124, not 320 x 100
+    let root = Node::new(
+        NodeId::new(1),
+        BlockName::parse("app-window").expect("block"),
+        Geometry::new(0, 24, 320, 100).expect("geometry"),
+    );
+    let engine = BlincEngine::new(BlincRaster);
+    let frame = engine
+        .draw(DrawTarget(1), checked(&scene(root)))
+        .expect("a frame");
+    let picture = image::load_from_memory(&frame.bytes)
+        .expect("a PNG")
+        .to_rgba8();
+    assert_eq!((picture.width(), picture.height()), (320, 124));
+}

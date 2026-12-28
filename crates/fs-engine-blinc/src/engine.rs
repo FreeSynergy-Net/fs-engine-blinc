@@ -149,7 +149,14 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
     fn draw(&self, target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {
         let scene = scene.scene();
         let geometry = scene.root.geometry;
-        let (width, height) = (geometry.width(), geometry.height());
+        // the canvas is the whole window: the root sits at its own place (below the frame bar of the trusted layer), so the canvas
+        // reaches to the far edge of the root, not only as far as the root is big
+        let width = u32::try_from(geometry.x())
+            .unwrap_or(0)
+            .saturating_add(geometry.width());
+        let height = u32::try_from(geometry.y())
+            .unwrap_or(0)
+            .saturating_add(geometry.height());
         // the size is checked before any element is built: a client cannot make the engine build a tree for a window it will not draw
         if width > MAX_SIDE || height > MAX_SIDE {
             return Err(refuse(SceneCode::SizeUnsupported)
