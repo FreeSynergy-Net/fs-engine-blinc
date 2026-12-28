@@ -8,5 +8,6 @@ pub mod empty_state;
 pub mod grid;
 mod read;
 pub mod select;
+pub mod status_line;
 pub mod table;
 pub mod text;
