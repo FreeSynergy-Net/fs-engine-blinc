@@ -128,16 +128,23 @@ fn the_detail_page_the_notice_and_the_checklist_are_drawn() {
     use fs_core_engine_contract::{SlotName, SlotValue};
     let engine = BlincEngine::new(FakeRaster);
     let (title_name, title) = text("title", "Write the report");
-    let field = |label: &str, value: &str| {
+    // a field with no value has no `value` slot at all (a displayed text is never empty): it is drawn with an empty value
+    let field = |label: &str, value: Option<&str>| {
         let (ln, lv) = text("label", label);
-        let (vn, vv) = text("value", value);
-        node(11, "text").with_slot(ln, lv).with_slot(vn, vv)
+        let item = node(11, "text").with_slot(ln, lv);
+        match value {
+            Some(v) => {
+                let (vn, vv) = text("value", v);
+                item.with_slot(vn, vv)
+            }
+            None => item,
+        }
     };
     let page = node(1, "detail-page")
         .with_slot(title_name, title)
         .with_slot(
             SlotName::parse("fields").expect("a slot name"),
-            SlotValue::List(vec![field("Due", "Friday"), field("Priority", "")]),
+            SlotValue::List(vec![field("Due", Some("Friday")), field("Priority", None)]),
         );
     let (note_name, note) = text("text", "Some tasks are hidden");
     let notice = node(1, "partial-notice").with_slot(note_name, note);
