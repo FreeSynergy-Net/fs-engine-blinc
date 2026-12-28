@@ -1,0 +1,16 @@
+[package]
+name = "fs-engine-blinc"
+description = "FreeSynergy engine on Blinc: draws the scene of the compositor (EngineDraw) with the block drawers of fs-core-blocks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+# The draw contract below the compositor (local head 1a68248d of the compositor repository until it is released).
+fs-core-compositor-scene = { path = "../../../../../c11/compositor/fs-core-compositor/crates/fs-core-compositor-scene" }
+fs-core-blocks-model = { path = "../../../fs-core-blocks/crates/fs-core-blocks-model" }
+fs-core-block-empty-state = { path = "../../../fs-core-blocks/crates/fs-core-block-empty-state" }
+blinc_layout.workspace = true

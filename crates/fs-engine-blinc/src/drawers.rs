@@ -1,0 +1,47 @@
+//! The drawers of the blocks: a scene node in, an element out.
+//!
+//! Pattern: Registry – found by the block name; an engine draws only the blocks it registered.
+
+use std::collections::BTreeMap;
+
+use blinc_layout::div::Div;
+use fs_core_compositor_scene::{BlockName, Node, SceneCode, SceneRefusal, refuse};
+
+use crate::engine::empty_state;
+
+/// The drawer of one block.
+pub type Drawer = fn(&Node) -> Result<Div, SceneRefusal>;
+
+/// The registered drawers.
+#[derive(Clone, Debug, Default)]
+pub struct Drawers {
+    by_block: BTreeMap<String, Drawer>,
+}
+
+impl Drawers {
+    /// The drawers of the first light.
+    pub fn first_light() -> Self {
+        let mut all = Self::default();
+        all.by_block.insert("empty-state".to_owned(), empty_state as Drawer);
+        all
+    }
+
+    /// The names of the blocks that can be drawn.
+    pub fn blocks(&self) -> Vec<BlockName> {
+        self.by_block
+            .keys()
+            .map(|n| BlockName::parse(n).expect("a registered name is a block name"))
+            .collect()
+    }
+
+    /// The element of a node.
+    ///
+    /// # Errors
+    /// `block-unsupported` for a block with no drawer, or the refusal of the drawer.
+    pub fn draw(&self, node: &Node) -> Result<Div, SceneRefusal> {
+        match self.by_block.get(node.block.as_str()) {
+            Some(drawer) => drawer(node),
+            None => Err(refuse(SceneCode::BlockUnsupported).with_text("block", node.block.as_str())),
+        }
+    }
+}
