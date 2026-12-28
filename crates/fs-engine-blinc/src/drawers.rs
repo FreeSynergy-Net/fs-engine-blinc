@@ -22,7 +22,8 @@ impl Drawers {
     /// The drawers of the first light.
     pub fn first_light() -> Self {
         let mut all = Self::default();
-        all.by_block.insert("empty-state".to_owned(), empty_state as Drawer);
+        all.by_block
+            .insert("empty-state".to_owned(), empty_state as Drawer);
         all
     }
 
@@ -41,7 +42,9 @@ impl Drawers {
     pub fn draw(&self, node: &Node) -> Result<Div, SceneRefusal> {
         match self.by_block.get(node.block.as_str()) {
             Some(drawer) => drawer(node),
-            None => Err(refuse(SceneCode::BlockUnsupported).with_text("block", node.block.as_str())),
+            None => {
+                Err(refuse(SceneCode::BlockUnsupported).with_text("block", node.block.as_str()))
+            }
         }
     }
 }

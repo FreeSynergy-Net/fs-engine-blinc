@@ -4,6 +4,7 @@
 
 use blinc_layout::div::Div;
 use fs_core_compositor_scene::{Frame, FrameFormat};
+use image::ImageEncoder;
 
 /// Why a raster fails.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -13,6 +14,8 @@ pub enum RasterFault {
     Size,
     /// The raster cannot answer this format.
     Format,
+    /// There is no graphics adapter to draw on, or the drawing failed.
+    Unavailable,
 }
 
 /// Turns the element of a window into a frame.
@@ -28,4 +31,72 @@ pub trait Raster {
         height: u32,
         format: FrameFormat,
     ) -> Result<Frame, RasterFault>;
+}
+
+/// The Blinc raster: the element is built and painted offscreen (`blinc_recorder::Headless`, needs a graphics adapter) and the pixels
+/// are encoded as a PNG.
+///
+/// Pattern: Adapter – Blinc's offscreen UI behind the [`Raster`] port.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct BlincRaster;
+
+impl BlincRaster {
+    /// Starts the theme state Blinc needs before any element is built (once; the look of a scene is applied by the engine later).
+    pub fn prepare() {
+        if blinc_theme::ThemeState::try_get().is_none() {
+            blinc_theme::ThemeState::init_default();
+        }
+    }
+
+    /// Is there a graphics adapter to draw on?
+    pub fn available() -> bool {
+        blinc_recorder::testing::Headless::available()
+    }
+}
+
+impl Raster for BlincRaster {
+    fn render(
+        &self,
+        root: Div,
+        width: u32,
+        height: u32,
+        format: FrameFormat,
+    ) -> Result<Frame, RasterFault> {
+        if format != FrameFormat::Png {
+            return Err(RasterFault::Format);
+        }
+        if width == 0 || height == 0 {
+            return Err(RasterFault::Size);
+        }
+        Self::prepare();
+        if !Self::available() {
+            return Err(RasterFault::Unavailable);
+        }
+        // The window builds its element again whenever a state it reads changes; a scene is static, so the element is handed over once.
+        let once = std::rc::Rc::new(std::cell::RefCell::new(Some(root)));
+        let mut ui = blinc_recorder::testing::Headless::new(width, height)
+            .map_err(|_| RasterFault::Unavailable)?;
+        let take = std::rc::Rc::clone(&once);
+        ui.mount(move |_context| {
+            take.borrow_mut()
+                .take()
+                .unwrap_or_else(blinc_layout::div::div)
+        });
+        let shot = ui.snapshot().map_err(|_| RasterFault::Unavailable)?;
+        let mut bytes = Vec::new();
+        image::codecs::png::PngEncoder::new(&mut bytes)
+            .write_image(
+                &shot.data,
+                shot.width,
+                shot.height,
+                image::ExtendedColorType::Rgba8,
+            )
+            .map_err(|_| RasterFault::Unavailable)?;
+        Ok(Frame {
+            format: FrameFormat::Png,
+            width: shot.width,
+            height: shot.height,
+            bytes,
+        })
+    }
 }
