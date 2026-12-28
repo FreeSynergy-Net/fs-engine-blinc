@@ -22,22 +22,27 @@
 .fs-workbench { background: var(--fs-page); color: var(--fs-ink); }
 .fs-workbench-divider { background: var(--fs-line); }
 
-/* detail page: the head, then the fields as label and value */
-.fs-detail-page { background: var(--fs-surface); color: var(--fs-ink); }
-.fs-detail-page-head { border-bottom: 1px solid var(--fs-line); }
-.fs-detail-page-title { font-weight: 600; font-size: 18px; }
+/* detail page: the head (title, summary, state) over the fields, each field a label over its value; everything in columns from the top */
+.fs-detail-page { background: var(--fs-surface); color: var(--fs-ink); flex-direction: column; justify-content: flex-start; align-items: stretch; padding: var(--fs-space-large); gap: var(--fs-space-large); }
+.fs-detail-page-head { flex-direction: column; gap: var(--fs-space-small); border-bottom: 1px solid var(--fs-line); padding-bottom: var(--fs-space); }
+.fs-detail-page-title { font-weight: 600; font-size: 20px; }
 .fs-detail-page-summary { color: var(--fs-ink-dim); }
 .fs-detail-page-state { color: var(--fs-ink-dim); font-size: 12px; }
+.fs-detail-page-body { flex-direction: column; gap: var(--fs-space); }
+.fs-detail-page-section { flex-direction: column; gap: var(--fs-space); }
+.fs-detail-page-field { flex-direction: column; gap: 2px; }
 .fs-detail-page-label { color: var(--fs-ink-dim); font-size: 12px; }
 .fs-detail-page-value { color: var(--fs-ink); }
 .fs-detail-page-more { color: var(--fs-ink-dim); font-size: 12px; }
 
 /* a quiet line: some of the data is not shown */
-.fs-partial-notice { background: var(--fs-bar); color: var(--fs-ink-dim); }
+.fs-partial-notice { background: var(--fs-bar); color: var(--fs-ink-dim); padding: var(--fs-space-small) var(--fs-space-large); }
 
 /* checklist: the tick is a box with a mark; a disabled tick is dimmed and carries its reason */
-.fs-checklist { color: var(--fs-ink); }
-.fs-checklist-tick { border: 1px solid var(--fs-line); background: var(--fs-surface); }
+.fs-checklist { color: var(--fs-ink); flex-direction: column; gap: var(--fs-space); padding: var(--fs-space-large); }
+.fs-checklist-item { flex-direction: row; gap: var(--fs-space); align-items: flex-start; }
+.fs-checklist-words { flex-direction: column; gap: 2px; }
+.fs-checklist-tick { border: 1px solid var(--fs-line); background: var(--fs-surface); width: 18px; height: 18px; align-items: center; justify-content: center; border-radius: 2px; }
 .fs-checklist-tick-done { border: 1px solid var(--fs-ink); }
 .fs-checklist-tick-disabled { background: var(--fs-bar); color: var(--fs-ink-dim); }
 .fs-checklist-item-done .fs-checklist-label { color: var(--fs-ink-dim); text-decoration: line-through; }
