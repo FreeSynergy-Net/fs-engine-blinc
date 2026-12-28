@@ -1,0 +1,74 @@
+//! The drawer of the block `detail-page`: the page of one object, a head with the title, the summary and the state, then the fields.
+//!
+//! Pattern: Adapter – the parts are the ones the block names. The node carries `title`, `summary` and `state` (displayed text) and `fields`
+//! (a list of nodes, each with the displayed text slots `label` and `value`). A field with no value is drawn with an empty value.
+
+use blinc_layout::div::{Div, div};
+use blinc_layout::text;
+use fs_core_component::detail_page::{DetailField, DetailPage};
+use fs_core_engine_contract::{Node, SceneRefusal};
+
+use super::read::{list_of, text_of};
+
+/// The parts this drawer sets as classes (every one must be a part of the block).
+pub const PARTS_USED: [&str; 9] = [
+    "root", "head", "title", "summary", "state", "body", "section", "field", "label",
+];
+
+/// The values the node carries.
+pub fn values(node: &Node) -> DetailPage {
+    DetailPage {
+        title: text_of(node, "title").unwrap_or_default(),
+        summary: text_of(node, "summary"),
+        state: text_of(node, "state"),
+        fields: list_of(node, "fields")
+            .iter()
+            .map(|f| DetailField {
+                label: text_of(f, "label").unwrap_or_default(),
+                value: text_of(f, "value").unwrap_or_default(),
+            })
+            .collect(),
+    }
+}
+
+/// The element of the page.
+pub fn draw_values(page: &DetailPage) -> Div {
+    let mut head = div()
+        .class("fs-detail-page-head")
+        .child(div().class("fs-detail-page-title").child(text(&page.title)));
+    if let Some(summary) = &page.summary {
+        head = head.child(div().class("fs-detail-page-summary").child(text(summary)));
+    }
+    if let Some(state) = &page.state {
+        head = head.child(div().class("fs-detail-page-state").child(text(state)));
+    }
+    let mut section = div().class("fs-detail-page-section");
+    for field in page.shown_fields() {
+        section = section.child(
+            div()
+                .class("fs-detail-page-field")
+                .child(
+                    div()
+                        .class("fs-detail-page-label")
+                        .child(text(&field.label)),
+                )
+                .child(
+                    div()
+                        .class("fs-detail-page-value")
+                        .child(text(&field.value)),
+                ),
+        );
+    }
+    div()
+        .class("fs-detail-page")
+        .child(head)
+        .child(div().class("fs-detail-page-body").child(section))
+}
+
+/// The drawer of a scene node.
+///
+/// # Errors
+/// Never today; the type is the one of every drawer.
+pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
+    Ok(draw_values(&values(node)))
+}

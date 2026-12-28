@@ -36,6 +36,8 @@ pub mod blocks_parts {
         BOARD_PARTS_USED as BOARD, CARD_PARTS_USED as BOARD_CARD,
         COLUMN_PARTS_USED as BOARD_COLUMN, card_values, draw_card,
     };
+    pub use crate::blocks::checklist::PARTS_USED as CHECKLIST;
+    pub use crate::blocks::detail_page::PARTS_USED as DETAIL_PAGE;
     pub use crate::blocks::empty_state::PARTS_USED as EMPTY_STATE;
     pub use crate::blocks::empty_state::draw_values as draw_empty_state;
     pub use crate::blocks::gantt::{
@@ -54,6 +56,7 @@ pub mod blocks_parts {
         BAR_PARTS_USED as MENU_BAR, ENTRY_PARTS_USED as MENU_ENTRY, MenuEntry, RULE,
         draw_bar as draw_menu_bar, draw_values as draw_menu_entry, values as menu_entry_values,
     };
+    pub use crate::blocks::partial_notice::PARTS_USED as PARTIAL_NOTICE;
     pub use crate::blocks::select::{
         PARTS_USED as SELECT, draw_values as draw_select, values as select_values,
     };

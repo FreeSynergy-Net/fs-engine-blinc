@@ -51,6 +51,8 @@ fn the_capabilities_name_exactly_the_registered_blocks() {
             "board",
             "board-card",
             "board-column",
+            "checklist",
+            "detail-page",
             "empty-state",
             "gantt",
             "grid",
@@ -58,6 +60,7 @@ fn the_capabilities_name_exactly_the_registered_blocks() {
             "list",
             "menu-bar",
             "menu-entry",
+            "partial-notice",
             "select",
             "status-line",
             "table",
@@ -112,6 +115,49 @@ fn a_workbench_scene_is_drawn_with_and_without_a_divider() {
         SlotValue::Number(280),
     );
     for root in [plain, with_divider] {
+        let frame = engine
+            .draw(DrawTarget(1), checked(&scene(root)))
+            .expect("a frame");
+        assert_eq!((frame.width, frame.height), (320, 200));
+    }
+}
+
+#[test]
+fn the_detail_page_the_notice_and_the_checklist_are_drawn() {
+    use common::flag;
+    use fs_core_engine_contract::{SlotName, SlotValue};
+    let engine = BlincEngine::new(FakeRaster);
+    let (title_name, title) = text("title", "Write the report");
+    let field = |label: &str, value: &str| {
+        let (ln, lv) = text("label", label);
+        let (vn, vv) = text("value", value);
+        node(11, "text").with_slot(ln, lv).with_slot(vn, vv)
+    };
+    let page = node(1, "detail-page")
+        .with_slot(title_name, title)
+        .with_slot(
+            SlotName::parse("fields").expect("a slot name"),
+            SlotValue::List(vec![field("Due", "Friday"), field("Priority", "")]),
+        );
+    let (note_name, note) = text("text", "Some tasks are hidden");
+    let notice = node(1, "partial-notice").with_slot(note_name, note);
+    let item = {
+        let (ln, lv) = text("label", "End the task");
+        let (rn, rv) = text(
+            "reason",
+            "Ending a task needs the end word of the task module",
+        );
+        let (dn, dv) = flag("disabled", true);
+        node(12, "text")
+            .with_slot(ln, lv)
+            .with_slot(rn, rv)
+            .with_slot(dn, dv)
+    };
+    let list = node(1, "checklist").with_slot(
+        SlotName::parse("items").expect("a slot name"),
+        SlotValue::List(vec![item]),
+    );
+    for root in [page, notice, list] {
         let frame = engine
             .draw(DrawTarget(1), checked(&scene(root)))
             .expect("a frame");

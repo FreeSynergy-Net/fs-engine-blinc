@@ -111,3 +111,36 @@ fn the_workbench_drawer_uses_only_parts_of_its_block() {
         assert!(block.has_part(part), "{part} is no part of the block");
     }
 }
+
+#[test]
+fn the_detail_page_drawer_uses_only_parts_of_its_block() {
+    let catalog = Catalog::first_light();
+    let block = catalog
+        .get(&BlockName::parse("detail-page").expect("name"))
+        .expect("the block");
+    for part in fs_engine_blinc::blocks_parts::DETAIL_PAGE {
+        assert!(block.has_part(part), "{part} is no part of the block");
+    }
+}
+
+#[test]
+fn the_partial_notice_drawer_uses_only_parts_of_its_block() {
+    let catalog = Catalog::first_light();
+    let block = catalog
+        .get(&BlockName::parse("partial-notice").expect("name"))
+        .expect("the block");
+    for part in fs_engine_blinc::blocks_parts::PARTIAL_NOTICE {
+        assert!(block.has_part(part), "{part} is no part of the block");
+    }
+}
+
+#[test]
+fn the_checklist_drawer_uses_only_parts_of_its_block() {
+    let catalog = Catalog::first_light();
+    let block = catalog
+        .get(&BlockName::parse("checklist").expect("name"))
+        .expect("the block");
+    for part in fs_engine_blinc::blocks_parts::CHECKLIST {
+        assert!(block.has_part(part), "{part} is no part of the block");
+    }
+}
