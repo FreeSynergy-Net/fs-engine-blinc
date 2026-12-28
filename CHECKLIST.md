@@ -9,3 +9,4 @@
 - [ ] 26.12. Card: follow upstream Blinc (the mirror tag is 11 commits behind upstream main): a new mirror tag on an upstream commit, then re-run the rows.
 - [ ] 26.12. Card: a runner with a graphics adapter sets `FS_REQUIRE_GRAPHICS=1`, so the pixel rows can never be silently skipped there.
 - [ ] 26.12. The Blinc drawer of the block `timeline` (Gantt), after the block exists in `fs-core-component` (see its card); the drawer reads only the node's displayed rows.
+- [ ] 27.12. Card: the contract dependency of `fs-engine-blinc` moves to the contract version that carries `STATUS_LINE`, `MENU_BAR`, `MENU_ENTRY` (the drawers use the constants, K1); until then the local patch of branch c14/window-block-names stands in.
