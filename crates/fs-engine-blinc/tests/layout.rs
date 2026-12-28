@@ -141,7 +141,8 @@ fn a_child_sits_at_its_own_rect_and_not_inside_the_flow_of_its_parent() {
 fn the_canvas_reaches_to_the_far_edge_of_a_root_that_sits_below_the_frame_bar() {
     if !BlincRaster::available() {
         assert!(
-            std::env::var_os("FS_REQUIRE_GRAPHICS").is_none(),
+            std::env::var_os("FS_REQUIRE_GRAPHICS").is_none()
+                && std::env::var_os("TEST_REQUIRE_GRAPHICS").is_none(),
             "no graphics adapter"
         );
         println!("NOT RUN: no graphics adapter");
