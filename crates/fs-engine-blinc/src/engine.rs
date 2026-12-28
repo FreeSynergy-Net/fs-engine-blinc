@@ -15,8 +15,8 @@ use std::sync::Mutex;
 use blinc_layout::div::{Div, div};
 use fs_core_engine_contract::{
     CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, Frame,
-    FrameFormat, MENU_ENTRY, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal, TrustedEvent,
-    refuse,
+    FrameFormat, LookName, MENU_ENTRY, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal,
+    TrustedEvent, refuse,
 };
 
 use crate::{Drawers, Raster, RasterFault};
@@ -143,11 +143,15 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
                 height: MAX_SIDE,
             },
             formats: vec![FrameFormat::Png],
+            looks: vec![
+                LookName::parse(crate::look::DEFAULT_NAME).expect("the look name is a name"),
+            ],
         }
     }
 
     fn draw(&self, target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {
         let scene = scene.scene();
+        self.capabilities().check_look(scene)?;
         let geometry = scene.root.geometry;
         // the canvas is the whole window: the root sits at its own place (below the frame bar of the trusted layer), so the canvas
         // reaches to the far edge of the root, not only as far as the root is big

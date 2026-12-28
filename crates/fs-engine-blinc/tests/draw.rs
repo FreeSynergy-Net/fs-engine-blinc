@@ -145,6 +145,23 @@ fn a_split_scene_of_three_panes_is_drawn_with_two_dividers() {
 }
 
 #[test]
+fn the_engine_names_its_look_and_refuses_another() {
+    use fs_core_engine_contract::LookName;
+    let engine = BlincEngine::new(FakeRaster);
+    let looks: Vec<String> = engine
+        .capabilities()
+        .looks
+        .iter()
+        .map(|l| l.as_str().to_owned())
+        .collect();
+    assert_eq!(looks, ["default"]);
+    let mut other = scene(node(1, "empty-state"));
+    other.look = LookName::parse("night").expect("a look name");
+    let refused = engine.draw(DrawTarget(1), checked(&other)).unwrap_err();
+    assert_eq!(refused.code(), SceneCode::LookUnsupported);
+}
+
+#[test]
 fn a_tile_grid_of_two_tiles_is_drawn_with_a_face_by_name() {
     use fs_core_engine_contract::{BlockName, DisplayText, Geometry, Node, NodeId, PictureName};
     use fs_core_engine_contract::{SlotName, SlotValue};

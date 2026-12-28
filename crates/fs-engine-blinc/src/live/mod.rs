@@ -11,8 +11,6 @@ mod keys;
 mod run;
 mod slots;
 
-/// The window settings of Blinc (title, size); the live window sets `resizable` to false itself.
-pub use blinc_app::WindowConfig;
 pub use keys::{HeldKeys, KeyDown, Modifiers, key_input, key_name, scroll_steps, text_input};
-pub use run::{GAP, LiveHost, LiveWindow, Presenting, compose, desktop_size};
+pub use run::{GAP, LiveWindow, compose, desktop_size};
 pub use slots::{Presented, WindowRaster};

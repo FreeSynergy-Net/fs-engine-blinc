@@ -6,7 +6,7 @@
 //! The host opens its windows inside the FIRST build (the text measurer of Blinc exists only then) and draws every window again on
 //! every build, because a Blinc element is built once: an element that was shown cannot be shown again.
 //!
-//! Pattern: Adapter (Blinc `WindowedApp` behind [`LiveHost`]) – the host is a Port, called only on the thread of the event loop.
+//! Pattern: Adapter (Blinc `WindowedApp` behind the contract's `WindowHost`) – the host is a Port, called only on the thread of the event loop.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -16,7 +16,9 @@ use blinc_app::WindowConfig;
 use blinc_app::windowed::WindowedApp;
 use blinc_layout::div::{Div, div};
 use blinc_layout::event_handler::EventContext;
-use fs_core_engine_contract::{DrawTarget, Gesture, Point, RawInput};
+use fs_core_engine_contract::{
+    DrawTarget, Gesture, Point, Presenting, RawInput, WindowHost, WindowSpec,
+};
 
 use super::keys::{HeldKeys, KeyDown, Modifiers, key_input, scroll_steps, text_input};
 use super::slots::{Presented, WindowRaster};
@@ -26,33 +28,6 @@ type CloseSlot = Rc<RefCell<Option<Arc<dyn Fn() + Send + Sync>>>>;
 
 /// The space between two windows in pixels.
 pub const GAP: u32 = 8;
-
-/// What the host wants after a draw.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Presenting {
-    /// Keep the window.
-    Keep,
-    /// End the loop: the window closes.
-    Close,
-}
-
-/// The host of a live window: the compositor and what it needs, called on the thread of the event loop only.
-pub trait LiveHost: 'static {
-    /// Opens the windows of the host (first build; draws each window once, so its target is known through [`WindowRaster::latest`]).
-    ///
-    /// # Errors
-    /// The words of the failure; the window then shows nothing and the failure is written to standard error.
-    fn open(&mut self) -> Result<(), String>;
-
-    /// Draws every window again (each build needs a new element) and says whether the window stays.
-    ///
-    /// # Errors
-    /// The words of the failure; the windows keep what they showed.
-    fn redraw(&mut self) -> Result<Presenting, String>;
-
-    /// One input for the window of `target` (positions are inside that window). True when the picture may have changed.
-    fn input(&mut self, target: DrawTarget, raw: RawInput) -> bool;
-}
 
 /// The size of the live window for windows of these sizes standing in a row.
 pub fn desktop_size(sizes: &[(u32, u32)]) -> (u32, u32) {
@@ -107,7 +82,7 @@ pub fn compose(presented: Vec<Presented>) -> Div {
 
 /// The routing state of the live window (one thread).
 struct Router {
-    host: RefCell<Box<dyn LiveHost>>,
+    host: RefCell<Box<dyn WindowHost>>,
     placed: RefCell<Vec<Placed>>,
     focus: Cell<Option<DrawTarget>>,
     held: RefCell<HeldKeys>,
@@ -226,13 +201,19 @@ impl LiveWindow {
         }
     }
 
-    /// Opens the window and blocks until it closes (the thread must be the main thread). The caller sets `config` (title and the size
-    /// of [`desktop_size`]; this function makes the window not resizable).
+    /// Opens the window and blocks until it closes (the thread must be the main thread). The caller sets `spec` (title and the size
+    /// of [`desktop_size`]; this function makes the window not resizable whatever `spec` says).
     ///
     /// # Errors
     /// The words of the failure of Blinc (no display, no graphics adapter).
-    pub fn run<H: LiveHost>(mut config: WindowConfig, host: H) -> Result<(), String> {
-        config.resizable = false;
+    pub fn run<H: WindowHost>(spec: &WindowSpec, host: H) -> Result<(), String> {
+        let config = WindowConfig {
+            title: spec.title.as_str().to_owned(),
+            width: spec.width,
+            height: spec.height,
+            resizable: false,
+            ..WindowConfig::default()
+        };
         let router = Rc::new(Router {
             host: RefCell::new(Box::new(host)),
             placed: RefCell::new(Vec::new()),
