@@ -19,6 +19,8 @@
 }
 
 .fs-app-window { background: var(--fs-page); color: var(--fs-ink); }
+.fs-workbench { background: var(--fs-page); color: var(--fs-ink); }
+.fs-workbench-divider { background: var(--fs-line); }
 
 /* the frame title bar of the trusted layer */
 .fs-trusted-frame {

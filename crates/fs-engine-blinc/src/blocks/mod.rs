@@ -15,3 +15,4 @@ pub mod select;
 pub mod status_line;
 pub mod table;
 pub mod text;
+pub mod workbench;

@@ -61,7 +61,8 @@ fn the_capabilities_name_exactly_the_registered_blocks() {
             "select",
             "status-line",
             "table",
-            "text"
+            "text",
+            "workbench"
         ]
     );
     assert_eq!(engine.deliver_client(DrawTarget(1)).len(), 0);
@@ -99,4 +100,21 @@ fn the_trusted_events_are_answered_only_to_the_compositor() {
         refused.code(),
         SceneCode::TrustedEventsNeedCompositorAudience
     );
+}
+
+#[test]
+fn a_workbench_scene_is_drawn_with_and_without_a_divider() {
+    use fs_core_engine_contract::{SlotName, SlotValue};
+    let engine = BlincEngine::new(FakeRaster);
+    let plain = node(1, "workbench");
+    let with_divider = node(1, "workbench").with_slot(
+        SlotName::parse("side-width").expect("a slot name"),
+        SlotValue::Number(280),
+    );
+    for root in [plain, with_divider] {
+        let frame = engine
+            .draw(DrawTarget(1), checked(&scene(root)))
+            .expect("a frame");
+        assert_eq!((frame.width, frame.height), (320, 200));
+    }
 }

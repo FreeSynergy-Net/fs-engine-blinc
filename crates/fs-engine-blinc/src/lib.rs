@@ -65,5 +65,6 @@ pub mod blocks_parts {
         PARTS_USED as TABLE, draw_values as draw_table, values as table_values,
     };
     pub use crate::blocks::text::{PARTS_USED as TEXT, draw_values as draw_text, style_of};
+    pub use crate::blocks::workbench::PARTS_USED as WORKBENCH;
     pub use crate::trusted::surfaces as trusted_surfaces;
 }
