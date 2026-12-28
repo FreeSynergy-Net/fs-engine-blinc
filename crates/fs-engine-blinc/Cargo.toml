@@ -11,8 +11,7 @@ publish = false
 [dependencies]
 # The one engine contract (local head of fs-core-engine until it is released).
 fs-core-engine-contract = { path = "../../../fs-core-engine/crates/fs-core-engine-contract" }
-fs-core-blocks-model = { path = "../../../fs-core-blocks/crates/fs-core-blocks-model" }
-fs-core-block-empty-state = { path = "../../../fs-core-blocks/crates/fs-core-block-empty-state" }
+fs-core-component = { path = "../../../fs-core-component/crates/fs-core-component" }
 blinc_layout.workspace = true
 blinc_theme.workspace = true
 blinc_recorder = { workspace = true, features = ["headless"] }

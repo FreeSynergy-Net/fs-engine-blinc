@@ -106,7 +106,7 @@ fn the_capabilities_name_exactly_the_registered_blocks() {
         .map(|b| b.as_str().to_owned())
         .collect();
     assert_eq!(blocks, ["empty-state"]);
-    assert!(engine.deliver_client(DrawTarget(1)).is_empty());
+    assert_eq!(engine.deliver_client(DrawTarget(1)).len(), 0);
 }
 
 #[test]
@@ -116,9 +116,9 @@ fn two_windows_have_queues_of_their_own_and_a_forgotten_one_delivers_nothing() {
     let two = scene(node(1, "empty-state"));
     engine.draw(DrawTarget(1), checked(&one)).expect("a frame");
     engine.draw(DrawTarget(2), checked(&two)).expect("a frame");
-    assert!(engine.deliver_client(DrawTarget(1)).is_empty());
+    assert_eq!(engine.deliver_client(DrawTarget(1)).len(), 0);
     engine.forget(DrawTarget(1));
-    assert!(engine.deliver_client(DrawTarget(1)).is_empty());
+    assert_eq!(engine.deliver_client(DrawTarget(1)).len(), 0);
     assert!(
         engine.deliver_client(DrawTarget(99)).is_empty(),
         "an unknown target is empty, not an error"

@@ -6,7 +6,6 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use blinc_layout::div::{Div, div};
-use fs_core_block_empty_state::{EmptyState, draw as draw_empty_state};
 use fs_core_engine_contract::{
     CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, Frame,
     FrameFormat, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal, SlotValue, TrustedEvent,
@@ -17,44 +16,6 @@ use crate::{Drawers, Raster, RasterFault};
 
 /// The largest frame this engine draws per side.
 const MAX_SIDE: u32 = 8192;
-
-fn text_of(node: &Node, slot: &str) -> Option<String> {
-    node.slots
-        .iter()
-        .find(|s| s.name.as_str() == slot)
-        .and_then(|s| match &s.value {
-            SlotValue::Text(t) => Some(t.as_str().to_owned()),
-            _ => None,
-        })
-}
-
-/// The drawer of the block `empty-state`: slots `title` and `text` (displayed text), `icon` (a picture name) and `activate` (a list
-/// of nodes, each with the displayed text slot `label`).
-pub(crate) fn empty_state(node: &Node) -> Result<Div, SceneRefusal> {
-    let icon = node
-        .slots
-        .iter()
-        .find(|s| s.name.as_str() == "icon")
-        .and_then(|s| match &s.value {
-            SlotValue::Picture(p) => Some(p.as_str().to_owned()),
-            _ => None,
-        });
-    let actions = node
-        .slots
-        .iter()
-        .find(|s| s.name.as_str() == "activate")
-        .map(|s| match &s.value {
-            SlotValue::List(items) => items.iter().filter_map(|i| text_of(i, "label")).collect(),
-            _ => Vec::new(),
-        })
-        .unwrap_or_default();
-    Ok(draw_empty_state(&EmptyState {
-        icon,
-        title: text_of(node, "title").unwrap_or_default(),
-        text: text_of(node, "text"),
-        actions,
-    }))
-}
 
 /// The 2D engine on Blinc.
 pub struct BlincEngine<R: Raster> {
