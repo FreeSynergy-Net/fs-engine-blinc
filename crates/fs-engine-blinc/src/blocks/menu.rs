@@ -2,8 +2,7 @@
 //!
 //! Pattern: Adapter – the bar is a strip whose children (the entries) stand side by side; an entry shows its `label` on the left and its
 //! `shortcut` on the right (dimmed), and the lines below it are its children, drawn under it by the engine. A separator (slot `separator`
-//! true) is a rule and shows no label. A `Disabled` node gets a class and a mark glyph, so it differs without a style sheet and for readers
-//! who do not see colour. The drawers read only displayed values; nothing here is a command or builds a route.
+//! true) is a rule and shows no label. A `Disabled` node gets a class (the look dims it and strikes the label through, a cue that does not depend on colour). The drawers read only displayed values; nothing here is a command or builds a route.
 
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
@@ -15,10 +14,7 @@ use super::read::{flag_of, text_of};
 pub const BAR_PARTS_USED: [&str; 1] = ["root"];
 
 /// The parts the entry drawer sets as classes.
-pub const ENTRY_PARTS_USED: [&str; 5] = ["root", "row", "label", "shortcut", "mark"];
-
-/// The mark in front of a disabled entry.
-pub const DISABLED_MARK: &str = "x";
+pub const ENTRY_PARTS_USED: [&str; 4] = ["root", "row", "label", "shortcut"];
 
 /// The rule a separator draws.
 pub const RULE: &str = "--------";
@@ -66,9 +62,6 @@ pub fn draw_values(view: &MenuEntry) -> Div {
             .child(div().class("fs-menu-entry-rule").child(text(RULE)));
     }
     let mut row = div().class("fs-menu-entry-row").flex_row();
-    if view.disabled {
-        row = row.child(div().class("fs-menu-entry-mark").child(text(DISABLED_MARK)));
-    }
     row = row.child(div().class("fs-menu-entry-label").child(text(&view.label)));
     if let Some(shortcut) = &view.shortcut {
         row = row.child(

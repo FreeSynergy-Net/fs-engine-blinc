@@ -1,8 +1,7 @@
 //! The drawers of the blocks `list` and `item`: the fallback of a menu bar and a menu entry, and the plain list of lines.
 //!
 //! Pattern: Adapter – a list is a column whose children (the items) stand one below the other; an item shows its `label` (and its
-//! `shortcut`, dimmed, when the composer wrote one). A `Disabled` item gets a class and a mark glyph, so it differs without a style sheet
-//! and for readers who do not see colour; a `Selected` item gets a class and the mark `>`. A list that carries the slots `count` and
+//! `shortcut`, dimmed, when the composer wrote one). A `Disabled` item gets a class (the look dims it and strikes the label through, a cue that does not depend on colour); a `Selected` item gets a class and the mark `>`. A list that carries the slots `count` and
 //! `offset` draws a scroll position line such as `3-5/12`. The drawers read only displayed values; nothing here is a command or builds a route.
 
 use blinc_layout::div::{Div, div};
@@ -16,9 +15,6 @@ pub const LIST_PARTS_USED: [&str; 2] = ["root", "scroll"];
 
 /// The parts the item drawer sets as classes.
 pub const ITEM_PARTS_USED: [&str; 4] = ["root", "label", "shortcut", "mark"];
-
-/// The mark in front of a disabled item.
-pub const DISABLED_MARK: &str = "x";
 
 /// The mark in front of a selected item.
 pub const SELECTED_MARK: &str = ">";
@@ -58,9 +54,7 @@ pub fn draw_list() -> Div {
 pub fn draw_values(view: &Item) -> Div {
     let mut root = div().class("fs-item").flex_row();
     if view.disabled {
-        root = root
-            .class("fs-item-disabled")
-            .child(div().class("fs-item-mark").child(text(DISABLED_MARK)));
+        root = root.class("fs-item-disabled");
     }
     if view.selected {
         root = root
