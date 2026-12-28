@@ -8,7 +8,7 @@ use blinc_layout::text;
 use fs_core_component::detail_page::{DetailField, DetailPage};
 use fs_core_engine_contract::{Node, SceneRefusal};
 
-use super::read::{list_of, text_of};
+use super::read::{list_of, more_line, text_of};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
 pub const PARTS_USED: [&str; 10] = [
@@ -73,7 +73,7 @@ pub fn draw_values(page: &DetailPage, more: Option<&str>) -> Div {
         body = body.child(
             div()
                 .class("fs-detail-page-more")
-                .child(text(more_text(page.hidden(), more))),
+                .child(text(more_line(page.hidden(), more))),
         );
     }
     div()
@@ -83,11 +83,6 @@ pub fn draw_values(page: &DetailPage, more: Option<&str>) -> Div {
         .gap(3.0)
         .child(head)
         .child(body)
-}
-
-/// The words of the line that says how many fields are not drawn: the displayed text the node carries (`more`), else `+N`.
-fn more_text(hidden: usize, more: Option<&str>) -> String {
-    more.map_or_else(|| format!("+{hidden}"), str::to_owned)
 }
 
 /// The drawer of a scene node.

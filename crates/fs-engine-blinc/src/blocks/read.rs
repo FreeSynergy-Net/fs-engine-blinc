@@ -30,6 +30,14 @@ pub fn number_of(node: &Node, slot: &str) -> Option<i64> {
     }
 }
 
+/// The line that says how many entries a block does not draw: the displayed text the node carries (`more`) with `{n}` replaced by the count, else `+N`.
+pub fn more_line(hidden: usize, more: Option<&str>) -> String {
+    more.map_or_else(
+        || format!("+{hidden}"),
+        |text| text.replace("{n}", &hidden.to_string()),
+    )
+}
+
 /// The items of the list slot `slot` of a node; a missing slot is an empty list.
 pub fn list_of<'a>(node: &'a Node, slot: &str) -> &'a [Node] {
     match slot_value(node, slot) {

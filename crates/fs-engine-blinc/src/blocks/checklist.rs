@@ -9,7 +9,7 @@ use blinc_layout::text;
 use fs_core_component::checklist::{Checklist, ChecklistItem};
 use fs_core_engine_contract::{Node, SceneRefusal};
 
-use super::read::{flag_of, list_of, text_of};
+use super::read::{flag_of, list_of, more_line, text_of};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
 pub const PARTS_USED: [&str; 6] = ["root", "item", "tick", "label", "reason", "more"];
@@ -72,7 +72,7 @@ pub fn draw_values(list: &Checklist, more: Option<&str>) -> Div {
         root = root.child(row.child(tick).child(words));
     }
     if list.hidden() > 0 {
-        let line = more.map_or_else(|| format!("+{}", list.hidden()), str::to_owned);
+        let line = more_line(list.hidden(), more);
         root = root.child(div().class("fs-checklist-more").child(text(line)));
     }
     root
