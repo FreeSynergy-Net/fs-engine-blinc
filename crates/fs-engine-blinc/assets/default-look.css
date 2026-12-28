@@ -1,0 +1,73 @@
+/* The default look of fs-engine-blinc: calm and light. A theme replaces the custom properties of :root (or the whole file).
+   Every rule matches a class the drawers set; the non-colour cues (glyph marks) stay in the drawers. */
+:root {
+  --fs-page: #f7f8fb;
+  --fs-surface: #ffffff;
+  --fs-bar: #eceef4;
+  --fs-line: #c9cdd8;
+  --fs-ink: #1d2230;
+  --fs-ink-dim: #5d6475;
+  --fs-accent: #dbe6ff;
+  --fs-accent-ink: #12326e;
+  --fs-problem: #fde4e1;
+  --fs-problem-ink: #7a1410;
+  --fs-title: #dfe3ee;
+  --fs-space-small: 4px;
+  --fs-space: 8px;
+  --fs-space-large: 12px;
+  --fs-radius: 4px;
+}
+
+.fs-app-window { background: var(--fs-page); color: var(--fs-ink); }
+
+/* the frame title bar of the trusted layer */
+.fs-trusted-frame {
+  background: var(--fs-title);
+  color: var(--fs-ink);
+  border-bottom: 1px solid var(--fs-line);
+  padding: 0 var(--fs-space-large);
+  align-items: center;
+}
+.fs-trusted-ai-mark { background: var(--fs-accent); color: var(--fs-accent-ink); padding: 0 var(--fs-space-small); border-radius: var(--fs-radius); }
+
+/* the menu bar and its entries */
+.fs-menu-bar { background: var(--fs-bar); border-bottom: 1px solid var(--fs-line); }
+.fs-menu-entry { background: var(--fs-bar); color: var(--fs-ink); padding: var(--fs-space-small) var(--fs-space-large); }
+.fs-menu-entry-row { gap: var(--fs-space-large); justify-content: space-between; }
+.fs-menu-entry-shortcut { color: var(--fs-ink-dim); }
+.fs-menu-entry-disabled { color: var(--fs-ink-dim); }
+.fs-menu-entry-mark { color: var(--fs-ink-dim); width: 12px; }
+.fs-menu-entry-rule { color: var(--fs-line); }
+
+/* the lines of an open menu: an opaque panel above the content (class set by the engine on the box of the line) */
+.fs-popup-line {
+  background: var(--fs-surface);
+  border-left: 1px solid var(--fs-line);
+  border-right: 1px solid var(--fs-line);
+}
+.fs-popup-last { border-bottom: 1px solid var(--fs-line); }
+.fs-popup-line .fs-menu-entry { background: var(--fs-surface); }
+
+/* lists and items */
+.fs-list { background: var(--fs-surface); }
+.fs-item { padding: var(--fs-space-small) var(--fs-space-large); gap: var(--fs-space); border-bottom: 1px solid var(--fs-bar); color: var(--fs-ink); align-items: center; }
+.fs-item-selected { background: var(--fs-accent); color: var(--fs-accent-ink); }
+.fs-item-disabled { background: var(--fs-page); color: var(--fs-ink-dim); }
+.fs-item-mark { width: 12px; }
+.fs-item-shortcut { color: var(--fs-ink-dim); }
+.fs-list-scroll { background: var(--fs-bar); color: var(--fs-ink-dim); padding: var(--fs-space-small) var(--fs-space-large); border-top: 1px solid var(--fs-line); }
+
+/* the status line at the foot of the window */
+.fs-status-line {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--fs-space);
+  padding: 0 var(--fs-space-large);
+  border-top: 1px solid var(--fs-line);
+}
+.fs-status-line-info { background: var(--fs-bar); color: var(--fs-ink-dim); }
+.fs-status-line-problem { background: var(--fs-problem); color: var(--fs-problem-ink); border-top: 1px solid var(--fs-problem-ink); }
+.fs-status-line-mark { width: 12px; }
+
+/* plain text blocks */
+.fs-text { padding: var(--fs-space) var(--fs-space-large); color: var(--fs-ink); }
