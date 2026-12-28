@@ -21,6 +21,9 @@ use fs_core_engine_contract::{DrawTarget, Gesture, Point, RawInput};
 use super::keys::{HeldKeys, KeyDown, Modifiers, key_input, scroll_steps, text_input};
 use super::slots::{Presented, WindowRaster};
 
+/// Where the window's close function is kept once the loop has made it.
+type CloseSlot = Rc<RefCell<Option<Arc<dyn Fn() + Send + Sync>>>>;
+
 /// The space between two windows in pixels.
 pub const GAP: u32 = 8;
 
@@ -236,7 +239,7 @@ impl LiveWindow {
             focus: Cell::new(None),
             held: RefCell::new(HeldKeys::default()),
         });
-        let close: Rc<RefCell<Option<Arc<dyn Fn() + Send + Sync>>>> = Rc::new(RefCell::new(None));
+        let close: CloseSlot = Rc::new(RefCell::new(None));
         WindowedApp::run(config, move |ctx| {
             WindowRaster::enter_loop();
             if ctx.rebuild_count == 0 {

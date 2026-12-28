@@ -2,7 +2,7 @@
 //!
 //! Spelling of a key name: the modifiers `ctrl`, `alt`, `shift`, `meta` in that order, then the key, lower case, joined by `-`
 //! (`ctrl-o`, `f5`, `enter`, `arrow-left`). A letter, digit or punctuation key is a Key only with ctrl, alt or meta; plain it is text.
-//! Ctrl together with alt on such a key is text only, never a Key (AltGr on a German layout sends both). Blinc has no repeat flag, so
+//! Ctrl together with alt on such a key is text only, never a Key (`AltGr` on a German layout sends both). Blinc has no repeat flag, so
 //! the repeat of a key is inferred from the set of keys held down.
 //!
 //! Pattern: Adapter (pure functions) – no Blinc type is used, so every rule is a unit test.
@@ -87,7 +87,7 @@ fn word_of(code: u32) -> Option<(String, bool)> {
 }
 
 /// The key name of a key going down, or `None` when it is no key of ours: an unnamed code, or a printable key that is only text (plain,
-/// with shift alone, or with ctrl AND alt together: AltGr).
+/// with shift alone, or with ctrl AND alt together: `AltGr`).
 pub fn key_name(code: u32, mods: Modifiers) -> Option<KeyName> {
     let (word, printable) = word_of(code)?;
     let chord = mods.ctrl || mods.alt || mods.meta;
@@ -141,7 +141,7 @@ pub fn key_input(held: &mut HeldKeys, down: KeyDown) -> Option<RawInput> {
 }
 
 /// The gesture of a typed character. Blinc sends the character of a ctrl, alt or meta chord as text too; that text is dropped (the
-/// chord is a Key), except for ctrl together with alt, which is the text of AltGr. Control characters are no text.
+/// chord is a Key), except for ctrl together with alt, which is the text of `AltGr`. Control characters are no text.
 pub fn text_input(ch: char, mods: Modifiers) -> Option<RawInput> {
     let chord = mods.meta || (mods.ctrl != mods.alt);
     if chord || ch.is_control() {
