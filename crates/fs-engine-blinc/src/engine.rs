@@ -150,6 +150,12 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
         let scene = scene.scene();
         let geometry = scene.root.geometry;
         let (width, height) = (geometry.width(), geometry.height());
+        // the size is checked before any element is built: a client cannot make the engine build a tree for a window it will not draw
+        if width > MAX_SIDE || height > MAX_SIDE {
+            return Err(refuse(SceneCode::SizeUnsupported)
+                .with_number("width", u64::from(width))
+                .with_number("height", u64::from(height)));
+        }
         #[allow(clippy::cast_precision_loss)]
         let mut root = div().w(width as f32).h(height as f32).overflow_clip();
         let mut layers = Layers::default();
@@ -160,11 +166,6 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
         // the trusted layer last: above the whole client tree, with drawers no client block name can reach
         for surface in crate::trusted::surfaces(&scene.trusted) {
             root = root.child(surface);
-        }
-        if width > MAX_SIDE || height > MAX_SIDE {
-            return Err(refuse(SceneCode::SizeUnsupported)
-                .with_number("width", u64::from(width))
-                .with_number("height", u64::from(height)));
         }
         // a target the engine has not seen gets its (empty) queue now, so a later `forget` has something to drop
         self.queues().entry(target).or_default();

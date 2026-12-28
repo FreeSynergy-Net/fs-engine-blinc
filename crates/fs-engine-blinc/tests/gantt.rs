@@ -10,7 +10,7 @@ use fs_core_component::gantt::LinkKind;
 use fs_core_component::{BlockName, Catalog};
 use fs_core_engine_contract::{DrawTarget, EngineDraw, Node, SlotName, SlotValue};
 use fs_engine_blinc::BlincEngine;
-use fs_engine_blinc::blocks_parts::{GANTT, gantt_values};
+use fs_engine_blinc::blocks_parts::{GANTT, gantt_kept, gantt_values};
 
 fn with(item: Node, name: &str, value: SlotValue) -> Node {
     item.with_slot(SlotName::parse(name).expect("slot"), value)
@@ -110,4 +110,48 @@ fn the_gantt_drawer_uses_only_parts_of_its_block() {
     for part in GANTT {
         assert!(block.has_part(part), "{part} is no part of the block");
     }
+}
+
+#[test]
+fn instants_at_the_ends_of_the_number_range_do_not_overflow() {
+    let item = bar(11, "x", "a", i64::MIN, i64::MAX);
+    let other = bar(12, "y", "a", i64::MAX, i64::MAX);
+    let chart = with(
+        with(node(1, "gantt"), "rows", SlotValue::List(vec![row(2, "a")])),
+        "bars",
+        SlotValue::List(vec![item, other]),
+    );
+    let engine = BlincEngine::new(FakeRaster);
+    engine
+        .draw(DrawTarget(1), checked(&scene(chart)))
+        .expect("a frame");
+}
+
+#[test]
+fn the_faulty_bars_and_links_are_left_out_and_counted_and_nothing_is_repaired() {
+    let chart = gantt_values(&chart_node());
+    let (kept, left_out) = gantt_kept(&chart);
+    // `late` shows a progress of 250: left out, with the link that reaches it
+    assert_eq!(kept.bars.len(), 1);
+    assert_eq!((kept.bars[0].id.as_str(), left_out), ("first", 2));
+    assert!(kept.links.is_empty());
+    let good = bar(31, "ok", "a", 0, 10);
+    let backwards = bar(32, "back", "a", 10, 0);
+    let lost = bar(33, "lost", "nowhere", 0, 10);
+    let again = bar(34, "ok", "a", 0, 5);
+    let chart = gantt_values(&with(
+        with(
+            with(node(1, "gantt"), "rows", SlotValue::List(vec![row(2, "a")])),
+            "bars",
+            SlotValue::List(vec![good, backwards, lost, again]),
+        ),
+        "links",
+        SlotValue::List(vec![
+            link(41, "ok", "ok", "finish-to-start"),
+            link(42, "ok", "back", "finish-to-start"),
+        ]),
+    ));
+    let (kept, left_out) = gantt_kept(&chart);
+    assert_eq!(kept.bars.len(), 1);
+    assert_eq!(left_out, 3 + 2);
 }

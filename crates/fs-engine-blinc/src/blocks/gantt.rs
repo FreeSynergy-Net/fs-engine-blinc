@@ -13,10 +13,11 @@ use fs_core_component::Gantt;
 use fs_core_component::gantt::{FULL, GanttBar, GanttLink, GanttRow, LinkKind};
 use fs_core_engine_contract::{Node, SceneRefusal};
 
+use super::gantt_kept::kept;
 use super::read::{flag_of, list_of, number_of, text_of};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
-pub const PARTS_USED: [&str; 8] = [
+pub const PARTS_USED: [&str; 9] = [
     "root",
     "row",
     "row-label",
@@ -25,6 +26,7 @@ pub const PARTS_USED: [&str; 8] = [
     "bar-progress",
     "milestone",
     "link",
+    "notice",
 ];
 
 /// The mark of a milestone: a shape, so it reads without colour.
@@ -64,8 +66,8 @@ fn bar_of(n: &Node) -> GanttBar {
         label: text_of(n, "label").unwrap_or_default(),
         start,
         end: number_of(n, "end").unwrap_or(start),
-        progress: number_of(n, "progress")
-            .map(|p| u8::try_from(p.clamp(0, i64::from(FULL))).unwrap_or(FULL)),
+        // a number outside 0..=255 reads as 255: above 100, so the check calls the bar faulty (nothing is clamped to look right)
+        progress: number_of(n, "progress").map(|p| u8::try_from(p).unwrap_or(u8::MAX)),
         critical: flag_of(n, "critical"),
     }
 }
@@ -91,8 +93,9 @@ impl Scale {
     fn of(chart: &Gantt, width: f32) -> Self {
         let first = chart.bars.iter().map(|b| b.start).min().unwrap_or(0);
         let last = chart.bars.iter().map(|b| b.end).max().unwrap_or(first);
+        // client instants may be anywhere in i64: the difference is taken in i128, so it cannot overflow
         #[allow(clippy::cast_precision_loss)]
-        let range = ((last - first) as f64).max(1.0);
+        let range = ((i128::from(last) - i128::from(first)) as f64).max(1.0);
         Self {
             first,
             range,
@@ -103,7 +106,7 @@ impl Scale {
     /// The pixel of an instant, from the left edge of the chart.
     #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
     fn at(&self, instant: i64) -> f32 {
-        let share = (instant - self.first) as f64 / self.range;
+        let share = (i128::from(instant) - i128::from(self.first)) as f64 / self.range;
         LABEL_WIDTH + (share * f64::from(self.track)) as f32
     }
 }
@@ -190,12 +193,18 @@ fn draw_link(link: &GanttLink, chart: &Gantt, scale: &Scale) -> Option<Vec<Div>>
     ])
 }
 
-/// The element of the chart in `width`; with no bar it holds only the notice the node carries, which says why.
-pub fn draw_values(chart: &Gantt, width: f32, notice: Option<&str>) -> Div {
+/// The element of the chart in `width`. The faulty bars and links are left out and counted; with no bar left the chart holds only the notice
+/// the node carries (it says why), and a notice with the count of what was left out stands at the foot of a chart that has bars.
+pub fn draw_values(chart: &Gantt, width: f32, notice: Option<&str>, unread: usize) -> Div {
+    let (chart, faulty) = kept(chart);
+    let chart = &chart;
+    let left_out = faulty + unread;
     let mut root = div().class("fs-gantt");
     if chart.bars.is_empty() {
         let why = notice.unwrap_or_default();
-        return root.class("fs-gantt-empty").child(text(why));
+        return root
+            .class("fs-gantt-empty")
+            .child(text(&noticed(why, left_out)));
     }
     let scale = Scale::of(chart, width);
     for (index, row) in chart.rows.iter().enumerate() {
@@ -218,7 +227,23 @@ pub fn draw_values(chart: &Gantt, width: f32, notice: Option<&str>) -> Div {
             root = root.child(line);
         }
     }
+    if left_out > 0 {
+        let foot = top_of(chart.rows.len());
+        root = root.child(
+            piece("fs-gantt-notice", 0.0, foot, width, ROW_HEIGHT)
+                .child(text(&noticed(notice.unwrap_or_default(), left_out))),
+        );
+    }
     root
+}
+
+/// The words of the node, then the number of what was left out (the number is the drawer's; the words are the page's).
+fn noticed(words: &str, left_out: usize) -> String {
+    if left_out == 0 {
+        words.to_owned()
+    } else {
+        format!("{words} {left_out}").trim().to_owned()
+    }
 }
 
 /// The drawer of a scene node.
@@ -228,9 +253,11 @@ pub fn draw_values(chart: &Gantt, width: f32, notice: Option<&str>) -> Div {
 #[allow(clippy::cast_precision_loss)]
 pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
     let width = node.geometry.width() as f32;
+    let unread = list_of(node, "links").len() - values(node).links.len();
     Ok(draw_values(
         &values(node),
         width,
         text_of(node, "notice").as_deref(),
+        unread,
     ))
 }

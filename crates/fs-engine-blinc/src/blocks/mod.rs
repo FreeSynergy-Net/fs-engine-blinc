@@ -6,6 +6,7 @@ pub mod app_window;
 pub mod board;
 pub mod empty_state;
 pub mod gantt;
+pub mod gantt_kept;
 pub mod grid;
 pub mod list;
 pub mod menu;

@@ -83,3 +83,10 @@
 .fs-gantt-bar-label { padding: 0 var(--fs-space-small); }
 .fs-gantt-milestone { color: var(--fs-accent-ink); align-items: center; justify-content: center; }
 .fs-gantt-link { background: var(--fs-ink-dim); }
+
+/* the trusted prompt and the safe zone: opaque, so nothing a client draws shows through (the prompt is drawn above everything) */
+.fs-trusted-safe-zone { background: var(--fs-bar); border-bottom: 1px solid var(--fs-line); }
+.fs-trusted-prompt { background: var(--fs-surface); color: var(--fs-ink); border: 2px solid var(--fs-ink); border-radius: var(--fs-radius); padding: var(--fs-space-large); }
+.fs-trusted-prompt-vault { border: 3px solid var(--fs-accent-ink); }
+.fs-trusted-prompt-door { border: 3px solid var(--fs-problem-ink); }
+.fs-trusted-prompt-title { font-weight: 700; }

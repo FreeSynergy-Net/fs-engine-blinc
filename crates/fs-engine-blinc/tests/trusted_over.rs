@@ -1,0 +1,107 @@
+//! Tests: nothing a client draws paints above the trusted layer. With the real raster, a client text over the frame, a client text over the
+//! prompt and the lines of a client menu over both leave every pixel of the frame, the AI mark and the prompt as the layer alone draws them.
+//!
+//! Written with AI help (Claude Sonnet 5.5).
+
+mod common;
+
+use common::{checked, node, text};
+use fs_core_engine_contract::{
+    AiMark, BlockName, DisplayText, DrawTarget, EngineDraw, FrameFace, Geometry, IconName,
+    LookName, Node, NodeId, PromptFace, PromptKind, Scene, TrustedLayer,
+};
+use fs_engine_blinc::{BlincEngine, BlincRaster};
+
+const FRAME: (u32, u32, u32, u32) = (0, 0, 320, 24);
+const PROMPT: (u32, u32, u32, u32) = (40, 60, 240, 80);
+
+fn layer() -> TrustedLayer {
+    let frame = FrameFace {
+        program: DisplayText::new("Tasks").expect("text"),
+        icon: IconName::parse("tasks").expect("icon"),
+        geometry: Geometry::new(0, 0, 320, 24).expect("frame"),
+    };
+    let prompt = PromptFace {
+        kind: PromptKind::Door,
+        title: DisplayText::new("Allow this?").expect("text"),
+        geometry: Geometry::new(40, 60, 240, 80).expect("prompt"),
+    };
+    TrustedLayer::new(
+        frame,
+        AiMark::Present,
+        Geometry::new(0, 24, 320, 8).expect("zone"),
+        Some(prompt),
+    )
+}
+
+fn placed(id: u64, block: &str, rect: (i32, i32, u32, u32), label: &str) -> Node {
+    let (name, value) = text(if block == "text" { "text" } else { "label" }, label);
+    Node::new(
+        NodeId::new(id),
+        BlockName::parse(block).expect("block"),
+        Geometry::new(rect.0, rect.1, rect.2, rect.3).expect("geometry"),
+    )
+    .with_slot(name, value)
+}
+
+fn pixels(children: Vec<Node>) -> Option<image::RgbaImage> {
+    if !BlincRaster::available() {
+        eprintln!("NOT RUN: no graphics adapter, the trusted-layer picture rows did not run here");
+        assert!(
+            std::env::var_os("FS_REQUIRE_GRAPHICS").is_none(),
+            "FS_REQUIRE_GRAPHICS is set but there is no graphics adapter"
+        );
+        return None;
+    }
+    let mut root = node(1, "app-window");
+    for child in children {
+        root = root.with_child(child);
+    }
+    let scene = Scene::new(LookName::parse("default").expect("look"), root, layer());
+    let frame = BlincEngine::new(BlincRaster)
+        .draw(DrawTarget(1), checked(&scene))
+        .expect("a frame");
+    Some(
+        image::load_from_memory(&frame.bytes)
+            .expect("a PNG")
+            .to_rgba8(),
+    )
+}
+
+fn differing(a: &image::RgbaImage, b: &image::RgbaImage, rect: (u32, u32, u32, u32)) -> usize {
+    let (x, y, width, height) = rect;
+    let mut count = 0;
+    for py in y..y + height {
+        for px in x..x + width {
+            if a.get_pixel(px, py) != b.get_pixel(px, py) {
+                count += 1;
+            }
+        }
+    }
+    count
+}
+
+fn leaves_the_layer_alone(children: Vec<Node>, what: &str) {
+    let Some(alone) = pixels(vec![]) else { return };
+    let Some(over) = pixels(children) else { return };
+    assert_eq!(differing(&alone, &over, FRAME), 0, "{what}: the frame");
+    assert_eq!(differing(&alone, &over, PROMPT), 0, "{what}: the prompt");
+}
+
+#[test]
+fn a_client_text_over_the_frame_and_the_prompt_paints_below_them() {
+    leaves_the_layer_alone(
+        vec![
+            placed(2, "text", (0, 0, 320, 24), "WWWWWWWWWWWW"),
+            placed(3, "text", (40, 60, 240, 80), "WWWWWWWWWWWW"),
+        ],
+        "client text",
+    );
+}
+
+#[test]
+fn the_lines_of_a_client_menu_over_the_frame_and_the_prompt_paint_below_them() {
+    let entry = placed(2, "menu-entry", (0, 150, 60, 20), "File");
+    let line = placed(3, "menu-entry", (20, 5, 280, 150), "WWWWWWWWWWWW");
+    leaves_the_layer_alone(vec![entry.with_child(line)], "client menu line");
+}

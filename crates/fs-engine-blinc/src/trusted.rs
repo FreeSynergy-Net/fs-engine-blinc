@@ -16,6 +16,8 @@ fn placed(class: &str, geometry: Geometry) -> Div {
         geometry.width() as f32,
         geometry.height() as f32,
     );
+    // an overlay root, like the open menu lines of a client: Blinc paints overlay roots after the main batch, in tree order, and the trusted
+    // surfaces are the last children of the window, so nothing a client draws (body text or a menu line) can paint above them
     div()
         .class(class)
         .absolute()
@@ -23,6 +25,7 @@ fn placed(class: &str, geometry: Geometry) -> Div {
         .top(y)
         .w(width)
         .h(height)
+        .overlay_root()
 }
 
 /// The surfaces of the layer, in the order they are drawn (the prompt last, above everything).
