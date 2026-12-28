@@ -89,3 +89,14 @@ fn the_select_drawer_uses_only_parts_of_its_block() {
         assert!(block.has_part(part), "{part} is no part of the block");
     }
 }
+
+#[test]
+fn the_app_window_drawer_uses_only_parts_of_its_block() {
+    let catalog = Catalog::first_light();
+    let block = catalog
+        .get(&BlockName::parse("app-window").expect("name"))
+        .expect("the block");
+    for part in fs_engine_blinc::blocks_parts::APP_WINDOW {
+        assert!(block.has_part(part), "{part} is no part of the block");
+    }
+}

@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use blinc_layout::div::Div;
 use fs_core_engine_contract::{BlockName, Node, SceneCode, SceneRefusal, refuse};
 
-use crate::blocks::{board, empty_state, grid, select, table, text};
+use crate::blocks::{app_window, board, empty_state, grid, select, table, text};
 
 /// The drawer of one block.
 pub type Drawer = fn(&Node) -> Result<Div, SceneRefusal>;
@@ -24,6 +24,7 @@ impl Drawers {
         let mut all = Self::default();
         for (name, drawer) in [
             ("empty-state", empty_state::draw as Drawer),
+            ("app-window", app_window::draw as Drawer),
             ("board", board::draw_board_node as Drawer),
             ("board-column", board::draw_column_node as Drawer),
             ("board-card", board::draw_card_node as Drawer),
