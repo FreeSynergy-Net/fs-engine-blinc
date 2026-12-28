@@ -85,8 +85,9 @@ fn a_clock_window_is_one_text_run_and_a_new_time_gives_new_pixels() {
     if !BlincRaster::available() {
         eprintln!("NOT RUN: no graphics adapter, the clock picture row did not run here");
         assert!(
-            std::env::var_os("FS_REQUIRE_GRAPHICS").is_none(),
-            "FS_REQUIRE_GRAPHICS is set but there is no graphics adapter"
+            std::env::var_os("FS_REQUIRE_GRAPHICS").is_none()
+                && std::env::var_os("TEST_REQUIRE_GRAPHICS").is_none(),
+            "FS_REQUIRE_GRAPHICS or TEST_REQUIRE_GRAPHICS is set but there is no graphics adapter"
         );
         return;
     }

@@ -49,8 +49,9 @@ fn the_ai_mark_changes_the_pixels_of_the_frame() {
     if !BlincRaster::available() {
         eprintln!("NOT RUN: no graphics adapter, the AI mark picture row did not run here");
         assert!(
-            std::env::var_os("FS_REQUIRE_GRAPHICS").is_none(),
-            "FS_REQUIRE_GRAPHICS is set but there is no graphics adapter"
+            std::env::var_os("FS_REQUIRE_GRAPHICS").is_none()
+                && std::env::var_os("TEST_REQUIRE_GRAPHICS").is_none(),
+            "FS_REQUIRE_GRAPHICS or TEST_REQUIRE_GRAPHICS is set but there is no graphics adapter"
         );
         return;
     }

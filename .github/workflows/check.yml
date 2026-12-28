@@ -16,4 +16,4 @@ jobs:
     with:
       # the picture rows (the engine draws with a real raster) must run, never print NOT RUN: a software Vulkan adapter, and a failure when none is found
       software-gpu: true
-      test-env: "FS_REQUIRE_GRAPHICS=1"
+      test-env: "TEST_REQUIRE_GRAPHICS=1"

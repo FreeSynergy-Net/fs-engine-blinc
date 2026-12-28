@@ -31,7 +31,8 @@ fn with_state(node: Node, flag: StateFlag) -> Node {
 fn bytes(children: Vec<Node>) -> Option<Vec<u8>> {
     if !BlincRaster::available() {
         assert!(
-            std::env::var_os("FS_REQUIRE_GRAPHICS").is_none(),
+            std::env::var_os("FS_REQUIRE_GRAPHICS").is_none()
+                && std::env::var_os("TEST_REQUIRE_GRAPHICS").is_none(),
             "no graphics adapter"
         );
         println!("NOT RUN: no graphics adapter");

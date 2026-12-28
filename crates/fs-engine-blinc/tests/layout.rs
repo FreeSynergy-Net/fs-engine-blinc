@@ -21,7 +21,8 @@ fn text_node(id: u64, words: &str, x: i32, y: i32, width: u32, height: u32) -> N
 fn pixels(children: Vec<Node>) -> Option<image::RgbaImage> {
     if !BlincRaster::available() {
         assert!(
-            std::env::var_os("FS_REQUIRE_GRAPHICS").is_none(),
+            std::env::var_os("FS_REQUIRE_GRAPHICS").is_none()
+                && std::env::var_os("TEST_REQUIRE_GRAPHICS").is_none(),
             "no graphics adapter"
         );
         println!("NOT RUN: no graphics adapter");
