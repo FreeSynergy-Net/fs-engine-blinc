@@ -134,7 +134,7 @@ fn the_faulty_bars_and_links_are_left_out_and_counted_and_nothing_is_repaired() 
     // `late` shows a progress of 250: left out, with the link that reaches it
     assert_eq!(kept.bars.len(), 1);
     assert_eq!((kept.bars[0].id.as_str(), left_out), ("first", 2));
-    assert!(kept.links.is_empty());
+    assert_eq!(kept.links, []);
     let good = bar(31, "ok", "a", 0, 10);
     let backwards = bar(32, "back", "a", 10, 0);
     let lost = bar(33, "lost", "nowhere", 0, 10);
