@@ -77,3 +77,30 @@ fn a_text_run_with_a_style_the_block_does_not_have_is_refused() {
         )
         .expect("a known style draws");
 }
+
+#[test]
+fn a_clock_window_is_one_text_run_and_a_new_time_gives_new_pixels() {
+    use fs_core_engine_contract::Frame;
+    use fs_engine_blinc::BlincRaster;
+    if !BlincRaster::available() {
+        eprintln!("NOT RUN: no graphics adapter, the clock picture row did not run here");
+        assert!(
+            std::env::var_os("FS_REQUIRE_GRAPHICS").is_none(),
+            "FS_REQUIRE_GRAPHICS is set but there is no graphics adapter"
+        );
+        return;
+    }
+    let engine = BlincEngine::new(BlincRaster);
+    let frame_at = |time: &str| -> Frame {
+        let (text_name, text_value) = text("text", time);
+        let (style_name, style_value) = text("style", "mono");
+        let clock = node(1, "text")
+            .with_slot(text_name, text_value)
+            .with_slot(style_name, style_value);
+        engine
+            .draw(DrawTarget(1), checked(&scene(clock)))
+            .expect("a frame")
+    };
+    assert_ne!(frame_at("12:34:56").bytes, frame_at("12:34:57").bytes);
+    assert_eq!(frame_at("12:34:56").bytes, frame_at("12:34:56").bytes);
+}
