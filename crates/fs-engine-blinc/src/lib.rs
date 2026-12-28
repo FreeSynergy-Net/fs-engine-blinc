@@ -36,6 +36,9 @@ pub mod blocks_parts {
     pub use crate::blocks::grid::{
         PARTS_USED as GRID, draw_values as draw_grid, values as grid_values,
     };
+    pub use crate::blocks::select::{
+        PARTS_USED as SELECT, draw_values as draw_select, values as select_values,
+    };
     pub use crate::blocks::table::{
         PARTS_USED as TABLE, draw_values as draw_table, values as table_values,
     };

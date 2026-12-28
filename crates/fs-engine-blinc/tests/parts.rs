@@ -78,3 +78,14 @@ fn the_grid_drawer_uses_only_parts_of_its_block() {
         assert!(block.has_part(part), "{part} is no part of the block");
     }
 }
+
+#[test]
+fn the_select_drawer_uses_only_parts_of_its_block() {
+    let catalog = Catalog::first_light();
+    let block = catalog
+        .get(&BlockName::parse(fs_core_component::select::BLOCK).expect("name"))
+        .expect("the block");
+    for part in fs_engine_blinc::blocks_parts::SELECT {
+        assert!(block.has_part(part), "{part} is no part of the block");
+    }
+}
