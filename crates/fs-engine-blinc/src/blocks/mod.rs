@@ -15,6 +15,7 @@ pub mod menu;
 pub mod partial_notice;
 mod read;
 pub mod select;
+pub mod split;
 pub mod status_line;
 pub mod table;
 pub mod text;

@@ -144,3 +144,14 @@ fn the_checklist_drawer_uses_only_parts_of_its_block() {
         assert!(block.has_part(part), "{part} is no part of the block");
     }
 }
+
+#[test]
+fn the_split_drawer_uses_only_parts_of_its_block() {
+    let catalog = Catalog::first_light();
+    let block = catalog
+        .get(&BlockName::parse("split").expect("name"))
+        .expect("the block");
+    for part in fs_engine_blinc::blocks_parts::SPLIT {
+        assert!(block.has_part(part), "{part} is no part of the block");
+    }
+}
