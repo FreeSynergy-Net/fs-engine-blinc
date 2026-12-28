@@ -51,6 +51,7 @@ fn the_capabilities_name_exactly_the_registered_blocks() {
             "board-card",
             "board-column",
             "empty-state",
+            "grid",
             "table",
             "text"
         ]
