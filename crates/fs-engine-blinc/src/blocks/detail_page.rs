@@ -11,8 +11,8 @@ use fs_core_engine_contract::{Node, SceneRefusal};
 use super::read::{list_of, text_of};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
-pub const PARTS_USED: [&str; 9] = [
-    "root", "head", "title", "summary", "state", "body", "section", "field", "label",
+pub const PARTS_USED: [&str; 10] = [
+    "root", "head", "title", "summary", "state", "body", "section", "field", "label", "more",
 ];
 
 /// The values the node carries.
@@ -32,7 +32,7 @@ pub fn values(node: &Node) -> DetailPage {
 }
 
 /// The element of the page.
-pub fn draw_values(page: &DetailPage) -> Div {
+pub fn draw_values(page: &DetailPage, more: Option<&str>) -> Div {
     let mut head = div()
         .class("fs-detail-page-head")
         .child(div().class("fs-detail-page-title").child(text(&page.title)));
@@ -59,10 +59,20 @@ pub fn draw_values(page: &DetailPage) -> Div {
                 ),
         );
     }
-    div()
-        .class("fs-detail-page")
-        .child(head)
-        .child(div().class("fs-detail-page-body").child(section))
+    let mut body = div().class("fs-detail-page-body").child(section);
+    if page.hidden() > 0 {
+        body = body.child(
+            div()
+                .class("fs-detail-page-more")
+                .child(text(more_text(page.hidden(), more))),
+        );
+    }
+    div().class("fs-detail-page").child(head).child(body)
+}
+
+/// The words of the line that says how many fields are not drawn: the displayed text the node carries (`more`), else `+N`.
+fn more_text(hidden: usize, more: Option<&str>) -> String {
+    more.map_or_else(|| format!("+{hidden}"), str::to_owned)
 }
 
 /// The drawer of a scene node.
@@ -70,5 +80,5 @@ pub fn draw_values(page: &DetailPage) -> Div {
 /// # Errors
 /// Never today; the type is the one of every drawer.
 pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
-    Ok(draw_values(&values(node)))
+    Ok(draw_values(&values(node), text_of(node, "more").as_deref()))
 }
