@@ -32,6 +32,11 @@ pub use raster::{BlincRaster, Raster, RasterFault};
 /// What the tests of the drawers need to see (the drawers themselves are found through [`Drawers`]).
 pub mod blocks_parts {
     pub use crate::blocks::app_window::PARTS_USED as APP_WINDOW;
+    pub use crate::blocks::avatar::{
+        PARTS_USED as AVATAR, draw_group_values as draw_avatar_group, draw_values as draw_avatar,
+        group_values as avatar_group_values, presence_of as avatar_presence_of,
+        presence_text as avatar_presence_text, values as avatar_values,
+    };
     pub use crate::blocks::board::{
         BOARD_PARTS_USED as BOARD, CARD_PARTS_USED as BOARD_CARD,
         COLUMN_PARTS_USED as BOARD_COLUMN, card_values, draw_card,

@@ -3,6 +3,7 @@
 //! Pattern: Adapter – block values in (the engine-free part lives in `fs-core-component`), Blinc element out.
 
 pub mod app_window;
+pub mod avatar;
 pub mod board;
 pub mod checklist;
 pub mod detail_page;

@@ -48,6 +48,7 @@ fn the_capabilities_name_exactly_the_registered_blocks() {
         blocks,
         [
             "app-window",
+            "avatar",
             "board",
             "board-card",
             "board-column",
