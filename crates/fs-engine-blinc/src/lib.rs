@@ -41,10 +41,12 @@ pub mod blocks_parts {
     pub use crate::blocks::empty_state::PARTS_USED as EMPTY_STATE;
     pub use crate::blocks::empty_state::draw_values as draw_empty_state;
     pub use crate::blocks::form_field::{
-        CHECKED_MARK as FIELD_CHECKED_MARK, FOCUS_MARK as FIELD_FOCUS_MARK,
-        PARTS_USED as FORM_FIELD, PROBLEM_MARK as FIELD_PROBLEM_MARK,
+        CHECKED_MARK as FIELD_CHECKED_MARK, DISABLED_MARK as FIELD_DISABLED_MARK,
+        FOCUS_MARK as FIELD_FOCUS_MARK, PARTS_USED as FORM_FIELD,
+        PLACEHOLDER_MARK as FIELD_PLACEHOLDER_MARK, PROBLEM_MARK as FIELD_PROBLEM_MARK,
         REQUIRED_MARK as FIELD_REQUIRED_MARK, UNCHECKED_MARK as FIELD_UNCHECKED_MARK,
-        draw_values as draw_form_field, label_text as form_field_label,
+        draw_values as draw_form_field, input_words as form_field_input,
+        label_text as form_field_label, more_choices_text as form_field_more_choices,
         note_text as form_field_note, tick_of as form_field_tick, values as form_field_values,
     };
     pub use crate::blocks::gantt::{

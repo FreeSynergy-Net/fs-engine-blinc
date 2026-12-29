@@ -23,6 +23,10 @@ pub const REQUIRED_MARK: &str = "*";
 pub const PROBLEM_MARK: &str = "!";
 /// The caret in the input that has the focus.
 pub const FOCUS_MARK: &str = "|";
+/// The mark after the label of a disabled row.
+pub const DISABLED_MARK: &str = "x";
+/// The mark before the text of an empty input that shows its placeholder (so it is never read as a value).
+pub const PLACEHOLDER_MARK: &str = "~";
 /// The tick of a chosen choice.
 pub const CHECKED_MARK: &str = "[x]";
 /// The tick of a choice that is not chosen.
@@ -57,10 +61,33 @@ pub fn values(node: &Node) -> FormField {
 
 /// The label with the mark of a required row.
 pub fn label_text(view: &FormField) -> String {
+    let mut label = view.label.clone();
     if view.required {
-        format!("{} {REQUIRED_MARK}", view.label)
+        label = format!("{label} {REQUIRED_MARK}");
+    }
+    if view.disabled {
+        label = format!("{label} {DISABLED_MARK}");
+    }
+    label
+}
+
+/// The text of the input: the value as it is, or the placeholder with its mark.
+pub fn input_words(view: &FormField) -> Option<String> {
+    if view.value.is_empty() {
+        view.placeholder
+            .as_deref()
+            .map(|p| format!("{PLACEHOLDER_MARK} {p}"))
     } else {
-        view.label.clone()
+        Some(view.value.clone())
+    }
+}
+
+/// The line under a cut set of choices: how many are not drawn and how many of them are ticked.
+pub fn more_choices_text(view: &FormField, more: Option<&str>) -> String {
+    let line = more_line(view.hidden_choices(), more);
+    match view.hidden_checked() {
+        0 => line,
+        ticked => format!("{line} ({ticked} {CHECKED_MARK})"),
     }
 }
 
@@ -96,7 +123,7 @@ fn input(view: &FormField, more: Option<&str>) -> Div {
             list = list.child(item.child(text(mark)).child(text(&choice.label)));
         }
         if view.hidden_choices() > 0 {
-            list = list.child(text(more_line(view.hidden_choices(), more)));
+            list = list.child(text(more_choices_text(view, more)));
         }
         return list;
     }
@@ -104,7 +131,7 @@ fn input(view: &FormField, more: Option<&str>) -> Div {
     if view.value.is_empty() {
         box_ = box_.class("fs-form-field-placeholder");
     }
-    if let Some(shown) = view.input_text() {
+    if let Some(shown) = input_words(view) {
         box_ = box_.child(text(shown));
     }
     if view.focused {
@@ -131,7 +158,11 @@ pub fn draw_values(view: &FormField, more: Option<&str>) -> Div {
             .flex_row()
             .gap(2.0)
             .child(label)
-            .child(div().class("fs-form-field-value").child(text(&view.value)));
+            .child(
+                div()
+                    .class("fs-form-field-value")
+                    .child(text(view.display_value())),
+            );
     }
     root = root
         .flex_col()

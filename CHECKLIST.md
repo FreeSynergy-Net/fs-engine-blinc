@@ -1,8 +1,8 @@
 # Checklist
 
-- [ ] 28.12. (A1 K3) The literal "AI" of the AI mark in `trusted.rs` is a readable string of the engine: make it an engine text (text object, language of the window) when the engine has a words source.
-- [ ] 28.12. (A1 M1, first landing) The landing head of this repository has NO `.fs/ci-patch.toml` and a Cargo.lock made from the index (as for fs-core-engine): script `/srv/FreeSynergy/.scratch/c14/land-prep-engine-blinc.sh` once the index carries fs-core-code 0.4.x, fs-core-engine-contract/kit and fs-core-component; main is created on a tick.
-- [ ] 28.12. (A4) The prompt and the safe zone have opaque rules in the default look (done); open: a pixel row that the prompt interior is the surface colour with a hostile client drawing below, and the vault and door borders in a real picture.
+- [ ] 28.12. The literal "AI" of the AI mark in `trusted.rs` is a readable string of the engine: make it an engine text (text object, language of the window) when the engine has a words source.
+- [ ] 28.12. The landing head of this repository has NO `.fs/ci-patch.toml` and a Cargo.lock made from the index (as for fs-core-engine): made once the index carries fs-core-code 0.4.x, fs-core-engine-contract/kit and fs-core-component; main is created on a tick.
+- [ ] 28.12. The prompt and the safe zone have opaque rules in the default look (done); open: a pixel row that the prompt interior is the surface colour with a hostile client drawing below, and the vault and door borders in a real picture.
 - [ ] 28.12. Block `gantt` drawer (built, CI-only): open: the time axis with ticks (parts `axis`, `tick`, zone and scale as the drawer's), arrowheads on the link lines and a gap for a lag, the text of an empty chart (today the node's `notice` slot; the reason comes from the page), the diamond glyph of a milestone in a real picture (font coverage), the bar labels clipped to the bar, a pixel row for the critical border; `fs-plannings` hands records, never geometry.
 - [x] 26.12. `BlincEngine` implements `EngineDraw`: scene check, drawers found by block name, `block-unsupported` for a block without a drawer, the raster behind a port.
 - [x] 26.12. The Blinc raster (element to a PNG frame, offscreen) behind the `Raster` port (`BlincRaster`; without a graphics adapter it answers `Unavailable`).

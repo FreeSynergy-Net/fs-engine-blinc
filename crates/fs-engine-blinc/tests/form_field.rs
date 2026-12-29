@@ -11,8 +11,9 @@ use fs_core_engine_contract::{
 };
 use fs_engine_blinc::BlincEngine;
 use fs_engine_blinc::blocks_parts::{
-    FIELD_CHECKED_MARK, FIELD_FOCUS_MARK, FIELD_PROBLEM_MARK, FIELD_REQUIRED_MARK,
-    FIELD_UNCHECKED_MARK, draw_form_field, form_field_label, form_field_note, form_field_tick,
+    FIELD_CHECKED_MARK, FIELD_DISABLED_MARK, FIELD_FOCUS_MARK, FIELD_PLACEHOLDER_MARK,
+    FIELD_PROBLEM_MARK, FIELD_REQUIRED_MARK, FIELD_UNCHECKED_MARK, draw_form_field,
+    form_field_input, form_field_label, form_field_more_choices, form_field_note, form_field_tick,
     form_field_values,
 };
 
@@ -113,6 +114,33 @@ fn the_classes_of_the_root_follow_the_states_and_the_variant() {
     );
     view.variant = FieldVariant::Display;
     assert!(classes(&view).contains(&"fs-form-field-display".to_owned()));
+}
+
+#[test]
+fn a_disabled_row_a_placeholder_and_cut_ticks_have_marks_that_are_text() {
+    let mut view = form_field_values(&row());
+    view.disabled = true;
+    assert_eq!(
+        form_field_label(&view),
+        format!("Name {FIELD_DISABLED_MARK}")
+    );
+    view.value.clear();
+    view.placeholder = Some("your name".into());
+    assert_eq!(
+        form_field_input(&view),
+        Some(format!("{FIELD_PLACEHOLDER_MARK} your name"))
+    );
+    view.choices = (0..52)
+        .map(|n| FieldChoice {
+            key: n.to_string(),
+            label: n.to_string(),
+            checked: n >= 50,
+        })
+        .collect();
+    assert_eq!(
+        form_field_more_choices(&view, None),
+        format!("+2 (2 {FIELD_CHECKED_MARK})")
+    );
 }
 
 #[test]
