@@ -17,7 +17,7 @@ fn the_default_look_gives_every_token() {
 #[test]
 fn the_default_look_has_part_rules_and_a_list_of_what_a_cssless_engine_cannot_show() {
     let read = read_theme_css("default", DEFAULT_LOOK).expect("the default look is a theme");
-    assert!(!read.rules.is_empty());
+    assert_ne!(read.rules.len(), 0, "the default look has part rules");
     assert!(
         read.left_out
             .iter()
