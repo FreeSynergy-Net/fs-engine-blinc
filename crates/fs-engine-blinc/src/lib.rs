@@ -2,7 +2,7 @@
 //! per client node with the drawer of its block, draws the trusted layer last with its own built-in drawers and answers the frame.
 //! The engine reads no record, calls no module and decides no action: a gesture goes back as a [`SceneEvent`] aimed at a node id.
 //!
-//! Blocks drawn today: `empty-state`, `form-field`, `board`, `board-column`, `board-card` and `text` (the blocks the cases of the first goal use); the
+//! Blocks drawn today: `empty-state`, `form-field`, `search-field`, `board`, `board-column`, `board-card` and `text` (the blocks the cases of the first goal use); the
 //! other blocks of `fs-core-component` join one by one. The raster step (element to frame) is a port ([`Raster`]); the Blinc raster
 //! draws the pixels. The trusted layer (frame with the program name, the AI mark, the safe zone, the vault or door prompt) is drawn LAST
 //! above the client tree with built-in drawers that no block name can reach; a layer is never dropped.
@@ -66,6 +66,12 @@ pub mod blocks_parts {
         draw_bar as draw_menu_bar, draw_values as draw_menu_entry, values as menu_entry_values,
     };
     pub use crate::blocks::partial_notice::PARTS_USED as PARTIAL_NOTICE;
+    pub use crate::blocks::search_field::{
+        BUSY_MARK as SEARCH_BUSY_MARK, CLEAR_MARK as SEARCH_CLEAR_MARK,
+        ICON_MARK as SEARCH_ICON_MARK, PARTS_USED as SEARCH_FIELD,
+        count_text as search_field_count, draw_values as draw_search_field,
+        input_words as search_field_input, values as search_field_values,
+    };
     pub use crate::blocks::select::{
         PARTS_USED as SELECT, draw_values as draw_select, values as select_values,
     };

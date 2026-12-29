@@ -62,6 +62,7 @@ fn the_capabilities_name_exactly_the_registered_blocks() {
             "menu-bar",
             "menu-entry",
             "partial-notice",
+            "search-field",
             "select",
             "status-line",
             "table",
