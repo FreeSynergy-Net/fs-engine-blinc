@@ -19,7 +19,7 @@ fn applied() -> ThemeOutput {
 #[test]
 fn the_default_look_gives_every_token() {
     let read = applied();
-    assert!(read.tokens.missing().is_empty());
+    assert_eq!(read.tokens.missing().len(), 0);
     assert_eq!(read.tokens.iter().count(), Token::ALL.len());
 }
 
