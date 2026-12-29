@@ -7,23 +7,16 @@
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
 use fs_core_component::empty_state::{EmptyState, MOST_ACTIONS};
-use fs_core_engine_contract::{Node, SceneRefusal, SlotValue};
+use fs_core_engine_contract::{Node, SceneRefusal};
 
-use super::read::{list_of, text_of};
+use super::read::{list_of, picture_of, text_of};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
 pub const PARTS_USED: [&str; 5] = ["root", "icon", "title", "text", "action"];
 
 /// The values the node carries.
 pub fn values(node: &Node) -> EmptyState {
-    let icon = node
-        .slots
-        .iter()
-        .find(|s| s.name.as_str() == "icon")
-        .and_then(|s| match &s.value {
-            SlotValue::Picture(p) => Some(p.as_str().to_owned()),
-            _ => None,
-        });
+    let icon = picture_of(node, "icon");
     let actions = list_of(node, "activate")
         .iter()
         .filter_map(|item| text_of(item, "label"))

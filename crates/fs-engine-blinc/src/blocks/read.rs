@@ -17,6 +17,14 @@ pub fn text_of(node: &Node, slot: &str) -> Option<String> {
     })
 }
 
+/// The picture NAME of the slot `slot`, when it carries a picture (a text of the same name is no picture; no bytes ever).
+pub fn picture_of(node: &Node, slot: &str) -> Option<String> {
+    match slot_value(node, slot) {
+        Some(SlotValue::Picture(p)) => Some(p.as_str().to_owned()),
+        _ => None,
+    }
+}
+
 /// The yes or no of the slot `slot` of a node; a missing slot is no.
 pub fn flag_of(node: &Node, slot: &str) -> bool {
     matches!(slot_value(node, slot), Some(SlotValue::Flag(true)))

@@ -6,26 +6,15 @@
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
 use fs_core_component::detail_page::{DetailField, DetailPage};
-use fs_core_engine_contract::{Node, SceneRefusal, SlotValue};
+use fs_core_engine_contract::{Node, SceneRefusal};
 
-use super::read::{list_of, more_line, text_of};
+use super::read::{list_of, more_line, picture_of, text_of};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
 pub const PARTS_USED: [&str; 11] = [
     "root", "head", "face", "title", "summary", "state", "body", "section", "field", "label",
     "more",
 ];
-
-/// The picture NAME of the slot `slot`, when it carries one (a text of the same name is no picture).
-fn picture_of(node: &Node, slot: &str) -> Option<String> {
-    node.slots
-        .iter()
-        .find(|s| s.name.as_str() == slot)
-        .and_then(|s| match &s.value {
-            SlotValue::Picture(p) => Some(p.as_str().to_owned()),
-            _ => None,
-        })
-}
 
 /// The values the node carries.
 pub fn values(node: &Node) -> DetailPage {
@@ -113,3 +102,6 @@ pub fn draw_values(page: &DetailPage, more: Option<&str>) -> Div {
 pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
     Ok(draw_values(&values(node), text_of(node, "more").as_deref()))
 }
+
+#[cfg(test)]
+mod tests;

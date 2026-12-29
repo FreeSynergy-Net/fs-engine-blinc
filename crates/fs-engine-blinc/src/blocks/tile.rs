@@ -8,10 +8,10 @@
 
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
-use fs_core_engine_contract::{Node, SceneRefusal, SlotValue, StateFlag};
+use fs_core_engine_contract::{Node, SceneRefusal, StateFlag};
 
 use super::list::scroll_text;
-use super::read::{list_of, number_of, text_of};
+use super::read::{list_of, number_of, picture_of, text_of};
 
 /// The parts the grid drawer sets as classes.
 pub const GRID_PARTS_USED: [&str; 2] = ["root", "scroll"];
@@ -52,16 +52,8 @@ pub struct Tile {
 
 /// The values the node carries; a missing slot is an empty tile.
 pub fn values(node: &Node) -> Tile {
-    let face = node
-        .slots
-        .iter()
-        .find(|s| s.name.as_str() == "face")
-        .and_then(|s| match &s.value {
-            SlotValue::Picture(p) => Some(p.as_str().to_owned()),
-            _ => None,
-        });
     Tile {
-        face,
+        face: picture_of(node, "face"),
         title: text_of(node, "title").unwrap_or_default(),
         number: text_of(node, "number"),
         facts: list_of(node, "facts")
