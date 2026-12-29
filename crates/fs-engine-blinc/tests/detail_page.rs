@@ -86,3 +86,21 @@ fn the_editing_state_is_a_state_of_the_block() {
         .expect("the block");
     assert!(block.has_state("editing"));
 }
+
+#[test]
+fn only_a_plain_icon_name_becomes_a_class_so_no_other_block_can_be_imitated() {
+    let mut field = fs_core_component::detail_page::DetailField::new("Mail", "a@x");
+    field.icon = Some("mail".into());
+    assert_eq!(
+        fs_engine_blinc::blocks_parts::detail_icon_class(&field),
+        Some("fs-icon-mail".to_owned())
+    );
+    for bad in ["mail fs-trusted-prompt", "Mail", "a_b", ""] {
+        field.icon = Some(bad.into());
+        assert_eq!(
+            fs_engine_blinc::blocks_parts::detail_icon_class(&field),
+            None,
+            "{bad:?}"
+        );
+    }
+}

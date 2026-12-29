@@ -51,6 +51,12 @@ pub fn values(node: &Node) -> DetailPage {
     }
 }
 
+/// The class of the icon of a field: only a plain icon name becomes a class, so a name from a scene can never attach the classes of
+/// another block (the trusted layer has its own look).
+pub fn icon_class(field: &DetailField) -> Option<String> {
+    field.icon_name().map(|name| format!("fs-icon-{name}"))
+}
+
 /// The element of a field in the reading state: the label over one value per shown value.
 fn read_field(field: &DetailField) -> Div {
     let mut element = div()
@@ -62,8 +68,8 @@ fn read_field(field: &DetailField) -> Div {
                 .class("fs-detail-page-label")
                 .child(text(&field.label)),
         );
-    if let Some(icon) = &field.icon {
-        element = element.class(format!("fs-icon-{icon}"));
+    if let Some(class) = icon_class(field) {
+        element = element.class(class);
     }
     for value in field.shown_values() {
         element = element.child(div().class("fs-detail-page-value").child(text(value)));
@@ -78,11 +84,14 @@ fn section(shown: &DetailSection, editing: bool) -> Div {
         element = element.child(div().class("fs-detail-page-bar").child(text(&shown.title)));
     }
     for field in &shown.fields {
-        element = element.child(if editing {
-            form_field::draw_values(&field.as_form_row(FieldVariant::Input), None)
+        if editing {
+            // one row per value: a save drops none of them
+            for row in field.form_rows(FieldVariant::Input) {
+                element = element.child(form_field::draw_values(&row, None));
+            }
         } else {
-            read_field(field)
-        });
+            element = element.child(read_field(field));
+        }
     }
     element
 }
