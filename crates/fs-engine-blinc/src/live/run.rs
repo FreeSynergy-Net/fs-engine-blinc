@@ -227,7 +227,7 @@ impl LiveWindow {
             WindowRaster::enter_loop();
             if ctx.rebuild_count == 0 {
                 // the one look of the engine: the headless raster loads the same sheet
-                ctx.add_css(crate::look::DEFAULT_LOOK);
+                ctx.add_css(crate::look::default_sheet());
                 *close.borrow_mut() = Some(ctx.close_callback());
                 if let Err(why) = router.host.borrow_mut().open() {
                     eprintln!("live window: opening failed: {:?}", why.code());

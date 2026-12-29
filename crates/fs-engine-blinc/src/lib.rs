@@ -26,7 +26,7 @@ mod trusted;
 pub use drawers::{Drawer, Drawers};
 pub use engine::BlincEngine;
 pub use live::WindowRaster;
-pub use look::DEFAULT_LOOK;
+pub use look::{default_sheet, read_theme, sheet};
 pub use raster::{BlincRaster, Raster, RasterFault};
 
 /// What the tests of the drawers need to see (the drawers themselves are found through [`Drawers`]).

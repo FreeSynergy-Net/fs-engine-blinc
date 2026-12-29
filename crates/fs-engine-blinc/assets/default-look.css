@@ -1,23 +1,5 @@
-/* The default look of fs-engine-blinc: calm and light. A theme replaces the custom properties of :root (or the whole file).
+/* The default look of fs-engine-blinc: calm and light. The custom properties of :root come from the TOKENS of the theme (assets/default-theme.toml), written in front of this file by `look::default_sheet`; this file holds no literal colour or size of its own.
    Every rule matches a class the drawers set; the non-colour cues are the glyph marks of the drawers and the strike-through of a disabled label. */
-:root {
-  --fs-page: #f7f8fb;
-  --fs-surface: #ffffff;
-  --fs-bar: #eceef4;
-  --fs-line: #c9cdd8;
-  --fs-ink: #1d2230;
-  --fs-ink-dim: #5d6475;
-  --fs-accent: #dbe6ff;
-  --fs-accent-ink: #12326e;
-  --fs-problem: #fde4e1;
-  --fs-problem-ink: #7a1410;
-  --fs-title: #dfe3ee;
-  --fs-space-small: 4px;
-  --fs-space: 8px;
-  --fs-space-large: 12px;
-  --fs-radius: 4px;
-}
-
 .fs-app-window { background: var(--fs-page); color: var(--fs-ink); }
 .fs-workbench { background: var(--fs-page); color: var(--fs-ink); }
 .fs-workbench-divider { background: var(--fs-line); }

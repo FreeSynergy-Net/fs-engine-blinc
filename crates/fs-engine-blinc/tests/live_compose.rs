@@ -31,7 +31,7 @@ fn two_windows_in_a_row_paint_at_their_places() {
     let once = std::rc::Rc::new(std::cell::RefCell::new(Some(compose(presented))));
     let (width, height) = (60 + GAP + 50, 40);
     let mut ui = blinc_recorder::testing::Headless::new(width, height).expect("a headless window");
-    ui.css(fs_engine_blinc::DEFAULT_LOOK);
+    ui.css(fs_engine_blinc::default_sheet());
     ui.css(".smoke-red { background: #ff0000; } .smoke-blue { background: #0000ff; }");
     let take = once.clone();
     ui.mount(move |_| take.borrow_mut().take().unwrap_or_else(div));
