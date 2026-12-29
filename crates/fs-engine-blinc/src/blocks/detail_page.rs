@@ -57,6 +57,14 @@ pub fn icon_class(field: &DetailField) -> Option<String> {
     field.icon_name().map(|name| format!("fs-icon-{name}"))
 }
 
+/// The line that says how many values of a field are not drawn, when some are cut.
+pub fn field_more(field: &DetailField) -> Option<String> {
+    match field.hidden_values() {
+        0 => None,
+        hidden => Some(more_line(hidden, None)),
+    }
+}
+
 /// The element of a field in the reading state: the label over one value per shown value.
 fn read_field(field: &DetailField) -> Div {
     let mut element = div()
@@ -74,6 +82,9 @@ fn read_field(field: &DetailField) -> Div {
     for value in field.shown_values() {
         element = element.child(div().class("fs-detail-page-value").child(text(value)));
     }
+    if let Some(line) = field_more(field) {
+        element = element.child(div().class("fs-detail-page-more").child(text(line)));
+    }
     element
 }
 
@@ -88,6 +99,9 @@ fn section(shown: &DetailSection, editing: bool) -> Div {
             // one row per value: a save drops none of them
             for row in field.form_rows(FieldVariant::Input) {
                 element = element.child(form_field::draw_values(&row, None));
+            }
+            if let Some(line) = field_more(field) {
+                element = element.child(div().class("fs-detail-page-more").child(text(line)));
             }
         } else {
             element = element.child(read_field(field));

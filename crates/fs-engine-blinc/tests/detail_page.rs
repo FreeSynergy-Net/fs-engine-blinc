@@ -104,3 +104,17 @@ fn only_a_plain_icon_name_becomes_a_class_so_no_other_block_can_be_imitated() {
         );
     }
 }
+
+#[test]
+fn a_field_over_the_value_cap_says_how_many_are_cut() {
+    let mut field = fs_core_component::detail_page::DetailField::new("Mail", "a@x");
+    assert_eq!(
+        fs_engine_blinc::blocks_parts::detail_field_more(&field),
+        None
+    );
+    field.values = (0..20).map(|n| format!("v{n}")).collect();
+    assert_eq!(
+        fs_engine_blinc::blocks_parts::detail_field_more(&field),
+        Some("+4".to_owned())
+    );
+}

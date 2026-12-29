@@ -44,7 +44,8 @@ pub mod blocks_parts {
     pub use crate::blocks::checklist::PARTS_USED as CHECKLIST;
     pub use crate::blocks::detail_page::{
         PARTS_USED as DETAIL_PAGE, draw_values as draw_detail_page,
-        icon_class as detail_icon_class, values as detail_page_values,
+        field_more as detail_field_more, icon_class as detail_icon_class,
+        values as detail_page_values,
     };
     pub use crate::blocks::empty_state::PARTS_USED as EMPTY_STATE;
     pub use crate::blocks::empty_state::draw_values as draw_empty_state;
