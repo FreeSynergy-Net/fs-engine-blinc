@@ -1,18 +1,23 @@
-//! The drawer of the block `detail-page`: the page of one object, a head with the title, the summary and the state, then the fields.
+//! The drawer of the block `detail-page`: the page of one object, a head with the title, the summary, the state and a mark line, then the
+//! sections of fields.
 //!
-//! Pattern: Adapter – the parts are the ones the block names. The node carries `title`, `summary` and `state` (displayed text) and `fields`
-//! (a list of nodes, each with the displayed text slots `label` and `value`). A field with no value is drawn with an empty value.
+//! Pattern: Adapter – the parts are the ones the block names. The node carries `title`, `summary`, `state` and `mark` (displayed text), the
+//! flag `editing` and `sections` (a list of nodes, each with the text `title` and a list `fields`; a field node has the text `label`, the text
+//! `icon` (the name of an icon, set as a class `fs-icon-<name>` so the look places it) and a list `values` of nodes with the text `text`).
+//! A field with no value is drawn with one empty value. In the state `editing` every field is drawn as a row of the block `form-field`.
 
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
-use fs_core_component::detail_page::{DetailField, DetailPage};
+use fs_core_component::detail_page::{DetailField, DetailPage, DetailSection};
+use fs_core_component::form_field::FieldVariant;
 use fs_core_engine_contract::{Node, SceneRefusal};
 
-use super::read::{list_of, more_line, text_of};
+use super::form_field;
+use super::read::{flag_of, list_of, more_line, text_of};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
-pub const PARTS_USED: [&str; 10] = [
-    "root", "head", "title", "summary", "state", "body", "section", "field", "label", "more",
+pub const PARTS_USED: [&str; 11] = [
+    "root", "head", "title", "summary", "state", "body", "section", "bar", "field", "label", "more",
 ];
 
 /// The values the node carries.
@@ -21,14 +26,63 @@ pub fn values(node: &Node) -> DetailPage {
         title: text_of(node, "title").unwrap_or_default(),
         summary: text_of(node, "summary"),
         state: text_of(node, "state"),
-        fields: list_of(node, "fields")
+        mark: text_of(node, "mark"),
+        face: None,
+        sections: list_of(node, "sections")
             .iter()
-            .map(|f| DetailField {
-                label: text_of(f, "label").unwrap_or_default(),
-                value: text_of(f, "value").unwrap_or_default(),
+            .map(|section| DetailSection {
+                title: text_of(section, "title").unwrap_or_default(),
+                fields: list_of(section, "fields")
+                    .iter()
+                    .map(|field| DetailField {
+                        label: text_of(field, "label").unwrap_or_default(),
+                        values: list_of(field, "values")
+                            .iter()
+                            .filter_map(|v| text_of(v, "text"))
+                            .collect(),
+                        icon: text_of(field, "icon"),
+                    })
+                    .collect(),
             })
             .collect(),
+        editing: flag_of(node, "editing"),
     }
+}
+
+/// The element of a field in the reading state: the label over one value per shown value.
+fn read_field(field: &DetailField) -> Div {
+    let mut element = div()
+        .class("fs-detail-page-field")
+        .flex_col()
+        .gap(0.5)
+        .child(
+            div()
+                .class("fs-detail-page-label")
+                .child(text(&field.label)),
+        );
+    if let Some(icon) = &field.icon {
+        element = element.class(format!("fs-icon-{icon}"));
+    }
+    for value in field.shown_values() {
+        element = element.child(div().class("fs-detail-page-value").child(text(value)));
+    }
+    element
+}
+
+/// The element of one section: its heading, when it has one, and its fields.
+fn section(shown: &DetailSection, editing: bool) -> Div {
+    let mut element = div().class("fs-detail-page-section").flex_col().gap(2.0);
+    if !shown.title.is_empty() {
+        element = element.child(div().class("fs-detail-page-bar").child(text(&shown.title)));
+    }
+    for field in &shown.fields {
+        element = element.child(if editing {
+            form_field::draw_values(&field.as_form_row(FieldVariant::Input), None)
+        } else {
+            read_field(field)
+        });
+    }
+    element
 }
 
 /// The element of the page.
@@ -45,30 +99,13 @@ pub fn draw_values(page: &DetailPage, more: Option<&str>) -> Div {
     if let Some(state) = &page.state {
         head = head.child(div().class("fs-detail-page-state").child(text(state)));
     }
-    let mut section = div().class("fs-detail-page-section").flex_col().gap(2.0);
-    for field in page.shown_fields() {
-        section = section.child(
-            div()
-                .class("fs-detail-page-field")
-                .flex_col()
-                .gap(0.5)
-                .child(
-                    div()
-                        .class("fs-detail-page-label")
-                        .child(text(&field.label)),
-                )
-                .child(
-                    div()
-                        .class("fs-detail-page-value")
-                        .child(text(&field.value)),
-                ),
-        );
+    if let Some(mark) = &page.mark {
+        head = head.child(div().class("fs-detail-page-mark").child(text(mark)));
     }
-    let mut body = div()
-        .class("fs-detail-page-body")
-        .flex_col()
-        .gap(2.0)
-        .child(section);
+    let mut body = div().class("fs-detail-page-body").flex_col().gap(3.0);
+    for shown in page.shown_sections() {
+        body = body.child(section(&shown, page.editing));
+    }
     if page.hidden() > 0 {
         body = body.child(
             div()
@@ -76,13 +113,11 @@ pub fn draw_values(page: &DetailPage, more: Option<&str>) -> Div {
                 .child(text(more_line(page.hidden(), more))),
         );
     }
-    div()
-        .class("fs-detail-page")
-        .flex_col()
-        .p(3.0)
-        .gap(3.0)
-        .child(head)
-        .child(body)
+    let mut root = div().class("fs-detail-page");
+    for state in page.states() {
+        root = root.class(format!("fs-detail-page-{state}"));
+    }
+    root.flex_col().p(3.0).gap(3.0).child(head).child(body)
 }
 
 /// The drawer of a scene node.

@@ -30,6 +30,8 @@
 .fs-detail-page-state { color: var(--fs-ink-dim); font-size: 12px; }
 .fs-detail-page-label { color: var(--fs-ink-dim); font-size: 12px; }
 .fs-detail-page-value { color: var(--fs-ink); }
+.fs-detail-page-mark { color: var(--fs-accent-ink); font-size: 12px; font-weight: 600; }
+.fs-detail-page-bar { color: var(--fs-ink-dim); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--fs-line); }
 .fs-detail-page-more { color: var(--fs-ink-dim); font-size: 12px; }
 
 /* form field: the label over the input (or the label beside the value in the display variant); every state has a mark of text besides its colour */

@@ -130,26 +130,40 @@ fn the_detail_page_the_notice_and_the_checklist_are_drawn() {
     use fs_core_engine_contract::{SlotName, SlotValue};
     let engine = BlincEngine::new(FakeRaster);
     let (title_name, title) = text("title", "Write the report");
-    // a field with no value has no `value` slot at all (a displayed text is never empty): it is drawn with an empty value
-    let field = |id: u64, label: &str, value: Option<&str>| {
-        let (ln, lv) = text("label", label);
-        let item = node(id, "text").with_slot(ln, lv);
-        match value {
-            Some(v) => {
-                let (vn, vv) = text("value", v);
-                item.with_slot(vn, vv)
-            }
-            None => item,
-        }
+    let values = |id: u64, list: Vec<&str>| {
+        SlotValue::List(
+            list.into_iter()
+                .enumerate()
+                .map(|(i, t)| {
+                    let (n, v) = text("text", t);
+                    node(id + i as u64, "text").with_slot(n, v)
+                })
+                .collect(),
+        )
     };
-    let page = node(1, "detail-page")
-        .with_slot(title_name, title)
+    let field = |id: u64, label: &str, list: Vec<&str>| {
+        let (ln, lv) = text("label", label);
+        node(id, "text").with_slot(ln, lv).with_slot(
+            SlotName::parse("values").expect("a slot name"),
+            values(id * 10, list),
+        )
+    };
+    let (section_title_name, section_title) = text("title", "Plan");
+    let section = node(10, "text")
+        .with_slot(section_title_name, section_title)
         .with_slot(
             SlotName::parse("fields").expect("a slot name"),
             SlotValue::List(vec![
-                field(11, "Due", Some("Friday")),
-                field(12, "Priority", None),
+                field(11, "Due", vec!["Friday"]),
+                field(12, "Priority", vec![]),
+                field(13, "Mail", vec!["a@x", "b@x"]),
             ]),
+        );
+    let page = node(1, "detail-page")
+        .with_slot(title_name, title)
+        .with_slot(
+            SlotName::parse("sections").expect("a slot name"),
+            SlotValue::List(vec![section]),
         );
     let (note_name, note) = text("text", "Some tasks are hidden");
     let notice = node(1, "partial-notice").with_slot(note_name, note);
