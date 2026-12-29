@@ -9,11 +9,12 @@ license = "MIT OR Apache-2.0"
 repository = "https://github.com/FreeSynergy-Net/fs-engine-blinc"
 rust-version = "1.95"
 
-# Blinc: the one place. Every blinc_* crate comes from the same tag of our fork.
+# Blinc: the one place. Every blinc_* crate comes from the same commit of upstream Blinc (project-blinc/Blinc main of 26.12.2026, read
+# through our unchanged mirror FreeSynergy-Net/Blinc, which holds the same objects); no Blinc code of ours.
 [workspace.dependencies]
-blinc_layout = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5", version = "0.6.0" }
-blinc_recorder = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5", version = "0.6.0" }
-blinc_app = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5", version = "0.6.0" }
-blinc_animation = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5", version = "0.6.0" }
-blinc_theme = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5", version = "0.6.0" }
+blinc_layout = { git = "https://github.com/FreeSynergy-Net/Blinc", rev = "30f830a01ffc3b49f2731067129a5fee678c328e", version = "0.6.0" }
+blinc_recorder = { git = "https://github.com/FreeSynergy-Net/Blinc", rev = "30f830a01ffc3b49f2731067129a5fee678c328e", version = "0.6.0" }
+blinc_app = { git = "https://github.com/FreeSynergy-Net/Blinc", rev = "30f830a01ffc3b49f2731067129a5fee678c328e", version = "0.6.0" }
+blinc_animation = { git = "https://github.com/FreeSynergy-Net/Blinc", rev = "30f830a01ffc3b49f2731067129a5fee678c328e", version = "0.6.0" }
+blinc_theme = { git = "https://github.com/FreeSynergy-Net/Blinc", rev = "30f830a01ffc3b49f2731067129a5fee678c328e", version = "0.6.0" }
 

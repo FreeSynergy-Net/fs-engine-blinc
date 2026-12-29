@@ -10,7 +10,6 @@
 - [ ] 26.12. Gestures: input events aimed at a node id (`SceneEvent`), delivered by `deliver`.
 - [ ] 26.12. The other blocks (`form-field`, `select`, `table`, `detail-page`, `grid`) as their values arrive in `fs-core-component`.
 - [ ] 26.12. The dependencies on `fs-core-engine-contract`, `fs-core-engine-kit` and `fs-core-component` are version dependencies on the index; until those are released the lock and the CI cannot resolve them.
-- [ ] 26.12. Card: follow upstream Blinc (the mirror tag is 11 commits behind upstream main): a new mirror tag on an upstream commit, then re-run the rows.
 - [ ] 26.12. Card: a runner with a graphics adapter sets `FS_REQUIRE_GRAPHICS=1`, so the pixel rows can never be silently skipped there.
 - [ ] 26.12. The Blinc drawer of the block `timeline` (Gantt), after the block exists in `fs-core-component` (see its card); the drawer reads only the node's displayed rows.
 - [ ] 27.12. Card: the contract dependency of `fs-engine-blinc` moves to the contract version that carries `STATUS_LINE`, `MENU_BAR`, `MENU_ENTRY` (the drawers use the constants, K1); until then the local patch of branch c14/window-block-names stands in.
@@ -19,3 +18,5 @@
 - [ ] 28.12. Card: the pixel rows need a real graphics adapter; the hosted Windows runner has only a software adapter whose readback fails (`BlincRaster::available()` is false there, rows say NOT RUN): run the pixel rows on a runner with a GPU or a working software adapter, and name the NOT RUN rows in the run summary.
 - [ ] 29.12. The look of the detail page, the notice and the checklist sets direction, gaps and padding on the ELEMENTS in the drawers (`flex_col`, `gap`, `p`, `w`, `h`, in Blinc units of 4 pixels), because the stylesheet drops a whole rule when one of its properties does not parse (a rule with `flex-direction: column`, `padding-bottom` or `align-items: stretch` had no effect at all, not even its colour). Stop-gap: when Blinc parses those properties, move them back into `assets/default-look.css`. The upstream issue is a copy block for the user's own profile; nothing is written in the foreign repository.
 - [ ] 29.12. A disabled checklist item without a reason is still constructible (the fields are public): the drawer shows a gap mark `…`; later one tick enum (open, done, disabled with reason) makes the state impossible.
+
+- [ ] 30.12. Follow upstream Blinc in a short rhythm: the pin is the upstream commit 30f830a0 (26.12.2026) by rev; a mirror tag on that commit is not made (a write in our mirror repository waits for the one workflow of the organization). The next bump: read the upstream log since this commit, change only wrappers and adapters of ours, run both CI jobs.
