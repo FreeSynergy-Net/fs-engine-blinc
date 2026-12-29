@@ -36,19 +36,19 @@ pub fn values(node: &Node) -> Table {
 
 /// The element of the table: the head, then one row per row of the values, each with exactly as many cells as the table has columns.
 pub fn draw_values(view: &Table) -> Div {
-    let mut root = div().class("fs-table");
+    let mut root = div().class("fs-table").flex_col().w_full();
     if let Some(caption) = &view.caption {
         root = root.child(div().class("fs-table-caption").child(text(caption)));
     }
-    let mut head = div().class("fs-table-head");
+    let mut head = div().class("fs-table-head").flex_row().w_full().gap(2.0);
     for label in view.columns.iter().take(view.width()) {
-        head = head.child(div().class("fs-table-cell").child(text(label)));
+        head = head.child(div().class("fs-table-cell").flex_grow().child(text(label)));
     }
     root = root.child(head);
     for at in 0..view.rows.len() {
-        let mut row = div().class("fs-table-row");
+        let mut row = div().class("fs-table-row").flex_row().w_full().gap(2.0);
         for cell in view.cells(at) {
-            row = row.child(div().class("fs-table-cell").child(text(&cell)));
+            row = row.child(div().class("fs-table-cell").flex_grow().child(text(&cell)));
         }
         root = root.child(row);
     }
