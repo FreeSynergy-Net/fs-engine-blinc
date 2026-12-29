@@ -7,4 +7,4 @@ fs-core-component = { git = "https://github.com/FreeSynergy-Net/fs-core-componen
 fs-format-css = { git = "https://github.com/FreeSynergy-Net/fs-format-css", rev = "263f49f2ffe568187a74ed3b53619f965fe4b9d0" }
 fs-object-stylesheet = { git = "https://github.com/FreeSynergy-Net/fs-object-stylesheet", rev = "a8e2fab3fa539db0d60d837e8278783588c4d5f6" }
 fs-operator-theme = { git = "https://github.com/FreeSynergy-Net/fs-operator-theme", rev = "5222660a7a3821f0dcfe89aca3c2312e98e17383" }
-fs-core-operator = { git = "https://github.com/FreeSynergy-Net/fs-operator", rev = "cdcf3a5237b90ef49b57123150417cbf7d5a77a7" }
+fs-core-operator = { git = "https://github.com/FreeSynergy-Net/fs-core-operator", rev = "cdcf3a5237b90ef49b57123150417cbf7d5a77a7" }
