@@ -68,13 +68,29 @@ fn a_node_with_no_slot_is_an_empty_mark_and_an_unknown_presence_is_none() {
 
 #[test]
 fn a_picture_is_a_name_never_an_address_or_a_path() {
+    let long = "a".repeat(65);
     for bad in [
         "https://example.org/a.png",
         "../a",
+        "..",
         "dir/a",
         "a\\b",
         "file:///a",
+        "file:x",
+        "C:evil",
+        "a b",
+        " a",
+        "a\n",
+        "a\u{7}",
+        "Ada",
+        "a_b",
+        "a.b",
+        "-a",
+        "a-",
+        "a--b",
+        "\u{e4}",
         "",
+        long.as_str(),
     ] {
         let (p, pv) = text("picture", bad);
         assert_eq!(
@@ -83,7 +99,10 @@ fn a_picture_is_a_name_never_an_address_or_a_path() {
             "{bad:?}"
         );
     }
-    assert!(avatar_picture_name_ok("ada-portrait"));
+    for good in ["ada-portrait", "a", "p2", "a-1-b"] {
+        assert!(avatar_picture_name_ok(good), "{good}");
+    }
+    assert!(avatar_picture_name_ok(&"a".repeat(64)));
 }
 
 #[test]

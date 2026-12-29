@@ -28,9 +28,20 @@ pub fn presence_of(word: &str) -> Option<Presence> {
     .find(|presence| presence.word() == word)
 }
 
-/// A picture is found BY NAME only: a name that is empty, has a path separator or names an address (`://`) is no picture name and is dropped.
+/// The longest picture name.
+pub const MOST_PICTURE_NAME: usize = 64;
+
+/// A picture is found BY NAME only, and a name is lower-case ASCII words (letters and digits) joined by single hyphens, at most
+/// [`MOST_PICTURE_NAME`] bytes: anything else (a path, an address, a colon, a space, a control character, a dot) is no picture name and is dropped.
 pub fn picture_name_ok(name: &str) -> bool {
-    !name.is_empty() && !name.contains('/') && !name.contains('\\') && !name.contains("://")
+    !name.is_empty()
+        && name.len() <= MOST_PICTURE_NAME
+        && name.split('-').all(|word| {
+            !word.is_empty()
+                && word
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+        })
 }
 
 /// The values one node carries (a mark of one person or thing).
