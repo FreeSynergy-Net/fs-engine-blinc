@@ -6,18 +6,31 @@
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
 use fs_core_component::detail_page::{DetailField, DetailPage};
-use fs_core_engine_contract::{Node, SceneRefusal};
+use fs_core_engine_contract::{Node, SceneRefusal, SlotValue};
 
 use super::read::{list_of, more_line, text_of};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
-pub const PARTS_USED: [&str; 10] = [
-    "root", "head", "title", "summary", "state", "body", "section", "field", "label", "more",
+pub const PARTS_USED: [&str; 11] = [
+    "root", "head", "face", "title", "summary", "state", "body", "section", "field", "label",
+    "more",
 ];
+
+/// The picture NAME of the slot `slot`, when it carries one (a text of the same name is no picture).
+fn picture_of(node: &Node, slot: &str) -> Option<String> {
+    node.slots
+        .iter()
+        .find(|s| s.name.as_str() == slot)
+        .and_then(|s| match &s.value {
+            SlotValue::Picture(p) => Some(p.as_str().to_owned()),
+            _ => None,
+        })
+}
 
 /// The values the node carries.
 pub fn values(node: &Node) -> DetailPage {
     DetailPage {
+        face: picture_of(node, "face"),
         title: text_of(node, "title").unwrap_or_default(),
         summary: text_of(node, "summary"),
         state: text_of(node, "state"),
@@ -37,8 +50,16 @@ pub fn draw_values(page: &DetailPage, more: Option<&str>) -> Div {
         .class("fs-detail-page-head")
         .flex_col()
         .gap(1.0)
-        .pb(2.0)
-        .child(div().class("fs-detail-page-title").child(text(&page.title)));
+        .pb(2.0);
+    if let Some(name) = &page.face {
+        // a picture NAME: the look and the host resolve it; nothing is drawn that looks like an image when they cannot
+        head = head.child(
+            div()
+                .class("fs-detail-page-face")
+                .attr("data-picture", name),
+        );
+    }
+    head = head.child(div().class("fs-detail-page-title").child(text(&page.title)));
     if let Some(summary) = &page.summary {
         head = head.child(div().class("fs-detail-page-summary").child(text(summary)));
     }

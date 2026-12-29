@@ -121,3 +121,4 @@
 .fs-tile { background: var(--fs-page); color: var(--fs-ink); border: 1px solid var(--fs-line); }
 .fs-tile-selected { background: var(--fs-accent); }
 .fs-tile-face { background: var(--fs-line); }
+.fs-detail-page-face { background: var(--fs-line); }
