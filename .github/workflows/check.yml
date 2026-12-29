@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   check:
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/check.yml@b420920001399855b2515a2f1a58ecdd7637c600
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/check.yml@79ab8a68ece88b4f53da77c83ddd03535c38e478
     with:
       # the picture rows (the engine draws with a real raster) must run, never print NOT RUN: a software Vulkan adapter, and a failure when none is found
       software-gpu: true
