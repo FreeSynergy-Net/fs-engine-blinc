@@ -3,7 +3,7 @@
 mod common;
 
 use common::{FakeRaster, checked, flag, node, scene, text};
-use fs_core_component::grid::{GridColumn, SortOrder};
+use fs_core_component::grid::{ColumnWidth, GridColumn, SortOrder};
 use fs_core_engine_contract::{DrawTarget, EngineDraw, Node, SlotName, SlotValue};
 
 fn number(name: &str, value: i64) -> (SlotName, SlotValue) {
@@ -128,7 +128,8 @@ fn the_list_view_values_are_read_from_the_node() {
     let g = grid_values(&list_node());
     assert_eq!(g.columns[0].order, Some(SortOrder::Descending));
     assert_eq!(g.columns[1].order, Some(SortOrder::Ascending));
-    assert_eq!((g.columns[0].rank, g.columns[1].share), (Some(1), Some(3)));
+    assert_eq!(g.columns[0].rank, Some(1));
+    assert_eq!(g.columns[1].width, ColumnWidth::Share(3));
     assert!(g.columns[2].sortable && g.columns[2].order.is_none());
     assert_eq!(g.rows[0].mark.as_deref(), Some("new"));
     assert_eq!(g.rows[0].glyph.as_deref(), Some("package"));
@@ -196,4 +197,63 @@ fn a_picture_name_that_is_not_a_checked_name_draws_no_class() {
     }
     g.rows[0].glyph = Some("package".to_owned());
     assert_eq!(g.rows[0].glyph_name(), Some("package"));
+}
+
+#[test]
+fn the_width_of_a_column_is_fixed_pixels_or_a_share_and_fixed_wins() {
+    let sized = |slots: &[(&str, i64)]| {
+        let mut c = column(1, "A");
+        for (name, value) in slots {
+            let (n, v) = number(name, *value);
+            c = c.with_slot(n, v);
+        }
+        let node = node(9, "grid").with_slot(
+            SlotName::parse("columns").expect("slot"),
+            SlotValue::List(vec![c]),
+        );
+        grid_values(&node).columns[0].width
+    };
+    assert_eq!(sized(&[]), ColumnWidth::Auto);
+    assert_eq!(sized(&[("share", 3)]), ColumnWidth::Share(3));
+    assert_eq!(
+        sized(&[("width", 80), ("share", 3)]),
+        ColumnWidth::Fixed(80)
+    );
+    // a number that is no width is no width
+    assert_eq!(sized(&[("width", -4)]), ColumnWidth::Auto);
+    assert_eq!(sized(&[("width", 70_000)]), ColumnWidth::Auto);
+}
+
+#[test]
+fn the_variants_and_the_id_are_read_from_the_node() {
+    let (id_name, id) = text("id", "version");
+    let (headless, headless_value) = flag("headless", true);
+    let (hold, hold_value) = flag("cells-hold", true);
+    let node = node(9, "grid")
+        .with_slot(headless, headless_value)
+        .with_slot(hold, hold_value)
+        .with_slot(
+            SlotName::parse("columns").expect("slot"),
+            SlotValue::List(vec![column(1, "A").with_slot(id_name, id)]),
+        );
+    let g = grid_values(&node);
+    assert!(g.headless && g.cells_hold);
+    assert_eq!(g.columns[0].id.as_deref(), Some("version"));
+    let plain = grid_values(&grid_node());
+    assert!(!plain.headless && !plain.cells_hold);
+}
+
+#[test]
+fn a_headless_grid_with_fixed_widths_is_drawn_to_a_frame() {
+    let engine = BlincEngine::new(FakeRaster);
+    let (headless, headless_value) = flag("headless", true);
+    let (hold, hold_value) = flag("cells-hold", true);
+    let mut root = list_node();
+    root = root
+        .with_slot(headless, headless_value)
+        .with_slot(hold, hold_value);
+    let frame = engine
+        .draw(DrawTarget(1), checked(&scene(root)))
+        .expect("a frame");
+    assert_eq!((frame.width, frame.height), (320, 200));
 }

@@ -2,13 +2,14 @@
 //!
 //! Pattern: Adapter – the parts are the ones the block names (`root`, `head`, `row`, `cell`). The node carries `columns` (a list of nodes,
 //! each with the displayed text slot `label`) and `rows` (a list of nodes, each with `cells`, a list of nodes with the slot `label`, and the
-//! flags `selected` and `current`, and the optional text slots `mark` and `glyph`). A column node may also carry the flag `sortable`, the text
-//! `order` (`ascending` or `descending`), the numbers `rank` and `share`; the grid node the numbers `count` and `offset` (a page of a longer list: a
-//! position line is drawn). The key of a row is the id of its node, never a record id.
+//! flags `selected` and `current`, and the optional text slots `mark` and `glyph`). A column node may also carry the text `id`, the flag
+//! `sortable`, the text `order` (`ascending` or `descending`), and the numbers `rank`, `width` (fixed pixels) and `share`. The grid node may carry
+//! the flags `headless` and `cells-hold` and the numbers `count` and `offset` (a page of a longer list: a position line is drawn). The key of a
+//! row is the id of its node, never a record id.
 
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
-use fs_core_component::grid::{Grid, GridColumn, GridRow, SortOrder};
+use fs_core_component::grid::{ColumnWidth, Grid, GridColumn, GridRow, SortOrder};
 use fs_core_engine_contract::{Node, SceneRefusal};
 
 use super::read::{flag_of, list_of, number_of, text_of};
@@ -31,11 +32,12 @@ pub fn values(node: &Node) -> Grid {
         columns: list_of(node, "columns")
             .iter()
             .map(|c| GridColumn {
+                id: text_of(c, "id"),
                 label: text_of(c, "label").unwrap_or_default(),
                 sortable: flag_of(c, "sortable"),
                 order: text_of(c, "order").and_then(|w| SortOrder::from_word(&w)),
                 rank: number_of(c, "rank").and_then(|n| u8::try_from(n).ok()),
-                share: number_of(c, "share").and_then(|n| u16::try_from(n).ok()),
+                width: width_of(c),
             })
             .collect(),
         rows: list_of(node, "rows")
@@ -52,10 +54,31 @@ pub fn values(node: &Node) -> Grid {
                 current: flag_of(row, "current"),
             })
             .collect(),
+        headless: flag_of(node, "headless"),
+        cells_hold: flag_of(node, "cells-hold"),
         count: number_of(node, "count").and_then(|n| usize::try_from(n).ok()),
         offset: number_of(node, "offset")
             .and_then(|n| usize::try_from(n).ok())
             .unwrap_or(0),
+    }
+}
+
+/// The room a column node asks for: `width` (fixed logical pixels) wins over `share` (a weight); neither is the room its words need.
+fn width_of(column: &Node) -> ColumnWidth {
+    let whole = |slot: &str| number_of(column, slot).and_then(|n| u16::try_from(n).ok());
+    match (whole("width"), whole("share")) {
+        (Some(pixels), _) => ColumnWidth::Fixed(pixels),
+        (None, Some(weight)) => ColumnWidth::Share(weight),
+        (None, None) => ColumnWidth::Auto,
+    }
+}
+
+/// Gives a cell element the room its column asks for.
+fn sized(cell: Div, width: ColumnWidth) -> Div {
+    match width {
+        ColumnWidth::Auto => cell,
+        ColumnWidth::Fixed(pixels) => cell.w(f32::from(pixels)),
+        ColumnWidth::Share(weight) => cell.flex_grow_value(f32::from(weight)),
     }
 }
 
@@ -84,19 +107,21 @@ pub fn position_text(view: &Grid) -> Option<String> {
 /// when the list is a page.
 pub fn draw_values(view: &Grid) -> Div {
     let mut root = div().class("fs-grid");
-    let sorted = view.sorted();
-    let mut head = div().class("fs-grid-head");
-    for column in view.columns.iter().take(view.width()) {
-        let mut cell = div().class("fs-grid-cell").child(text(&column.label));
-        if let Some(mark) = sort_text(column, sorted) {
-            cell = cell.child(div().class("fs-grid-sort").child(text(mark)));
-        }
-        if let Some(share) = column.share {
-            cell = cell.flex_grow_value(f32::from(share));
-        }
-        head = head.child(cell);
+    if view.cells_hold {
+        root = root.class("fs-grid-cells-hold");
     }
-    root = root.child(head);
+    if !view.headless {
+        let sorted = view.sorted();
+        let mut head = div().class("fs-grid-head");
+        for column in view.columns.iter().take(view.width()) {
+            let mut cell = div().class("fs-grid-cell").child(text(&column.label));
+            if let Some(mark) = sort_text(column, sorted) {
+                cell = cell.child(div().class("fs-grid-sort").child(text(mark)));
+            }
+            head = head.child(sized(cell, column.width));
+        }
+        root = root.child(head);
+    }
     for (at, data) in view.rows.iter().enumerate() {
         let mut row = div().class("fs-grid-row");
         if data.selected {
@@ -117,11 +142,12 @@ pub fn draw_values(view: &Grid) -> Div {
             row = row.child(div().class("fs-grid-mark").child(text(mark)));
         }
         for (column, cell) in view.cells(at).into_iter().enumerate() {
-            let mut shown = div().class("fs-grid-cell").child(text(&cell));
-            if let Some(share) = view.columns.get(column).and_then(|c| c.share) {
-                shown = shown.flex_grow_value(f32::from(share));
-            }
-            row = row.child(shown);
+            let shown = div().class("fs-grid-cell").child(text(&cell));
+            let width = view
+                .columns
+                .get(column)
+                .map_or(ColumnWidth::Auto, |c| c.width);
+            row = row.child(sized(shown, width));
         }
         root = root.child(row);
     }
