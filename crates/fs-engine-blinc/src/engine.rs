@@ -146,6 +146,7 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
             looks: vec![
                 LookName::parse(crate::look::DEFAULT_NAME).expect("the look name is a name"),
             ],
+            profile: crate::profile::engine_profile(),
         }
     }
 
