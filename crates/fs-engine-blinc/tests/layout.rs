@@ -4,7 +4,7 @@
 mod common;
 
 use common::{checked, node, scene, text};
-use fs_core_engine_contract::{BlockName, DrawTarget, EngineDraw, Geometry, Node, NodeId};
+use fs_core_engine::{BlockName, DrawTarget, EngineDraw, Geometry, Node, NodeId};
 use fs_engine_blinc::{BlincEngine, BlincRaster};
 
 fn text_node(id: u64, words: &str, x: i32, y: i32, width: u32, height: u32) -> Node {

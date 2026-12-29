@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value readers – small functions over the slots of one node; a missing or differently typed slot reads as absent.
 
-use fs_core_engine_contract::{Node, SlotValue};
+use fs_core_engine::{Node, SlotValue};
 
 /// What a hidden value shows: always the same dots.
 pub const MASK: &str = "••••••";

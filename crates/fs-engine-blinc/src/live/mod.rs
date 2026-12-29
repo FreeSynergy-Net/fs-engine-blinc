@@ -1,9 +1,9 @@
 //! The live window: the same element the offscreen raster paints is shown in a real window of the desktop (Blinc `WindowedApp`).
 //!
 //! A live raster ([`WindowRaster`]) does not return pixels: it presents. `render` keeps the element in a slot of its window (one slot
-//! per `DrawTarget`, so several windows work) on the thread of the event loop, and answers a [`Frame`](fs_core_engine_contract::Frame)
+//! per `DrawTarget`, so several windows work) on the thread of the event loop, and answers a [`Frame`](fs_core_engine::Frame)
 //! with EMPTY bytes; the live host never uses the bytes of a render. [`LiveWindow::run`] builds the next element of the Blinc window from
-//! the slots, translates the input of the window into [`RawInput`](fs_core_engine_contract::RawInput) ([`keys`]) and hands it to the host.
+//! the slots, translates the input of the window into [`RawInput`](fs_core_engine::RawInput) ([`keys`]) and hands it to the host.
 //!
 //! Pattern: Adapter (Blinc window and input in, the raster port and the input words of the contract out) with a Port for the host.
 

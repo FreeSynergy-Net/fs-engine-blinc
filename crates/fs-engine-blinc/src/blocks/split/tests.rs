@@ -3,7 +3,7 @@
 //! Pattern: Table of cases – each test builds the panes of one split and reads the edges.
 
 use super::edges;
-use fs_core_engine_contract::{BlockName, Geometry, Node, NodeId};
+use fs_core_engine::{BlockName, Geometry, Node, NodeId};
 
 fn node(id: u64, x: i32, y: i32, width: u32, height: u32) -> Node {
     Node::new(

@@ -3,7 +3,7 @@
 mod common;
 
 use common::{FakeRaster, checked, flag, node, scene, text};
-use fs_core_engine_contract::{DrawTarget, EngineDraw, Node, SceneCode, SlotName, SlotValue};
+use fs_core_engine::{DrawTarget, EngineDraw, Node, SceneCode, SlotName, SlotValue};
 use fs_engine_blinc::BlincEngine;
 
 fn card(id: u64, title: &str, facts: &[&str], colour: i64) -> Node {
@@ -80,7 +80,7 @@ fn a_text_run_with_a_style_the_block_does_not_have_is_refused() {
 
 #[test]
 fn a_clock_window_is_one_text_run_and_a_new_time_gives_new_pixels() {
-    use fs_core_engine_contract::Frame;
+    use fs_core_engine::Frame;
     use fs_engine_blinc::BlincRaster;
     if !BlincRaster::available() {
         eprintln!("NOT RUN: no graphics adapter, the clock picture row did not run here");

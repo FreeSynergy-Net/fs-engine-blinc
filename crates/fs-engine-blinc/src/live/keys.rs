@@ -9,7 +9,7 @@
 
 use std::collections::HashSet;
 
-use fs_core_engine_contract::{DisplayText, Gesture, KeyName, RawInput};
+use fs_core_engine::{DisplayText, Gesture, KeyName, RawInput};
 
 /// The modifiers held with a key.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

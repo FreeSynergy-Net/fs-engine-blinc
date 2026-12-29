@@ -6,7 +6,7 @@
 
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
-use fs_core_engine_contract::{Node, SceneRefusal, StateFlag};
+use fs_core_engine::{Node, SceneRefusal, StateFlag};
 
 use super::read::{number_of, text_of};
 

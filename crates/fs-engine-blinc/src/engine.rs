@@ -13,7 +13,7 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use blinc_layout::div::{Div, div};
-use fs_core_engine_contract::{
+use fs_core_engine::{
     CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, Frame,
     FrameFormat, LookName, MENU_ENTRY, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal,
     TrustedEvent, refuse,

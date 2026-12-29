@@ -2,7 +2,7 @@
 //! thread that is not the thread of the loop. Each test runs on its own thread (the state is thread-local).
 
 use blinc_layout::div::div;
-use fs_core_engine_contract::{DrawTarget, FrameFormat};
+use fs_core_engine::{DrawTarget, FrameFormat};
 use fs_engine_blinc::live::{GAP, desktop_size};
 use fs_engine_blinc::{Raster, RasterFault, WindowRaster};
 

@@ -4,7 +4,7 @@
 mod common;
 
 use common::{checked, node};
-use fs_core_engine_contract::{
+use fs_core_engine::{
     AiMark, DisplayText, DrawTarget, EngineDraw, FrameFace, Geometry, IconName, LookName,
     PromptFace, PromptKind, Scene, TrustedLayer,
 };
