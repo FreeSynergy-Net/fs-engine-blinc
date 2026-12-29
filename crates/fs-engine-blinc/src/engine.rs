@@ -9,7 +9,7 @@
 //!
 //! Pattern: Facade over the drawers and the raster port.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 
 use blinc_layout::div::{Div, div};
@@ -19,6 +19,7 @@ use fs_core_engine_contract::{
     refuse,
 };
 
+use crate::blocks::code_editor::Editors;
 use crate::{Drawers, Raster, RasterFault};
 
 /// The largest frame this engine draws per side.
@@ -29,6 +30,13 @@ pub struct BlincEngine<R: Raster> {
     drawers: Drawers,
     raster: R,
     events: Mutex<HashMap<DrawTarget, Vec<SceneEvent>>>,
+    editors: Editors,
+}
+
+/// What one frame knows while its elements are built: the target and the ids of the live editors it drew.
+struct Pass {
+    target: DrawTarget,
+    editors_seen: HashSet<u64>,
 }
 
 impl<R: Raster> BlincEngine<R> {
@@ -39,17 +47,23 @@ impl<R: Raster> BlincEngine<R> {
             drawers: Drawers::first_light(),
             raster,
             events: Mutex::new(HashMap::new()),
+            editors: Editors::default(),
         }
     }
 
     /// The own element of a node; the nodes with a size of their own are placed into `layers`, the others nest in the flow.
-    fn flow(&self, node: &Node, layers: &mut Layers) -> Result<Div, SceneRefusal> {
-        let mut element = self.drawers.draw(node)?;
+    fn flow(&self, node: &Node, layers: &mut Layers, pass: &mut Pass) -> Result<Div, SceneRefusal> {
+        let mut element = if node.block.as_str() == "code-editor" {
+            pass.editors_seen.insert(node.id.value());
+            self.editors.element(pass.target, node)?
+        } else {
+            self.drawers.draw(node)?
+        };
         for child in &node.children {
             if is_placed(child) {
-                self.place(child, Some(node), layers)?;
+                self.place(child, Some(node), layers, pass)?;
             } else {
-                element = element.child(self.flow(child, layers)?);
+                element = element.child(self.flow(child, layers, pass)?);
             }
         }
         Ok(element)
@@ -62,9 +76,10 @@ impl<R: Raster> BlincEngine<R> {
         node: &Node,
         parent: Option<&Node>,
         layers: &mut Layers,
+        pass: &mut Pass,
     ) -> Result<(), SceneRefusal> {
         let mut inner = Layers::default();
-        let element = self.flow(node, &mut inner)?;
+        let element = self.flow(node, &mut inner, pass)?;
         let g = node.geometry;
         #[allow(clippy::cast_precision_loss)]
         let (x, y, width, height) = (
@@ -166,7 +181,13 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
         #[allow(clippy::cast_precision_loss)]
         let mut root = div().w(width as f32).h(height as f32).overflow_clip();
         let mut layers = Layers::default();
-        self.place(&scene.root, None, &mut layers)?;
+        let mut pass = Pass {
+            target,
+            editors_seen: HashSet::new(),
+        };
+        self.place(&scene.root, None, &mut layers, &mut pass)?;
+        // an editor whose node is gone loses its live state
+        self.editors.keep_only(target, &pass.editors_seen);
         for placed in layers.body.into_iter().chain(layers.overlay) {
             root = root.child(placed);
         }
@@ -206,6 +227,7 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
 
     fn forget(&self, target: DrawTarget) {
         self.queues().remove(&target);
+        self.editors.forget(target);
         self.raster.forget(target);
     }
 }
