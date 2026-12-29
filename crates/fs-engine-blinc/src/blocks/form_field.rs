@@ -24,7 +24,7 @@ pub const PROBLEM_MARK: &str = "!";
 /// The caret in the input that has the focus.
 pub const FOCUS_MARK: &str = "|";
 /// The mark after the label of a disabled row.
-pub const DISABLED_MARK: &str = "x";
+pub const DISABLED_MARK: &str = "(off)";
 /// The mark before the text of an empty input that shows its placeholder (so it is never read as a value).
 pub const PLACEHOLDER_MARK: &str = "~";
 /// The tick of a chosen choice.
