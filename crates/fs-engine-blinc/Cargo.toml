@@ -18,12 +18,10 @@ blinc_recorder = { workspace = true, features = ["headless"] }
 # The live window: the windowed app of Blinc and its scheduler (the same tag; blinc_recorder already pulls both in).
 blinc_app.workspace = true
 blinc_animation.workspace = true
-# The data file of the engine profile (TOML, foreign parser unchanged).
-toml = { version = "1", default-features = false, features = ["std", "parse", "serde"] }
+# The reader of the engine profile file and of a CSS theme (a shipped crate of the engine repo).
+fs-core-engine-theme = { version = "0.1.0", registry = "freesynergy" }
 image = { version = "0.25", default-features = false, features = ["png"] }
 
 [dev-dependencies]
-# The reader of a CSS theme (a shipped crate of the engine repo).
-fs-core-engine-theme = { version = "0.1.0", registry = "freesynergy" }
 # The conformance rows every engine passes.
 fs-core-engine-kit = { version = "0.1.0", registry = "freesynergy" }
