@@ -9,7 +9,7 @@
 
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
-use fs_core_component::form_field::{FieldChoice, FormField};
+use fs_core_component::form_field::{FieldChoice, FieldVariant, FormField};
 use fs_core_engine_contract::{Node, SceneRefusal, StateFlag};
 
 use super::read::{flag_of, list_of, more_line, text_of};
@@ -47,7 +47,11 @@ pub fn values(node: &Node) -> FormField {
         required: flag_of(node, "required"),
         disabled: node.state.has(StateFlag::Disabled),
         focused: node.state.has(StateFlag::Focused),
-        display: flag_of(node, "display"),
+        variant: if flag_of(node, "display") {
+            FieldVariant::Display
+        } else {
+            FieldVariant::Input
+        },
     }
 }
 
@@ -120,7 +124,7 @@ pub fn draw_values(view: &FormField, more: Option<&str>) -> Div {
     let label = div()
         .class("fs-form-field-label")
         .child(text(label_text(view)));
-    if view.display {
+    if view.variant == FieldVariant::Display {
         // a key and value row: the label is the key
         return root
             .class("fs-form-field-display")

@@ -4,6 +4,7 @@
 mod common;
 
 use common::{FakeRaster, checked, flag, node, scene, text};
+use fs_core_component::form_field::FieldVariant;
 use fs_core_component::{BlockName, Catalog};
 use fs_core_engine_contract::{
     DrawTarget, EngineDraw, Node, NodeState, SlotName, SlotValue, StateFlag,
@@ -38,7 +39,7 @@ fn the_values_of_a_row_come_from_its_slots_and_its_node_states() {
     let view = form_field_values(&n);
     assert_eq!(view.label, "Name");
     assert_eq!(view.value, "Ada");
-    assert!(view.required && view.disabled && view.focused && !view.display);
+    assert!(view.required && view.disabled && view.focused && view.variant == FieldVariant::Input);
     assert_eq!(view.problem.as_deref(), Some("too short"));
     assert_eq!(view.states(), ["required", "invalid", "disabled", "focus"]);
 }
@@ -107,7 +108,7 @@ fn the_classes_of_the_root_follow_the_states_and_the_variant() {
             "fs-form-field-focus"
         ]
     );
-    view.display = true;
+    view.variant = FieldVariant::Display;
     assert!(classes(&view).contains(&"fs-form-field-display".to_owned()));
 }
 
