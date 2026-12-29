@@ -262,3 +262,18 @@ fn the_detail_page_the_notice_and_the_checklist_are_drawn() {
         assert_eq!((frame.width, frame.height), (320, 200));
     }
 }
+
+#[test]
+fn the_engine_reports_its_profile_from_its_data_file() {
+    use fs_core_engine_contract::{Capability, Shown};
+    let engine = BlincEngine::new(FakeRaster);
+    let profile = engine.capabilities().profile;
+    assert_eq!(profile.shows(), [Capability::RoundedCorner]);
+    assert_eq!(profile.required().len(), 15);
+    // glass is not shown here: it falls back to the flat look until a capability is read in the engine and set to yes
+    assert_eq!(profile.resolve(Capability::BackdropBlur), Shown::Flat);
+    assert_eq!(
+        profile.resolve(Capability::RoundedCorner),
+        Shown::As(Capability::RoundedCorner)
+    );
+}

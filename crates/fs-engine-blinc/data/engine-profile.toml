@@ -1,0 +1,12 @@
+# The profile of fs-engine-blinc: what it shows of the capability words of the engine contract (yes or no; a word nobody checked is no) and
+# the tokens a theme must give for it. Data, not code.
+[capabilities]
+translucency = "no"      # not read in the engine yet
+backdrop-blur = "no"     # not read in the engine yet
+shadow = "no"            # the default look has no shadow
+rounded-corner = "yes"   # the look sets border-radius on blocks
+gradient = "no"          # not read in the engine yet
+3d-scene = "no"          # a 2D engine
+
+[tokens]
+required = ["page", "surface", "bar", "line", "ink", "ink-dim", "accent", "accent-ink", "problem", "problem-ink", "title", "space-small", "space", "space-large", "radius"]
