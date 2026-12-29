@@ -11,7 +11,6 @@ use blinc_layout::text;
 use fs_core_component::grid::{Grid, GridColumn, GridRow, SortOrder};
 use fs_core_engine_contract::{Node, SceneRefusal};
 
-use super::list::scroll_text;
 use super::read::{flag_of, list_of, number_of, text_of};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
@@ -75,11 +74,10 @@ pub fn sort_text(column: &GridColumn, sorted: usize) -> Option<String> {
     })
 }
 
-/// The position line of a page of a longer list (`3-5/12`), when the values say a count.
+/// The position line of a page of a longer list (`3-5/12`), when the values say a count and the page has rows inside the list.
 pub fn position_text(view: &Grid) -> Option<String> {
-    let count = i64::try_from(view.count?).unwrap_or(i64::MAX);
-    let offset = i64::try_from(view.offset).unwrap_or(i64::MAX);
-    Some(scroll_text(count, offset, view.rows.len()))
+    let (first, last, count) = view.window()?;
+    Some(format!("{first}-{last}/{count}"))
 }
 
 /// The element of the grid: the head, then one row per row of the values with exactly as many cells as there are columns, then the position line
@@ -107,7 +105,8 @@ pub fn draw_values(view: &Grid) -> Div {
         if data.current {
             row = row.class("fs-grid-row-current");
         }
-        if let Some(glyph) = &data.glyph {
+        // only a checked name reaches a class: a client string never names a style of another surface
+        if let Some(glyph) = data.glyph_name() {
             row = row.child(
                 div()
                     .class("fs-grid-glyph")

@@ -176,3 +176,24 @@ fn a_list_view_node_is_drawn_to_a_frame() {
         .expect("a frame");
     assert_eq!((frame.width, frame.height), (320, 200));
 }
+
+#[test]
+fn a_page_past_the_end_or_without_rows_shows_no_position() {
+    let mut g = grid_values(&list_node());
+    g.offset = 40;
+    assert_eq!(grid_position_text(&g), None);
+    g.offset = 0;
+    g.rows.clear();
+    assert_eq!(grid_position_text(&g), None);
+}
+
+#[test]
+fn a_picture_name_that_is_not_a_checked_name_draws_no_class() {
+    let mut g = grid_values(&list_node());
+    for bad in ["a b", "../x", "Package", "x fs-prompt", ""] {
+        g.rows[0].glyph = Some(bad.to_owned());
+        assert_eq!(g.rows[0].glyph_name(), None, "{bad}");
+    }
+    g.rows[0].glyph = Some("package".to_owned());
+    assert_eq!(g.rows[0].glyph_name(), Some("package"));
+}
