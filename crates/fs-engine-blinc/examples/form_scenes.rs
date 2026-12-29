@@ -47,11 +47,19 @@ fn with_flag(node: Node, name: &str, value: bool) -> Node {
 }
 
 fn choice(id: u64, label: &str, checked: bool) -> Node {
-    with_flag(with_text(node(id, "text"), "label", label), "checked", checked)
+    with_flag(
+        with_text(node(id, "text"), "label", label),
+        "checked",
+        checked,
+    )
 }
 
 fn field(label: &str, value: &str) -> Node {
-    with_text(with_text(node(1, "form-field"), "label", label), "value", value)
+    with_text(
+        with_text(node(1, "form-field"), "label", label),
+        "value",
+        value,
+    )
 }
 
 /// One scene per window: the states of a form row, then the detail page.
@@ -61,7 +69,11 @@ fn scenes() -> Vec<Node> {
         "problem",
         "needs at least two letters",
     );
-    let mut disabled_focus = with_text(field("Mail", "ada@example.org"), "hint", "locked by the owner");
+    let mut disabled_focus = with_text(
+        field("Mail", "ada@example.org"),
+        "hint",
+        "locked by the owner",
+    );
     disabled_focus.state = NodeState::default()
         .with(StateFlag::Disabled)
         .with(StateFlag::Focused);
@@ -80,37 +92,44 @@ fn scenes() -> Vec<Node> {
     };
     let display = with_flag(field("Name", "Ada Lovelace"), "display", true);
     let value = |id: u64, content: &str| with_text(node(id, "text"), "text", content);
-    let mail = with_text(
-        with_text(node(11, "text"), "label", "Mail"),
-        "icon",
-        "mail",
-    )
-    .with_slot(
+    let mail = with_text(with_text(node(11, "text"), "label", "Mail"), "icon", "mail").with_slot(
         slot("values"),
-        SlotValue::List(vec![value(111, "a@example.org"), value(112, "b@example.org")]),
+        SlotValue::List(vec![
+            value(111, "a@example.org"),
+            value(112, "b@example.org"),
+        ]),
     );
-    let section = with_text(node(10, "text"), "title", "Contact").with_slot(
-        slot("fields"),
-        SlotValue::List(vec![mail]),
-    );
+    let section = with_text(node(10, "text"), "title", "Contact")
+        .with_slot(slot("fields"), SlotValue::List(vec![mail]));
     let more = with_text(node(20, "text"), "title", "About").with_slot(
         slot("fields"),
-        SlotValue::List(vec![with_text(
-            with_text(node(21, "text"), "label", "Note"),
-            "icon",
-            "note",
-        )
-        .with_slot(slot("values"), SlotValue::List(vec![value(211, "first programmer")]))]),
+        SlotValue::List(vec![
+            with_text(with_text(node(21, "text"), "label", "Note"), "icon", "note").with_slot(
+                slot("values"),
+                SlotValue::List(vec![value(211, "first programmer")]),
+            ),
+        ]),
     );
     let face = with_text(node(5, "avatar"), "name", "Ada Lovelace");
     let detail = with_flag(
-        with_text(with_text(node(1, "detail-page"), "title", "Ada"), "mark", "AI"),
+        with_text(
+            with_text(node(1, "detail-page"), "title", "Ada"),
+            "mark",
+            "AI",
+        ),
         "editing",
         true,
     )
     .with_slot(slot("face"), SlotValue::List(vec![face]))
     .with_slot(slot("sections"), SlotValue::List(vec![section, more]));
-    vec![required_invalid, disabled_focus, placeholder, many_choices, display, detail]
+    vec![
+        required_invalid,
+        disabled_focus,
+        placeholder,
+        many_choices,
+        display,
+        detail,
+    ]
 }
 
 fn scene_of(root: Node) -> Scene {
@@ -119,7 +138,12 @@ fn scene_of(root: Node) -> Scene {
         icon: IconName::parse("tasks").expect("icon"),
         geometry: Geometry::new(0, 0, WIDTH, 4).expect("frame"),
     };
-    let trusted = TrustedLayer::new(frame, AiMark::Absent, Geometry::new(0, 4, WIDTH, 4).expect("zone"), None);
+    let trusted = TrustedLayer::new(
+        frame,
+        AiMark::Absent,
+        Geometry::new(0, 4, WIDTH, 4).expect("zone"),
+        None,
+    );
     Scene::new(LookName::parse("default").expect("look"), root, trusted)
 }
 
