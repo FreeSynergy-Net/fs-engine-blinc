@@ -19,7 +19,7 @@ blinc_recorder = { workspace = true, features = ["headless"] }
 blinc_app.workspace = true
 blinc_animation.workspace = true
 # The data file of the engine profile (TOML, foreign parser unchanged).
-toml = { version = "1", default-features = false, features = ["std", "parse"] }
+toml = { version = "1", default-features = false, features = ["std", "parse", "serde"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 
 [dev-dependencies]
