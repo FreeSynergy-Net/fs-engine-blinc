@@ -96,7 +96,7 @@ fn the_classes_of_the_root_follow_the_states_and_the_variant() {
         draw_form_field(view, None)
             .classes()
             .iter()
-            .map(|c| c.to_string())
+            .map(ToString::to_string)
             .collect()
     };
     let mut view = form_field_values(&row());
