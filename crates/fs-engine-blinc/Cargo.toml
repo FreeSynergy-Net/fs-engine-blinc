@@ -12,6 +12,7 @@ publish = false
 # The one engine contract and the engine-free blocks (not released yet: local builds override them by path in an uncommitted config).
 fs-core-engine-contract = { version = "0.1.0", registry = "freesynergy" }
 fs-core-component = { version = "0.0.1", registry = "freesynergy" }
+blinc_core.workspace = true
 blinc_layout.workspace = true
 blinc_theme.workspace = true
 blinc_recorder = { workspace = true, features = ["headless"] }

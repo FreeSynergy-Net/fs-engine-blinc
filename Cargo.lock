@@ -1255,6 +1255,7 @@ version = "0.0.1"
 dependencies = [
  "blinc_animation",
  "blinc_app",
+ "blinc_core",
  "blinc_layout",
  "blinc_recorder",
  "blinc_theme",

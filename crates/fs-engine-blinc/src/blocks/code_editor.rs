@@ -141,6 +141,23 @@ fn push(state: &SharedCodeEditorState, view: &CodeEditor) {
         });
 }
 
+/// Makes sure Blinc's context state exists before a live editor state is made (the editor reads it: signals, redraw). A live window has made
+/// it by the time it draws; an offscreen frame draws the elements BEFORE its headless session starts, so the state is made here the way that
+/// session makes it (it then finds it made and leaves it).
+fn ensure_context() {
+    if blinc_core::BlincContextState::is_initialized() {
+        return;
+    }
+    blinc_core::BlincContextState::init_with_callback(
+        blinc_core::reactive::global_graph(),
+        std::sync::Arc::new(Mutex::new(blinc_core::context_state::HookState::new())),
+        std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
+        std::sync::Arc::new(|ids| {
+            blinc_layout::check_stateful_deps(ids);
+        }),
+    );
+}
+
 /// The live states of the editors, one per draw target and node.
 #[derive(Default)]
 pub struct Editors {
@@ -154,6 +171,7 @@ impl Editors {
     /// Never today; the type is the one of every drawer.
     pub fn element(&self, target: DrawTarget, node: &Node) -> Result<Div, SceneRefusal> {
         let view = values(node);
+        ensure_context();
         let state = self
             .states
             .lock()
