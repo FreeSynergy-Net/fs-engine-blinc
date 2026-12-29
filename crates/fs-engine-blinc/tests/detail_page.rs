@@ -30,11 +30,17 @@ fn page(editing: bool) -> Node {
     );
     let (title_name, title) = text("title", "Ada");
     let (mark_name, mark) = text("mark", "AI");
+    let (an, av) = text("name", "Ada Lovelace");
+    let face = node(5, "avatar").with_slot(an, av);
     let (edit_name, edit) = flag("editing", editing);
     node(1, "detail-page")
         .with_slot(title_name, title)
         .with_slot(mark_name, mark)
         .with_slot(edit_name, edit)
+        .with_slot(
+            SlotName::parse("face").expect("slot"),
+            SlotValue::List(vec![face]),
+        )
         .with_slot(
             SlotName::parse("sections").expect("slot"),
             SlotValue::List(vec![section]),
@@ -51,6 +57,10 @@ fn the_sections_fields_and_values_of_a_node_are_read() {
     let field = &view.sections[0].fields[0];
     assert_eq!(field.values, ["a@x", "b@x"]);
     assert_eq!(field.icon.as_deref(), Some("mail"));
+    assert_eq!(
+        view.face.as_ref().map(|f| f.name.as_str()),
+        Some("Ada Lovelace")
+    );
     assert!(!view.editing);
     assert!(detail_page_values(&page(true)).editing);
 }

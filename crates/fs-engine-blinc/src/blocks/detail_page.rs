@@ -2,7 +2,7 @@
 //! sections of fields.
 //!
 //! Pattern: Adapter – the parts are the ones the block names. The node carries `title`, `summary`, `state` and `mark` (displayed text), the
-//! flag `editing` and `sections` (a list of nodes, each with the text `title` and a list `fields`; a field node has the text `label`, the text
+//! flag `editing`, `face` (a list with one node of the block `avatar`) and `sections` (a list of nodes, each with the text `title` and a list `fields`; a field node has the text `label`, the text
 //! `icon` (the name of an icon, set as a class `fs-icon-<name>` so the look places it) and a list `values` of nodes with the text `text`).
 //! A field with no value is drawn with one empty value. In the state `editing` every field is drawn as a row of the block `form-field`.
 
@@ -12,12 +12,14 @@ use fs_core_component::detail_page::{DetailField, DetailPage, DetailSection};
 use fs_core_component::form_field::FieldVariant;
 use fs_core_engine_contract::{Node, SceneRefusal};
 
+use super::avatar;
 use super::form_field;
 use super::read::{flag_of, list_of, more_line, text_of};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
-pub const PARTS_USED: [&str; 11] = [
-    "root", "head", "title", "summary", "state", "body", "section", "bar", "field", "label", "more",
+pub const PARTS_USED: [&str; 12] = [
+    "root", "head", "title", "face", "summary", "state", "body", "section", "bar", "field",
+    "label", "more",
 ];
 
 /// The values the node carries.
@@ -27,7 +29,7 @@ pub fn values(node: &Node) -> DetailPage {
         summary: text_of(node, "summary"),
         state: text_of(node, "state"),
         mark: text_of(node, "mark"),
-        face: None,
+        face: list_of(node, "face").first().map(avatar::values),
         sections: list_of(node, "sections")
             .iter()
             .map(|section| DetailSection {
@@ -87,12 +89,24 @@ fn section(shown: &DetailSection, editing: bool) -> Div {
 
 /// The element of the page.
 pub fn draw_values(page: &DetailPage, more: Option<&str>) -> Div {
+    let mut title = div()
+        .class("fs-detail-page-title")
+        .flex_row()
+        .gap(2.0)
+        .child(text(&page.title));
+    if let Some(face) = &page.face {
+        title = title.child(
+            div()
+                .class("fs-detail-page-face")
+                .child(avatar::draw_values(face)),
+        );
+    }
     let mut head = div()
         .class("fs-detail-page-head")
         .flex_col()
         .gap(1.0)
         .pb(2.0)
-        .child(div().class("fs-detail-page-title").child(text(&page.title)));
+        .child(title);
     if let Some(summary) = &page.summary {
         head = head.child(div().class("fs-detail-page-summary").child(text(summary)));
     }
