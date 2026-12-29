@@ -54,6 +54,7 @@ fn the_capabilities_name_exactly_the_registered_blocks() {
             "checklist",
             "detail-page",
             "empty-state",
+            "form-field",
             "gantt",
             "grid",
             "item",

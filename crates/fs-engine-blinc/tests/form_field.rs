@@ -4,7 +4,7 @@
 mod common;
 
 use common::{FakeRaster, checked, flag, node, scene, text};
-use fs_core_component::form_field::FieldVariant;
+use fs_core_component::form_field::{FieldChoice, FieldVariant};
 use fs_core_component::{BlockName, Catalog};
 use fs_core_engine_contract::{
     DrawTarget, EngineDraw, Node, NodeState, SlotName, SlotValue, StateFlag,
@@ -79,12 +79,15 @@ fn a_state_has_a_mark_that_is_text_not_only_a_colour() {
         Some(format!("{FIELD_PROBLEM_MARK} too short"))
     );
     assert_ne!(FIELD_CHECKED_MARK, FIELD_UNCHECKED_MARK);
-    let ticked = fs_core_component::form_field::FieldChoice {
+    let ticked = FieldChoice {
         checked: true,
-        ..Default::default()
+        ..FieldChoice::default()
     };
     assert_eq!(form_field_tick(&ticked), FIELD_CHECKED_MARK);
-    assert_eq!(form_field_tick(&Default::default()), FIELD_UNCHECKED_MARK);
+    assert_eq!(
+        form_field_tick(&FieldChoice::default()),
+        FIELD_UNCHECKED_MARK
+    );
 }
 
 #[test]
