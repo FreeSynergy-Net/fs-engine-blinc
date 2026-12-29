@@ -35,6 +35,7 @@ pub const UNCHECKED_MARK: &str = "[ ]";
 /// The values the node carries.
 pub fn values(node: &Node) -> FormField {
     FormField {
+        key: node.id.value().to_string(),
         label: text_of(node, "label").unwrap_or_default(),
         value: text_of(node, "value").unwrap_or_default(),
         placeholder: text_of(node, "placeholder"),

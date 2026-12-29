@@ -30,6 +30,11 @@ fn row() -> Node {
 }
 
 #[test]
+fn the_key_of_a_row_is_the_id_of_its_node() {
+    assert_eq!(form_field_values(&row()).key, "1");
+}
+
+#[test]
 fn the_values_of_a_row_come_from_its_slots_and_its_node_states() {
     let (r, rv) = flag("required", true);
     let (p, pv) = text("problem", "too short");
