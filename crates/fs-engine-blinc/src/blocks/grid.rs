@@ -2,24 +2,42 @@
 //!
 //! Pattern: Adapter – the parts are the ones the block names (`root`, `head`, `row`, `cell`). The node carries `columns` (a list of nodes,
 //! each with the displayed text slot `label`) and `rows` (a list of nodes, each with `cells`, a list of nodes with the slot `label`, and the
-//! flags `selected` and `current`). The key of a row is the id of its node, never a record id.
+//! flags `selected` and `current`, and the optional text slots `mark` and `glyph`). A column node may also carry the flag `sortable`, the text
+//! `order` (`ascending` or `descending`), the numbers `rank` and `share`; the grid node the numbers `count` and `offset` (a page of a longer list: a
+//! position line is drawn). The key of a row is the id of its node, never a record id.
 
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
-use fs_core_component::grid::{Grid, GridRow};
+use fs_core_component::grid::{Grid, GridColumn, GridRow, SortOrder};
 use fs_core_engine_contract::{Node, SceneRefusal};
 
-use super::read::{flag_of, list_of, text_of};
+use super::list::scroll_text;
+use super::read::{flag_of, list_of, number_of, text_of};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
-pub const PARTS_USED: [&str; 4] = ["root", "head", "row", "cell"];
+pub const PARTS_USED: [&str; 8] = [
+    "root", "head", "sort", "row", "cell", "mark", "glyph", "position",
+];
 
-/// The values the node carries.
+/// The mark of a head sorted smallest first (a glyph, so the order does not rest on colour).
+pub const ASCENDING_MARK: &str = "\u{25b2}";
+/// The mark of a head sorted largest first.
+pub const DESCENDING_MARK: &str = "\u{25bc}";
+/// The mark of a head that can sort and is not sorted now.
+pub const SORTABLE_MARK: &str = "\u{2195}";
+
+/// The values the node carries; a missing slot is an empty list, no count and no mark.
 pub fn values(node: &Node) -> Grid {
     Grid {
         columns: list_of(node, "columns")
             .iter()
-            .map(|c| text_of(c, "label").unwrap_or_default())
+            .map(|c| GridColumn {
+                label: text_of(c, "label").unwrap_or_default(),
+                sortable: flag_of(c, "sortable"),
+                order: text_of(c, "order").and_then(|w| SortOrder::from_word(&w)),
+                rank: number_of(c, "rank").and_then(|n| u8::try_from(n).ok()),
+                share: number_of(c, "share").and_then(|n| u16::try_from(n).ok()),
+            })
             .collect(),
         rows: list_of(node, "rows")
             .iter()
@@ -29,19 +47,56 @@ pub fn values(node: &Node) -> Grid {
                     .iter()
                     .map(|c| text_of(c, "label").unwrap_or_default())
                     .collect(),
+                mark: text_of(row, "mark"),
+                glyph: text_of(row, "glyph"),
                 selected: flag_of(row, "selected"),
                 current: flag_of(row, "current"),
             })
             .collect(),
+        count: number_of(node, "count").and_then(|n| usize::try_from(n).ok()),
+        offset: number_of(node, "offset")
+            .and_then(|n| usize::try_from(n).ok())
+            .unwrap_or(0),
     }
 }
 
-/// The element of the grid: the head, then one row per row of the values with exactly as many cells as there are columns.
+/// The text of the sort mark of a head: the order as a glyph, with the rank when more than one column is sorted, or the quiet mark of a
+/// head that can sort; none for a plain head.
+pub fn sort_text(column: &GridColumn, sorted: usize) -> Option<String> {
+    let mark = match column.order {
+        Some(SortOrder::Ascending) => ASCENDING_MARK,
+        Some(SortOrder::Descending) => DESCENDING_MARK,
+        None if column.sortable => return Some(SORTABLE_MARK.to_owned()),
+        None => return None,
+    };
+    Some(match column.rank {
+        Some(rank) if sorted > 1 => format!("{mark}{rank}"),
+        _ => mark.to_owned(),
+    })
+}
+
+/// The position line of a page of a longer list (`3-5/12`), when the values say a count.
+pub fn position_text(view: &Grid) -> Option<String> {
+    let count = i64::try_from(view.count?).unwrap_or(i64::MAX);
+    let offset = i64::try_from(view.offset).unwrap_or(i64::MAX);
+    Some(scroll_text(count, offset, view.rows.len()))
+}
+
+/// The element of the grid: the head, then one row per row of the values with exactly as many cells as there are columns, then the position line
+/// when the list is a page.
 pub fn draw_values(view: &Grid) -> Div {
     let mut root = div().class("fs-grid");
+    let sorted = view.sorted();
     let mut head = div().class("fs-grid-head");
-    for label in view.columns.iter().take(view.width()) {
-        head = head.child(div().class("fs-grid-cell").child(text(label)));
+    for column in view.columns.iter().take(view.width()) {
+        let mut cell = div().class("fs-grid-cell").child(text(&column.label));
+        if let Some(mark) = sort_text(column, sorted) {
+            cell = cell.child(div().class("fs-grid-sort").child(text(mark)));
+        }
+        if let Some(share) = column.share {
+            cell = cell.flex_grow_value(f32::from(share));
+        }
+        head = head.child(cell);
     }
     root = root.child(head);
     for (at, data) in view.rows.iter().enumerate() {
@@ -52,10 +107,27 @@ pub fn draw_values(view: &Grid) -> Div {
         if data.current {
             row = row.class("fs-grid-row-current");
         }
-        for cell in view.cells(at) {
-            row = row.child(div().class("fs-grid-cell").child(text(&cell)));
+        if let Some(glyph) = &data.glyph {
+            row = row.child(
+                div()
+                    .class("fs-grid-glyph")
+                    .class(format!("fs-glyph-{glyph}")),
+            );
+        }
+        if let Some(mark) = &data.mark {
+            row = row.child(div().class("fs-grid-mark").child(text(mark)));
+        }
+        for (column, cell) in view.cells(at).into_iter().enumerate() {
+            let mut shown = div().class("fs-grid-cell").child(text(&cell));
+            if let Some(share) = view.columns.get(column).and_then(|c| c.share) {
+                shown = shown.flex_grow_value(f32::from(share));
+            }
+            row = row.child(shown);
         }
         root = root.child(row);
+    }
+    if let Some(line) = position_text(view) {
+        root = root.child(div().class("fs-grid-position").child(text(line)));
     }
     root
 }

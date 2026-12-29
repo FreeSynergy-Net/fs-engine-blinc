@@ -54,7 +54,8 @@ pub mod blocks_parts {
     };
     pub use crate::blocks::gantt_kept::kept as gantt_kept;
     pub use crate::blocks::grid::{
-        PARTS_USED as GRID, draw_values as draw_grid, values as grid_values,
+        PARTS_USED as GRID, draw_values as draw_grid, position_text as grid_position_text,
+        sort_text as grid_sort_text, values as grid_values,
     };
     pub use crate::blocks::list::{
         ITEM_PARTS_USED as ITEM, Item, LIST_PARTS_USED as LIST,
