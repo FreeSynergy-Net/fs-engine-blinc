@@ -66,6 +66,7 @@ fn the_capabilities_name_exactly_the_registered_blocks() {
             "status-line",
             "table",
             "text",
+            "text-view",
             "workbench"
         ]
     );
