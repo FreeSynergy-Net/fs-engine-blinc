@@ -80,6 +80,7 @@ pub mod blocks_parts {
     pub use crate::blocks::text_view::{
         DONE_MARK as TEXT_VIEW_DONE_MARK, Fonts as TextViewFonts, OPEN_MARK as TEXT_VIEW_OPEN_MARK,
         PARTS_USED as TEXT_VIEW, draw_values as draw_text_view,
+        language_class_ok as text_view_language_ok,
     };
     pub use crate::blocks::text_view_read::values as text_view_values;
     pub use crate::blocks::workbench::PARTS_USED as WORKBENCH;

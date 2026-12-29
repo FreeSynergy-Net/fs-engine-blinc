@@ -11,7 +11,7 @@ use fs_core_engine_contract::{DrawTarget, EngineDraw, Node, SlotName, SlotValue}
 use fs_engine_blinc::BlincEngine;
 use fs_engine_blinc::blocks_parts::{
     TEXT_VIEW, TEXT_VIEW_DONE_MARK, TEXT_VIEW_OPEN_MARK, TextViewFonts, draw_text_view,
-    text_view_values,
+    text_view_language_ok, text_view_values,
 };
 
 fn block(id: u64, kind: &str, words: &str) -> Node {
@@ -132,4 +132,23 @@ fn a_text_view_node_is_drawn_to_a_frame() {
         .draw(DrawTarget(1), checked(&scene(document_node())))
         .expect("a frame");
     assert_eq!((frame.width, frame.height), (320, 200));
+}
+
+#[test]
+fn only_a_plain_language_word_becomes_a_class() {
+    for ok in ["rust", "c", "x86-64", "toml", &"a".repeat(32)] {
+        assert!(text_view_language_ok(ok), "{ok}");
+    }
+    for bad in [
+        "",
+        "x y",
+        "a\"]b",
+        "x\" onclick=\"y",
+        "Rust",
+        "c++",
+        "a_b",
+        &"a".repeat(33),
+    ] {
+        assert!(!text_view_language_ok(bad), "{bad}");
+    }
 }

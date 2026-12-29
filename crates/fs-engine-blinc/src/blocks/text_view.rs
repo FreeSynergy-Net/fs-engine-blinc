@@ -47,6 +47,15 @@ pub struct Fonts<'a> {
     pub coverage: &'a dyn Coverage,
 }
 
+/// A language word of a code block may become a class only when it is 1 to 32 of `a-z`, `0-9` and `-` (the text of a document never reaches a class name
+/// otherwise: no spaces, quotes or brackets); any other word gives no language class.
+pub fn language_class_ok(lang: &str) -> bool {
+    (1..=32).contains(&lang.len())
+        && lang
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+}
+
 fn mark_class(kind: &MarkKind) -> &'static str {
     match kind {
         MarkKind::Emphasis => "fs-text-view-emphasis",
@@ -114,7 +123,7 @@ fn block_element(block: &TextBlock, fonts: Option<Fonts<'_>>) -> Div {
         ),
         TextBlock::Code { lang, text: code } => {
             let mut el = div().class("fs-text-view-code");
-            if !lang.is_empty() {
+            if language_class_ok(lang) {
                 el = el.class(format!("fs-text-view-code-{lang}"));
             }
             el.child(text(code))
