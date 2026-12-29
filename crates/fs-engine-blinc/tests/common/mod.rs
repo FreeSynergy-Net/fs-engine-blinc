@@ -3,7 +3,7 @@
 #![allow(dead_code)]
 
 use blinc_layout::div::Div;
-use fs_core_engine_contract::{
+use fs_core_engine::{
     AiMark, BlockName, CheckedScene, ConnectionAudience, DisplayText, Frame, FrameFace,
     FrameFormat, Geometry, IconName, LookName, Node, NodeId, Scene, SlotName, SlotValue,
     TrustedLayer,
@@ -15,7 +15,7 @@ pub struct FakeRaster;
 impl Raster for FakeRaster {
     fn render(
         &self,
-        _target: fs_core_engine_contract::DrawTarget,
+        _target: fs_core_engine::DrawTarget,
         _root: Div,
         width: u32,
         height: u32,

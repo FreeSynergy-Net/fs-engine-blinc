@@ -3,7 +3,7 @@
 //! Pattern: Table of cases – each test builds one node and reads its values.
 
 use super::values;
-use fs_core_engine_contract::{
+use fs_core_engine::{
     BlockName, DisplayText, Geometry, Node, NodeId, NodeState, PictureName, SlotName, SlotValue,
     StateFlag,
 };

@@ -2,7 +2,7 @@
 //!
 //! Pattern: Example-based test; mutant: a masked slot read as absent -> red.
 
-use fs_core_engine_contract::{BlockName, Geometry, Node, NodeId, SlotName, SlotValue};
+use fs_core_engine::{BlockName, Geometry, Node, NodeId, SlotName, SlotValue};
 
 use super::{MASK, text_of};
 

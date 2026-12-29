@@ -1,7 +1,7 @@
 # Checklist
 
 - [ ] 28.12. (A1 K3) The literal "AI" of the AI mark in `trusted.rs` is a readable string of the engine: make it an engine text (text object, language of the window) when the engine has a words source.
-- [ ] 28.12. (A1 M1, first landing) The landing head of this repository has NO `.fs/ci-patch.toml` and a Cargo.lock made from the index (as for fs-core-engine): script `/srv/FreeSynergy/.scratch/c14/land-prep-engine-blinc.sh` once the index carries fs-core-code 0.4.x, fs-core-engine-contract/kit and fs-core-component; main is created on a tick.
+- [ ] 28.12. (A1 M1, first landing) The landing head of this repository has NO `.fs/ci-patch.toml` and a Cargo.lock made from the index (as for fs-core-engine): script `/srv/FreeSynergy/.scratch/c14/land-prep-engine-blinc.sh` once the index carries fs-core-code 0.4.x, fs-core-engine/kit and fs-core-component; main is created on a tick.
 - [ ] 28.12. (A4) The prompt and the safe zone have opaque rules in the default look (done); open: a pixel row that the prompt interior is the surface colour with a hostile client drawing below, and the vault and door borders in a real picture.
 - [ ] 28.12. Block `gantt` drawer (built, CI-only): open: the time axis with ticks (parts `axis`, `tick`, zone and scale as the drawer's), arrowheads on the link lines and a gap for a lag, the text of an empty chart (today the node's `notice` slot; the reason comes from the page), the diamond glyph of a milestone in a real picture (font coverage), the bar labels clipped to the bar, a pixel row for the critical border; `fs-plannings` hands records, never geometry.
 - [x] 26.12. `BlincEngine` implements `EngineDraw`: scene check, drawers found by block name, `block-unsupported` for a block without a drawer, the raster behind a port.
@@ -9,7 +9,7 @@
 - [x] 26.12. The trusted layer (frame with the program name, AI mark, safe zone, vault or door prompt) is drawn last with built-in drawers that no block name can reach; a layer is never dropped. Open: the real look of the frame and the prompt (today a plain bar and a titled box).
 - [ ] 26.12. Gestures: input events aimed at a node id (`SceneEvent`), delivered by `deliver`.
 - [ ] 26.12. The other blocks (`form-field`, `select`, `table`, `detail-page`, `grid`) as their values arrive in `fs-core-component`.
-- [ ] 26.12. The dependencies on `fs-core-engine-contract`, `fs-core-engine-kit` and `fs-core-component` are version dependencies on the index; until those are released the lock and the CI cannot resolve them.
+- [ ] 26.12. The dependencies on `fs-core-engine`, `fs-core-engine-kit` and `fs-core-component` are version dependencies on the index; until those are released the lock and the CI cannot resolve them.
 - [ ] 26.12. Card: follow upstream Blinc (the mirror tag is 11 commits behind upstream main): a new mirror tag on an upstream commit, then re-run the rows.
 - [ ] 26.12. Card: a runner with a graphics adapter sets `FS_REQUIRE_GRAPHICS=1`, so the pixel rows can never be silently skipped there.
 - [ ] 26.12. The Blinc drawer of the block `timeline` (Gantt), after the block exists in `fs-core-component` (see its card); the drawer reads only the node's displayed rows.

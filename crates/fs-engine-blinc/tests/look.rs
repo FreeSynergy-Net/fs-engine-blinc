@@ -5,7 +5,7 @@
 mod common;
 
 use common::{checked, flag, node, scene, text};
-use fs_core_engine_contract::{
+use fs_core_engine::{
     BlockName, DrawTarget, EngineDraw, Geometry, Node, NodeId, NodeState, StateFlag,
 };
 use fs_engine_blinc::{BlincEngine, BlincRaster};

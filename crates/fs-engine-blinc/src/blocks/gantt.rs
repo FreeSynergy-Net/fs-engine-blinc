@@ -11,7 +11,7 @@ use blinc_layout::div::{Div, div};
 use blinc_layout::text;
 use fs_core_component::Gantt;
 use fs_core_component::gantt::{FULL, GanttBar, GanttLink, GanttRow, LinkKind};
-use fs_core_engine_contract::{Node, SceneRefusal};
+use fs_core_engine::{Node, SceneRefusal};
 
 use super::gantt_kept::kept;
 use super::read::{flag_of, list_of, number_of, text_of};

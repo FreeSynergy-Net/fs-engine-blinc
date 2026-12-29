@@ -5,7 +5,7 @@
 //! side ends); without it, or when it is not above zero, no divider is drawn.
 
 use blinc_layout::div::{Div, div};
-use fs_core_engine_contract::{Node, SceneRefusal};
+use fs_core_engine::{Node, SceneRefusal};
 
 use super::read::number_of;
 

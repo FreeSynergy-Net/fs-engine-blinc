@@ -1,6 +1,6 @@
 //! Tests: the input words of the live window: key names, text, `AltGr`, repeat from the held set, scroll steps.
 
-use fs_core_engine_contract::{DisplayText, Gesture, KeyName};
+use fs_core_engine::{DisplayText, Gesture, KeyName};
 use fs_engine_blinc::live::{
     HeldKeys, KeyDown, Modifiers, key_input, key_name, scroll_steps, text_input,
 };

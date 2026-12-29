@@ -4,7 +4,7 @@
 //! not drawn here: only the compositor's trusted layer has it, and it is drawn last.
 
 use blinc_layout::div::{Div, div};
-use fs_core_engine_contract::{Node, SceneRefusal};
+use fs_core_engine::{Node, SceneRefusal};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
 pub const PARTS_USED: [&str; 1] = ["root"];

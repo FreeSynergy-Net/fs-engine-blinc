@@ -3,7 +3,7 @@
 mod common;
 
 use common::{FakeRaster, checked, flag, node, scene, text};
-use fs_core_engine_contract::{DrawTarget, EngineDraw, Frame, Node, NodeState, StateFlag};
+use fs_core_engine::{DrawTarget, EngineDraw, Frame, Node, NodeState, StateFlag};
 use fs_engine_blinc::blocks_parts::menu_entry_values;
 use fs_engine_blinc::{BlincEngine, BlincRaster};
 

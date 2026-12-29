@@ -3,7 +3,7 @@
 //! clock tick cannot run here (they need a display).
 
 use blinc_layout::div::div;
-use fs_core_engine_contract::DrawTarget;
+use fs_core_engine::DrawTarget;
 use fs_engine_blinc::BlincRaster;
 use fs_engine_blinc::live::{GAP, Presented, compose};
 

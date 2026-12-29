@@ -16,7 +16,7 @@ use blinc_app::WindowConfig;
 use blinc_app::windowed::WindowedApp;
 use blinc_layout::div::{Div, div};
 use blinc_layout::event_handler::EventContext;
-use fs_core_engine_contract::{
+use fs_core_engine::{
     DrawTarget, EngineFailure, Gesture, Point, Presenting, RawInput, SceneRefusal, WindowHost,
     WindowSpec, engine_failed,
 };

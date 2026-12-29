@@ -5,7 +5,7 @@
 //! by side (left edges differ) get vertical lines, panes stacked get horizontal lines.
 
 use blinc_layout::div::{Div, div};
-use fs_core_engine_contract::{Node, SceneRefusal};
+use fs_core_engine::{Node, SceneRefusal};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
 pub const PARTS_USED: [&str; 2] = ["root", "divider"];
