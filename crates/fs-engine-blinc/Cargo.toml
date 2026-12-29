@@ -21,5 +21,7 @@ blinc_animation.workspace = true
 image = { version = "0.25", default-features = false, features = ["png"] }
 
 [dev-dependencies]
+# The reader of a CSS theme (a shipped crate of the engine repo).
+fs-core-engine-theme = { version = "0.1.0", registry = "freesynergy" }
 # The conformance rows every engine passes.
 fs-core-engine-kit = { version = "0.1.0", registry = "freesynergy" }
