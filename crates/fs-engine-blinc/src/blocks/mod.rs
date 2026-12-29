@@ -19,4 +19,6 @@ pub mod select;
 pub mod status_line;
 pub mod table;
 pub mod text;
+pub mod text_view;
+pub mod text_view_read;
 pub mod workbench;

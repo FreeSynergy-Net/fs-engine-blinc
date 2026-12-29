@@ -77,6 +77,11 @@ pub mod blocks_parts {
         PARTS_USED as TABLE, draw_values as draw_table, values as table_values,
     };
     pub use crate::blocks::text::{PARTS_USED as TEXT, draw_values as draw_text, style_of};
+    pub use crate::blocks::text_view::{
+        DONE_MARK as TEXT_VIEW_DONE_MARK, Fonts as TextViewFonts, OPEN_MARK as TEXT_VIEW_OPEN_MARK,
+        PARTS_USED as TEXT_VIEW, draw_values as draw_text_view,
+    };
+    pub use crate::blocks::text_view_read::values as text_view_values;
     pub use crate::blocks::workbench::PARTS_USED as WORKBENCH;
     pub use crate::trusted::surfaces as trusted_surfaces;
 }

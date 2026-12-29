@@ -11,7 +11,7 @@ use fs_core_engine_contract::{
 
 use crate::blocks::{
     app_window, board, checklist, detail_page, empty_state, form_field, gantt, grid, list, menu,
-    partial_notice, select, status_line, table, text, workbench,
+    partial_notice, select, status_line, table, text, text_view, workbench,
 };
 
 /// The drawer of one block.
@@ -37,6 +37,7 @@ impl Drawers {
             ("detail-page", detail_page::draw as Drawer),
             ("gantt", gantt::draw as Drawer),
             ("form-field", form_field::draw as Drawer),
+            ("text-view", text_view::draw as Drawer),
             ("grid", grid::draw as Drawer),
             ("partial-notice", partial_notice::draw as Drawer),
             ("select", select::draw as Drawer),
