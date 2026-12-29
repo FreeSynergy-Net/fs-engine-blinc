@@ -128,3 +128,10 @@
 .fs-trusted-prompt-vault { border: 3px solid var(--fs-accent-ink); }
 .fs-trusted-prompt-door { border: 3px solid var(--fs-problem-ink); }
 .fs-trusted-prompt-title { font-weight: 700; }
+
+/* grid (list view): the head over the rows, each row one line of cells; the selected row is marked besides its colour by the drawer's class */
+.fs-grid { display: flex; flex-direction: column; background: var(--fs-surface); color: var(--fs-ink); }
+.fs-grid-head { display: flex; flex-direction: row; height: 28px; align-items: center; padding: 0 var(--fs-space); background: var(--fs-bar); border-bottom: 1px solid var(--fs-line); font-weight: 600; }
+.fs-grid-row { display: flex; flex-direction: row; height: 28px; align-items: center; padding: 0 var(--fs-space); border-bottom: 1px solid var(--fs-line); }
+.fs-grid-row-selected { background: var(--fs-accent); color: var(--fs-accent-ink); font-weight: 600; }
+.fs-grid-cell { width: 130px; }
