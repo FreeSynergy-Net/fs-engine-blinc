@@ -37,7 +37,9 @@ pub mod blocks_parts {
         COLUMN_PARTS_USED as BOARD_COLUMN, card_values, draw_card,
     };
     pub use crate::blocks::checklist::PARTS_USED as CHECKLIST;
-    pub use crate::blocks::detail_page::PARTS_USED as DETAIL_PAGE;
+    pub use crate::blocks::detail_page::{
+        PARTS_USED as DETAIL_PAGE, draw_values as draw_detail_page, values as detail_page_values,
+    };
     pub use crate::blocks::empty_state::PARTS_USED as EMPTY_STATE;
     pub use crate::blocks::empty_state::draw_values as draw_empty_state;
     pub use crate::blocks::form_field::{

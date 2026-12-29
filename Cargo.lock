@@ -1227,7 +1227,7 @@ checksum = "8d6bf6409956a4890873ca18ae7dc9c20cf1de5d0b825ef370befcc4393335f7"
 [[package]]
 name = "fs-core-component"
 version = "0.0.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-core-component?rev=8a60fd1a298c3a763a5e10e78e1eee889c4bed78#8a60fd1a298c3a763a5e10e78e1eee889c4bed78"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-component?rev=deb26d9f197f3aadbfbc0dd894bc8fdd27c3d1f7#deb26d9f197f3aadbfbc0dd894bc8fdd27c3d1f7"
 dependencies = [
  "serde",
  "toml",
