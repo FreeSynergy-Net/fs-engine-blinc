@@ -3,7 +3,7 @@
 mod common;
 
 use common::{FakeRaster, checked, flag, node, scene, text};
-use fs_core_component::grid::SortOrder;
+use fs_core_component::grid::{GridColumn, SortOrder};
 use fs_core_engine_contract::{DrawTarget, EngineDraw, Node, SlotName, SlotValue};
 
 fn number(name: &str, value: i64) -> (SlotName, SlotValue) {
@@ -156,7 +156,7 @@ fn the_sort_mark_is_a_glyph_with_the_rank_only_when_more_than_one_column_is_sort
         Some("\u{25bc}")
     );
     // a plain head has no mark
-    assert_eq!(grid_sort_text(&Default::default(), 0), None);
+    assert_eq!(grid_sort_text(&GridColumn::default(), 0), None);
 }
 
 #[test]
