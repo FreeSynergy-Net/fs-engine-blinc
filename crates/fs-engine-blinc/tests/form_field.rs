@@ -30,6 +30,18 @@ fn row() -> Node {
 }
 
 #[test]
+fn a_disabled_row_and_a_display_row_give_no_event() {
+    use fs_core_component::field_event::FieldGesture;
+    let mut view = form_field_values(&row());
+    assert!(view.event(FieldGesture::FocusIn).is_some());
+    view.disabled = true;
+    assert_eq!(view.event(FieldGesture::Typed("x".into())), None);
+    view.disabled = false;
+    view.variant = FieldVariant::Display;
+    assert_eq!(view.event(FieldGesture::FocusIn), None);
+}
+
+#[test]
 fn the_key_of_a_row_is_the_id_of_its_node() {
     assert_eq!(form_field_values(&row()).key, "1");
 }
