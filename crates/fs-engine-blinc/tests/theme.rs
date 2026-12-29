@@ -4,7 +4,7 @@
 //! Pattern: Table of cases - the shipped sheet is read by the reader of the kit.
 
 use fs_core_engine_contract::Token;
-use fs_core_engine_kit::read_theme_css;
+use fs_core_engine_theme::read_theme_css;
 use fs_engine_blinc::DEFAULT_LOOK;
 
 #[test]
