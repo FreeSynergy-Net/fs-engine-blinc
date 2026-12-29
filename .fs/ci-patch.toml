@@ -4,7 +4,10 @@ index = "https://github.com/FreeSynergy-Net/fs-crates"
 
 [patch.freesynergy]
 fs-core-code = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }
-fs-core-engine-contract = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "d95284878faf9f8a59271d1a558ebbd7515e56f9" }
-fs-core-engine-kit = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "d95284878faf9f8a59271d1a558ebbd7515e56f9" }
+fs-core-engine-contract = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "7a09467de0eb18e94e207826c00e7b7f2ec4331c" }
+fs-core-engine-kit = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "7a09467de0eb18e94e207826c00e7b7f2ec4331c" }
 fs-core-component = { git = "https://github.com/FreeSynergy-Net/fs-core-component", rev = "5577029735b84bd894bd1f8d9a62778931db8654" }
-fs-core-engine-theme = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "d95284878faf9f8a59271d1a558ebbd7515e56f9" }
+fs-core-engine-theme = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "7a09467de0eb18e94e207826c00e7b7f2ec4331c" }
+fs-format-css = { git = "https://github.com/FreeSynergy-Net/fs-format-css", rev = "a70b87786dd29133ddb1280039b8407988b16535" }
+fs-object-stylesheet = { git = "https://github.com/FreeSynergy-Net/fs-object-stylesheet", rev = "a8e2fab3fa539db0d60d837e8278783588c4d5f6" }
+fs-operator-theme = { git = "https://github.com/FreeSynergy-Net/fs-operator-theme", rev = "87c49eafade24540a02b181f8fc61f2ee99ebf3f" }
