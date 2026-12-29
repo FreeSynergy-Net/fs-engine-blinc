@@ -162,6 +162,25 @@ fn the_engine_names_its_look_and_refuses_another() {
 }
 
 #[test]
+fn a_detail_page_with_a_picture_face_is_drawn_and_a_text_face_is_no_picture() {
+    use fs_core_engine_contract::{PictureName, SlotName, SlotValue};
+    let engine = BlincEngine::new(FakeRaster);
+    let (title_name, title) = text("title", "Screenshot");
+    for face in [
+        SlotValue::Picture(PictureName::parse("shot-1").expect("name")),
+        title.clone(),
+    ] {
+        let page = node(1, "detail-page")
+            .with_slot(title_name.clone(), title.clone())
+            .with_slot(SlotName::parse("face").expect("slot"), face);
+        let frame = engine
+            .draw(DrawTarget(1), checked(&scene(page)))
+            .expect("a frame");
+        assert_eq!((frame.width, frame.height), (320, 200));
+    }
+}
+
+#[test]
 fn a_tile_grid_of_two_tiles_is_drawn_with_a_face_by_name() {
     use fs_core_engine_contract::{BlockName, DisplayText, Geometry, Node, NodeId, PictureName};
     use fs_core_engine_contract::{SlotName, SlotValue};
