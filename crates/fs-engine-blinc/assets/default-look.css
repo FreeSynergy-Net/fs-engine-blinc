@@ -32,6 +32,17 @@
 .fs-detail-page-value { color: var(--fs-ink); }
 .fs-detail-page-more { color: var(--fs-ink-dim); font-size: 12px; }
 
+/* form field: the label over the input (or the label beside the value in the display variant); every state has a mark of text besides its colour */
+.fs-form-field { color: var(--fs-ink); }
+.fs-form-field-label { color: var(--fs-ink-dim); font-size: 12px; }
+.fs-form-field-input { background: var(--fs-surface); border: 1px solid var(--fs-line); border-radius: var(--fs-radius); }
+.fs-form-field-placeholder { color: var(--fs-ink-dim); }
+.fs-form-field-focus { border: 2px solid var(--fs-accent-ink); }
+.fs-form-field-hint { color: var(--fs-ink-dim); font-size: 12px; }
+.fs-form-field-problem { background: var(--fs-problem); color: var(--fs-problem-ink); }
+.fs-form-field-choice-checked { font-weight: 600; }
+.fs-form-field-disabled { color: var(--fs-ink-dim); text-decoration: line-through; }
+
 /* a quiet line: some of the data is not shown */
 .fs-partial-notice { background: var(--fs-bar); color: var(--fs-ink-dim); }
 

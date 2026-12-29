@@ -7,6 +7,7 @@ pub mod board;
 pub mod checklist;
 pub mod detail_page;
 pub mod empty_state;
+pub mod form_field;
 pub mod gantt;
 pub mod gantt_kept;
 pub mod grid;

@@ -2,7 +2,7 @@
 //! per client node with the drawer of its block, draws the trusted layer last with its own built-in drawers and answers the frame.
 //! The engine reads no record, calls no module and decides no action: a gesture goes back as a [`SceneEvent`] aimed at a node id.
 //!
-//! Blocks drawn today: `empty-state`, `board`, `board-column`, `board-card` and `text` (the blocks the cases of the first goal use); the
+//! Blocks drawn today: `empty-state`, `form-field`, `board`, `board-column`, `board-card` and `text` (the blocks the cases of the first goal use); the
 //! other blocks of `fs-core-component` join one by one. The raster step (element to frame) is a port ([`Raster`]); the Blinc raster
 //! draws the pixels. The trusted layer (frame with the program name, the AI mark, the safe zone, the vault or door prompt) is drawn LAST
 //! above the client tree with built-in drawers that no block name can reach; a layer is never dropped.
@@ -40,6 +40,13 @@ pub mod blocks_parts {
     pub use crate::blocks::detail_page::PARTS_USED as DETAIL_PAGE;
     pub use crate::blocks::empty_state::PARTS_USED as EMPTY_STATE;
     pub use crate::blocks::empty_state::draw_values as draw_empty_state;
+    pub use crate::blocks::form_field::{
+        CHECKED_MARK as FIELD_CHECKED_MARK, FOCUS_MARK as FIELD_FOCUS_MARK,
+        PARTS_USED as FORM_FIELD, PROBLEM_MARK as FIELD_PROBLEM_MARK,
+        REQUIRED_MARK as FIELD_REQUIRED_MARK, UNCHECKED_MARK as FIELD_UNCHECKED_MARK,
+        draw_values as draw_form_field, label_text as form_field_label,
+        note_text as form_field_note, tick_of as form_field_tick, values as form_field_values,
+    };
     pub use crate::blocks::gantt::{
         MILESTONE_MARK, PARTS_USED as GANTT, draw_values as draw_gantt, values as gantt_values,
     };
