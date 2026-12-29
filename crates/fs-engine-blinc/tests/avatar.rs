@@ -9,8 +9,8 @@ use fs_core_component::{BlockName, Catalog};
 use fs_core_engine_contract::{DrawTarget, EngineDraw, Node, SlotName, SlotValue};
 use fs_engine_blinc::BlincEngine;
 use fs_engine_blinc::blocks_parts::{
-    avatar_group_values, avatar_presence_of, avatar_presence_text, avatar_values, draw_avatar,
-    draw_avatar_group,
+    avatar_group_values, avatar_picture_name_ok, avatar_presence_of, avatar_presence_text,
+    avatar_values, draw_avatar, draw_avatar_group,
 };
 
 fn person(id: u64, name: &str) -> Node {
@@ -64,6 +64,26 @@ fn a_node_with_no_slot_is_an_empty_mark_and_an_unknown_presence_is_none() {
         avatar_values(&person(1, "A").with_slot(p, pv)).picture,
         None
     );
+}
+
+#[test]
+fn a_picture_is_a_name_never_an_address_or_a_path() {
+    for bad in [
+        "https://example.org/a.png",
+        "../a",
+        "dir/a",
+        "a\\b",
+        "file:///a",
+        "",
+    ] {
+        let (p, pv) = text("picture", bad);
+        assert_eq!(
+            avatar_values(&person(1, "A").with_slot(p, pv)).picture,
+            None,
+            "{bad:?}"
+        );
+    }
+    assert!(avatar_picture_name_ok("ada-portrait"));
 }
 
 #[test]

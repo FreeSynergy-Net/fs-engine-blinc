@@ -28,12 +28,17 @@ pub fn presence_of(word: &str) -> Option<Presence> {
     .find(|presence| presence.word() == word)
 }
 
+/// A picture is found BY NAME only: a name that is empty, has a path separator or names an address (`://`) is no picture name and is dropped.
+pub fn picture_name_ok(name: &str) -> bool {
+    !name.is_empty() && !name.contains('/') && !name.contains('\\') && !name.contains("://")
+}
+
 /// The values one node carries (a mark of one person or thing).
 pub fn values(node: &Node) -> Avatar {
     Avatar {
         key: node.id.value().to_string(),
         name: text_of(node, "name").unwrap_or_default(),
-        picture: text_of(node, "picture").filter(|name| !name.is_empty()),
+        picture: text_of(node, "picture").filter(|name| picture_name_ok(name)),
         presence: text_of(node, "presence").as_deref().and_then(presence_of),
     }
 }
