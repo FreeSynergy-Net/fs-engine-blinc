@@ -4,9 +4,9 @@
 //! Pattern: Table of cases - the shipped sheet is read by the theme operator.
 
 use fs_core_engine::Token;
+use fs_core_operators::{Operator, OperatorSettings, Outcome, SettingValue};
 use fs_engine_blinc::{DEFAULT_LOOK, engine_profile};
 use fs_format_css::{Limits, read};
-use fs_core_operator::{Operator, OperatorSettings, Outcome, SettingValue};
 use fs_operator_theme::{ThemeInput, ThemeOperator, ThemeOutput};
 
 /// The settings of this test: none is set, so the theme's own scene values stand.
@@ -21,7 +21,9 @@ impl OperatorSettings for NoSettings {
 /// The default look read by the CSS reader and applied by the theme operator for this engine.
 fn applied() -> ThemeOutput {
     let sheet = read(DEFAULT_LOOK.as_bytes(), &Limits::default()).expect("the default look is CSS");
-    match ThemeOperator::new(engine_profile(), NoSettings).decide(&ThemeInput::new("default", sheet)) {
+    match ThemeOperator::new(engine_profile(), NoSettings)
+        .decide(&ThemeInput::new("default", sheet))
+    {
         Outcome::Yes(output) => output,
         other => panic!("the default look is a theme: {:?}", other.forget()),
     }
