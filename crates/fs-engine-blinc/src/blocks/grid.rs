@@ -77,16 +77,16 @@ pub const DEFAULT_COLUMN_WIDTH: u32 = 150;
 /// The padding at each side of the label of a cell in Blinc units of 4 logical pixels (8 pixels).
 const CELL_PADDING_UNITS: f32 = 2.0;
 /// The padding at each side of the label of a cell in logical pixels.
-const CELL_PADDING: f32 = 8.0;
+pub(super) const CELL_PADDING: f32 = 8.0;
 /// The size of the text of a cell, as Blinc draws it without a rule of the look.
 const CELL_FONT_SIZE: f32 = 14.0;
 /// The head is bold: its glyphs are a little wider than the measure of the regular face says.
-const HEAD_BOLD_FACTOR: f32 = 1.08;
+pub(super) const HEAD_BOLD_FACTOR: f32 = 1.08;
 /// The mark that shows a cut label.
 const ELLIPSIS: &str = "\u{2026}";
 
 /// The width of `label` in logical pixels as the engine's text measure says (`factor` widens it for a bold face).
-fn measured(label: &str, factor: f32) -> f32 {
+pub(super) fn measured(label: &str, factor: f32) -> f32 {
     blinc_layout::text_measure::measure_text(label, CELL_FONT_SIZE).width * factor
 }
 
