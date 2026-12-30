@@ -4,40 +4,23 @@
 
 use std::sync::Arc;
 
-use fs_core_compositor::windows::{Connection, PortSet, StampedView};
+use fs_core_compositor::windows::{Ports, StampedView};
 use fs_core_compositor_contract::{ActorRef, Engine, FrontendRef, OpenWindow, WindowRef};
-use fs_core_compositor_kit::{
-    FakeActionSink, FakeClock, FakeDescriptionSource, FakeDoor, FakeNonceSource, FakeViews,
-    SharedLink,
-};
 use fs_core_engine::{Cursor, DrawTarget, RawInput};
 use fs_core_value::PersonRef;
 use fs_engine_blinc::live::{LiveHost, Presenting};
 use fs_engine_blinc::{BlincEngine, WindowRaster};
 
-use crate::shared::Shared;
-
-pub type Ports = PortSet<
-    FakeDescriptionSource,
-    FakeDoor,
-    FakeClock,
-    Connection<Shared>,
-    SharedLink,
-    FakeActionSink,
-    FakeNonceSource,
-    FakeViews,
->;
-
 /// The window of the host: the compositor's view of one person, the window it opened and the target of its picture.
-pub struct WindowHost {
+pub struct WindowHost<P: Ports> {
     pub engine: Arc<BlincEngine<WindowRaster>>,
-    pub view: StampedView<Ports>,
+    pub view: StampedView<P>,
     pub person: PersonRef,
     pub frontend: FrontendRef,
     pub window: Option<(WindowRef, DrawTarget)>,
 }
 
-impl LiveHost for WindowHost {
+impl<P: Ports> LiveHost for WindowHost<P> {
     fn open(&mut self) -> Result<(), String> {
         let request = OpenWindow::new(self.frontend.clone(), ActorRef(self.person.clone()));
         let window = self.view.open(request).map_err(|why| format!("{why:?}"))?;

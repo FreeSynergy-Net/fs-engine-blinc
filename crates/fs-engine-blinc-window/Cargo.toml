@@ -1,6 +1,6 @@
 [package]
 name = "fs-engine-blinc-window"
-description = "FreeSynergy frontend window on Blinc: the live window, the compositor, the Blinc engine (the attach client to the program host follows; today the window runs on sample data)"
+description = "FreeSynergy frontend window on Blinc: the live window, the compositor, the Blinc engine (the attach client to the program host follows; the sample window is an example)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -8,16 +8,14 @@ repository.workspace = true
 rust-version.workspace = true
 publish = false
 
-[[bin]]
-name = "fs-engine-blinc-window"
-path = "src/main.rs"
-
 [dependencies]
 fs-engine-blinc = { path = "../fs-engine-blinc" }
 fs-core-engine = { version = "0.1.0", registry = "freesynergy" }
 fs-core-value = { version = "0.4.0", registry = "freesynergy" }
 fs-core-compositor = { version = "0.1.0", registry = "freesynergy" }
 fs-core-compositor-contract = { version = "0.1.0", registry = "freesynergy" }
+
+[dev-dependencies]
+# The sample window (an example) runs on the fakes of the compositor's kit until the attach client gives the binary a real program host.
 fs-core-compositor-sources = { version = "0.1.0", registry = "freesynergy" }
-# The sample window runs on the fakes of the compositor's kit until the attach client gives it a real program host.
 fs-core-compositor-kit = { version = "0.1.0", registry = "freesynergy" }

@@ -1,5 +1,5 @@
-//! The sample window: the compositor over the fakes of its kit with thirty sample people, so the frontend window can be started before the
-//! program host exists. SAMPLE DATA, no host: the attach client replaces the fakes.
+//! The sample window: the compositor over the fakes of its kit with thirty sample people, so the frontend window can be seen before the
+//! program host exists. SAMPLE DATA, no host: an example, not the product; the attach client replaces the fakes in the binary.
 //!
 //! Pattern: Builder – the compositor and its host from a description and records.
 
@@ -19,9 +19,23 @@ use fs_core_value::{PartyKind, PersonRef, Reference};
 use fs_engine_blinc::live::{LiveWindow, WindowConfig, desktop_size};
 use fs_engine_blinc::{BlincEngine, WindowRaster};
 
-use crate::host::{Ports, WindowHost};
-use crate::sample_data::{DESCRIPTION, RECORDS};
-use crate::shared::Shared;
+mod sample_data;
+
+use fs_core_compositor::windows::PortSet;
+use fs_engine_blinc_window::host::WindowHost;
+use fs_engine_blinc_window::shared::Shared;
+use sample_data::{DESCRIPTION, RECORDS};
+
+type Ports = PortSet<
+    FakeDescriptionSource,
+    FakeDoor,
+    FakeClock,
+    Connection<Shared>,
+    SharedLink,
+    FakeActionSink,
+    FakeNonceSource,
+    FakeViews,
+>;
 
 /// The size of the sample window in logical pixels.
 const SIZE: (u32, u32) = (800, 600);
@@ -67,11 +81,7 @@ fn compositor(
     Compositor::new(parts, CompositorLimits::standard(), settings)
 }
 
-/// Runs the sample window until it closes.
-///
-/// # Errors
-/// The words of the failure of the live window (no display, no graphics adapter).
-pub fn run() -> Result<(), String> {
+fn run() -> Result<(), String> {
     let engine = Arc::new(BlincEngine::new(WindowRaster));
     let frontend = FrontendRef(reference("urn:fs:frontend:people:1"));
     let person = PersonRef {
@@ -96,4 +106,11 @@ pub fn run() -> Result<(), String> {
         ..WindowConfig::default()
     };
     LiveWindow::run(config, host)
+}
+
+fn main() {
+    if let Err(why) = run() {
+        eprintln!("people sample window: {why}");
+        std::process::exit(1);
+    }
 }
