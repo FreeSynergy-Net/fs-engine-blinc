@@ -50,8 +50,7 @@ pub fn resize_overlay(
         .left((edge - 1.0).clamp(0.0, (frame - 2.0).max(0.0)))
         .top(0.0)
         .w(2.0)
-        .h(height)
-        .overlay_root();
+        .h(height);
     let readout = div()
         .class("fs-grid-resize-readout")
         .absolute()
@@ -60,7 +59,6 @@ pub fn resize_overlay(
         .w(READOUT_WIDTH)
         .h(head)
         .px(2.0)
-        .overlay_root()
         .child(text(format!("{} px", resize.width)));
     vec![line, readout]
 }

@@ -118,6 +118,22 @@ impl<R: Raster> BlincEngine<R> {
             layers.overlay.extend(inner.body);
         }
         layers.overlay.extend(inner.overlay);
+        if node.block.as_str() == "grid" {
+            // the parts of a drag are lifted shells of their own at the grid's place, never nested in it: they paint below the trusted layer
+            for part in crate::blocks::grid::overlay_of(node) {
+                layers.overlay.push(
+                    div()
+                        .absolute()
+                        .left(x)
+                        .top(y)
+                        .w(width)
+                        .h(height)
+                        .overflow_clip()
+                        .overlay_root()
+                        .child(part),
+                );
+            }
+        }
         Ok(())
     }
 }

@@ -67,8 +67,8 @@ pub fn ghost_left(drag: &Drag, width: f32, frame: f32) -> f32 {
 /// the column would get, and the ghost, a slightly transparent copy of the dragged head under the pointer. The row replaces the heads, so
 /// it hides no data; the gap moves with the pointer. `labels` and `widths` are per column (logical pixels), `frame` the width of the grid
 /// node (nothing of the drag leaves it: the pointer position is client data), `scroll` the horizontal scroll, `head` the height of the head
-/// row. Both parts are overlay roots: Blinc paints the text of the body above the boxes of a sibling, so only an overlay root really covers
-/// the real heads below.
+/// row. Both parts are placed by the engine as lifted shells of their own (Blinc paints the text of the body above the boxes of a
+/// sibling, so only an overlay root really covers the real heads below).
 pub fn overlay(
     labels: &[String],
     widths: &[f32],
@@ -87,8 +87,7 @@ pub fn overlay(
         .left(-scroll)
         .top(0.0)
         .h(head)
-        .flex_row()
-        .overlay_root();
+        .flex_row();
     // the order after the drop; the place of the dragged column is the gap, as wide as that column
     for at in order_after_drop(labels.len(), drag) {
         row = row.child(if at == drag.column {
@@ -112,7 +111,6 @@ pub fn overlay(
         .h(head)
         .px(2.0)
         .opacity(GHOST_OPACITY)
-        .overlay_root()
         .child(text(&labels[drag.column]));
     vec![row, ghost]
 }

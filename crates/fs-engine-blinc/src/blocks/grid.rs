@@ -11,6 +11,7 @@ use fs_core_engine::{Node, SceneRefusal};
 
 use super::grid_drag;
 use super::grid_marks::SortMarks;
+use super::grid_metrics::Metrics;
 use super::grid_text::{HEAD_BOLD_FACTOR, fit_label};
 use super::read::{flag_of, list_of, number_of, text_of};
 use super::scrollbar;
@@ -77,8 +78,8 @@ pub fn column_widths(node: &Node) -> Vec<Option<u32>> {
 
 /// The padding of the table and the height of its head row in the default look (`--fs-space-large`, 28 px): the body starts below them.
 /// The padding of the table (none: the cells sit at the geometry of the scene) and the height of the head row when the scene gives none.
-const TABLE_PADDING: f32 = 0.0;
-const HEAD_HEIGHT: f32 = 28.0;
+pub(super) const TABLE_PADDING: f32 = 0.0;
+pub(super) const HEAD_HEIGHT: f32 = 28.0;
 
 /// The width of a column that has none of its own, in logical pixels.
 pub const DEFAULT_COLUMN_WIDTH: u32 = 150;
@@ -181,98 +182,76 @@ pub fn draw_values_scrolled(
 ///
 /// # Errors
 /// Never today; the type is the one of every drawer.
-#[allow(clippy::cast_precision_loss)]
 pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
-    let view = values(node);
-    let widths = column_widths(node);
+    let metrics = Metrics::of(node);
     // while a column is dragged the body opens the gap of the head (the columns in the order after the drop, an empty one for the dragged)
-    let dragged = grid_drag::drag_of(node).map(|drag| grid_drag::reordered(&view, &widths, &drag));
-    let (shown, shown_widths) = dragged.as_ref().map_or((&view, &widths), |(v, w)| (v, w));
-    // the bars belong to the table: its node geometry (head and body) is their frame; the head row stays above the vertical bar and the
-    // corner square where the two bars meet is left free
-    let (frame_width, frame_height) = (node.geometry.width() as f32, node.geometry.height() as f32);
-    // the head and the rows are as high as the scene says (the compositor lays them out; the hit-test of a border needs the same places)
-    let high = |nodes: &[Node]| {
-        nodes
-            .first()
-            .map(|n| n.geometry.height() as f32)
-            .filter(|h| *h > 0.0)
-    };
-    let heights = Heights {
-        head: high(list_of(node, "columns")),
-        row: high(list_of(node, "rows")),
-    };
-    let body_top = heights.head.unwrap_or(HEAD_HEIGHT);
-    let total: f32 = (0..view.width())
-        .map(|at| {
-            widths
-                .get(at)
-                .copied()
-                .flatten()
-                .unwrap_or(DEFAULT_COLUMN_WIDTH) as f32
-        })
-        .sum();
-    // the rows that scroll are windowed by the compositor: `count` rows in all, the first shown is `offset`
-    let rows = match (number_of(node, "count"), number_of(node, "offset")) {
-        (Some(count), Some(offset))
-            if count > i64::try_from(view.rows.len()).unwrap_or(i64::MAX) =>
-        {
-            Some((count, offset))
-        }
-        _ => None,
-    };
-    // ONE visible width for the decision and for the thumb: the frame minus both paddings minus the vertical track when there is one
-    let track = if rows.is_some() {
+    let dragged = grid_drag::drag_of(node)
+        .map(|drag| grid_drag::reordered(&metrics.view, &metrics.widths, &drag));
+    let (shown, shown_widths) = dragged
+        .as_ref()
+        .map_or((&metrics.view, &metrics.widths), |(v, w)| (v, w));
+    let mut grid = draw_values_scrolled(
+        shown,
+        shown_widths,
+        metrics.scroll,
+        metrics.heights,
+        &SortMarks::of(node),
+    );
+    let corner = if metrics.sideways {
         scrollbar::TRACK
     } else {
         0.0
     };
-    let visible = frame_width - 2.0 * TABLE_PADDING - track;
-    let sideways = total > visible;
-    // the offset never passes the end of the columns (else the columns leave the clip while the thumb stops)
-    let scroll =
-        (number_of(node, "scroll-x").unwrap_or(0).max(0) as f32).min((total - visible).max(0.0));
-    let mut grid = draw_values_scrolled(shown, shown_widths, scroll, heights, &SortMarks::of(node));
-    let corner = if sideways { scrollbar::TRACK } else { 0.0 };
-    if let Some((count, offset)) = rows
+    if let Some((count, offset)) = metrics.rows
         && let Some(bar) = scrollbar::vertical(
             count,
             offset,
-            view.rows.len(),
-            body_top,
-            (frame_height - body_top - corner).max(0.0),
+            metrics.view.rows.len(),
+            metrics.body_top,
+            (metrics.frame_height - metrics.body_top - corner).max(0.0),
         )
     {
         grid = grid.child(bar);
     }
-    if sideways
-        && let Some(bar) = scrollbar::horizontal(total, scroll, visible, frame_width - track)
+    if metrics.sideways
+        && let Some(bar) = scrollbar::horizontal(
+            metrics.total,
+            metrics.scroll,
+            metrics.visible,
+            metrics.frame_width - metrics.track,
+        )
     {
         grid = grid.child(bar);
     }
-    let pixels: Vec<f32> = (0..view.columns.len())
+    Ok(grid)
+}
+
+/// The elements a column drag or a border drag puts over the grid, each as its OWN element: the engine places every one as a lifted shell
+/// of its own over the grid (like a popup), so they paint below the trusted layer; nested in the grid they would paint above it.
+pub fn overlay_of(node: &Node) -> Vec<Div> {
+    let metrics = Metrics::of(node);
+    let pixels: Vec<f32> = (0..metrics.view.columns.len())
         .map(|at| {
-            widths
+            metrics
+                .widths
                 .get(at)
                 .copied()
                 .flatten()
                 .unwrap_or(DEFAULT_COLUMN_WIDTH) as f32
         })
         .collect();
-    let labels: Vec<String> = view
+    let labels: Vec<String> = metrics
+        .view
         .columns
         .iter()
         .map(|column| column.label.clone())
         .collect();
-    for part in grid_drag::parts(
+    grid_drag::parts(
         node,
         &labels,
         &pixels,
-        (frame_width, frame_height),
-        scroll,
-        body_top,
-    ) {
-        grid = grid.child(part);
-    }
-    Ok(grid)
+        (metrics.frame_width, metrics.frame_height),
+        metrics.scroll,
+        metrics.body_top,
+    )
 }
