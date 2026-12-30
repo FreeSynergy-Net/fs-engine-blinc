@@ -196,8 +196,6 @@ pub fn draw_values_scrolled(view: &Grid, widths: &[Option<u32>], scroll: f32) ->
 pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
     let view = values(node);
     let widths = column_widths(node);
-    let scroll = number_of(node, "scroll-x").unwrap_or(0).max(0) as f32;
-    let mut grid = draw_values_scrolled(&view, &widths, scroll);
     // the bars belong to the table: its node geometry (head and body) is their frame; the head row stays above the vertical bar and the
     // corner square where the two bars meet is left free
     let (frame_width, frame_height) = (node.geometry.width() as f32, node.geometry.height() as f32);
@@ -223,6 +221,10 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
     };
     let visible = frame_width - 2.0 * TABLE_PADDING - track;
     let sideways = total > visible;
+    // the offset never passes the end of the columns (else the columns leave the clip while the thumb stops)
+    let scroll =
+        (number_of(node, "scroll-x").unwrap_or(0).max(0) as f32).min((total - visible).max(0.0));
+    let mut grid = draw_values_scrolled(&view, &widths, scroll);
     let corner = if sideways { scrollbar::TRACK } else { 0.0 };
     if let Some((count, offset)) = rows {
         if let Some(bar) = scrollbar::vertical(
