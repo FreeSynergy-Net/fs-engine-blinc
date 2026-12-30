@@ -9,6 +9,7 @@ use blinc_layout::text;
 use fs_core_component::grid::{Grid, GridRow};
 use fs_core_engine::{Node, SceneRefusal};
 
+use super::grid_text::{HEAD_BOLD_FACTOR, fit_label};
 use super::read::{flag_of, list_of, number_of, text_of};
 use super::scrollbar;
 
@@ -63,13 +64,16 @@ pub fn column_widths(node: &Node) -> Vec<Option<u32>> {
             number_of(c, "width")
                 .and_then(|w| u32::try_from(w).ok())
                 .filter(|w| *w > 0)
+                // else the width the compositor gave the head: the scene geometry is where the head is (the hit-test of a border)
+                .or_else(|| Some(c.geometry.width()).filter(|w| *w > 0))
         })
         .collect()
 }
 
 /// The padding of the table and the height of its head row in the default look (`--fs-space-large`, 28 px): the body starts below them.
-const TABLE_PADDING: f32 = 12.0;
-const BODY_TOP: f32 = TABLE_PADDING + 28.0;
+/// The padding of the table (none: the cells sit at the geometry of the scene) and the height of the head row when the scene gives none.
+const TABLE_PADDING: f32 = 0.0;
+const HEAD_HEIGHT: f32 = 28.0;
 
 /// The width of a column that has none of its own, in logical pixels.
 pub const DEFAULT_COLUMN_WIDTH: u32 = 150;
@@ -78,51 +82,6 @@ pub const DEFAULT_COLUMN_WIDTH: u32 = 150;
 const CELL_PADDING_UNITS: f32 = 2.0;
 /// The padding at each side of the label of a cell in logical pixels.
 pub(super) const CELL_PADDING: f32 = 8.0;
-/// The size of the text of a cell, as Blinc draws it without a rule of the look.
-const CELL_FONT_SIZE: f32 = 14.0;
-/// The head is bold: its glyphs are a little wider than the measure of the regular face says.
-pub(super) const HEAD_BOLD_FACTOR: f32 = 1.08;
-/// The mark that shows a cut label.
-const ELLIPSIS: &str = "\u{2026}";
-
-/// The width of `label` in logical pixels as the engine's text measure says (`factor` widens it for a bold face).
-pub(super) fn measured(label: &str, factor: f32) -> f32 {
-    blinc_layout::text_measure::measure_text(label, CELL_FONT_SIZE).width * factor
-}
-
-/// The label cut with an ellipsis so that it, and `keep` (a mark that is never cut, for example the order mark), fit in `room` logical
-/// pixels. A label that fits is never cut; the cut happens at the real width, not at a guess.
-pub fn fit_label(label: &str, keep: &str, room: f32, factor: f32) -> String {
-    let keep_width = if keep.is_empty() {
-        0.0
-    } else {
-        measured(keep, factor)
-    };
-    let free = room - keep_width;
-    if measured(label, factor) <= free {
-        return format!("{label}{keep}");
-    }
-    let chars: Vec<char> = label.chars().collect();
-    let candidate = |length: usize| {
-        let head: String = chars[..length].iter().collect();
-        format!("{}{ELLIPSIS}", head.trim_end())
-    };
-    // the longest cut that fits, found by halving (a longer cut is never narrower): the measure runs log2(length) times, not length times
-    let (mut low, mut high) = (0, chars.len());
-    while low < high {
-        let middle = (low + high).div_ceil(2);
-        if measured(&candidate(middle), factor) <= free {
-            low = middle;
-        } else {
-            high = middle - 1;
-        }
-    }
-    if low > 0 {
-        return format!("{}{keep}", candidate(low));
-    }
-    format!("{ELLIPSIS}{keep}")
-}
-
 /// A cell of the given width (the default width when there is none) with its label: the label sits in an inner box with padding at
 /// both sides and is cut at the real width of the cell minus both paddings, so two cells never touch.
 fn cell_box(width: Option<u32>, label: &str, keep: &str, factor: f32) -> Div {
@@ -151,16 +110,34 @@ fn split_mark(text: &str) -> (&str, &str) {
 
 /// The element of the grid with the widths of its columns (one per column; a missing one is the look's width).
 pub fn draw_values_with_widths(view: &Grid, widths: &[Option<u32>]) -> Div {
-    draw_values_scrolled(view, widths, 0.0)
+    draw_values_scrolled(view, widths, 0.0, Heights::default())
 }
 
-/// The same, with the columns moved `scroll` pixels to the left under the clip of the head and of every row (the horizontal scroll).
-pub fn draw_values_scrolled(view: &Grid, widths: &[Option<u32>], scroll: f32) -> Div {
+/// The heights the scene gives the head row and the rows (none: the look's height).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Heights {
+    /// The height of the head row.
+    pub head: Option<f32>,
+    /// The height of every row.
+    pub row: Option<f32>,
+}
+
+/// The same, with the columns moved `scroll` pixels to the left under the clip of the head and of every row (the horizontal scroll) and
+/// the heights the scene gives.
+pub fn draw_values_scrolled(
+    view: &Grid,
+    widths: &[Option<u32>],
+    scroll: f32,
+    heights: Heights,
+) -> Div {
     let width_of = |at: usize| widths.get(at).copied().flatten();
     // a negative left margin on the first cell moves all the cells of the row; the margin is in units of 4 pixels
     let shifted = |cell: Div, first: bool| if first { cell.ml(-scroll / 4.0) } else { cell };
     let mut root = div().class("fs-grid");
     let mut head = div().class("fs-grid-head");
+    if let Some(high) = heights.head {
+        head = head.h(high);
+    }
     for (at, label) in view.columns.iter().take(view.width()).enumerate() {
         let (name, mark) = split_mark(label);
         head = head.child(shifted(
@@ -171,6 +148,9 @@ pub fn draw_values_scrolled(view: &Grid, widths: &[Option<u32>], scroll: f32) ->
     root = root.child(head);
     for (at, data) in view.rows.iter().enumerate() {
         let mut row = div().class("fs-grid-row");
+        if let Some(high) = heights.row {
+            row = row.h(high);
+        }
         if data.selected {
             row = row.class("fs-grid-row-selected");
         }
@@ -199,6 +179,18 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
     // the bars belong to the table: its node geometry (head and body) is their frame; the head row stays above the vertical bar and the
     // corner square where the two bars meet is left free
     let (frame_width, frame_height) = (node.geometry.width() as f32, node.geometry.height() as f32);
+    // the head and the rows are as high as the scene says (the compositor lays them out; the hit-test of a border needs the same places)
+    let high = |nodes: &[Node]| {
+        nodes
+            .first()
+            .map(|n| n.geometry.height() as f32)
+            .filter(|h| *h > 0.0)
+    };
+    let heights = Heights {
+        head: high(list_of(node, "columns")),
+        row: high(list_of(node, "rows")),
+    };
+    let body_top = heights.head.unwrap_or(HEAD_HEIGHT);
     let total: f32 = (0..view.width())
         .map(|at| {
             widths
@@ -228,15 +220,15 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
     // the offset never passes the end of the columns (else the columns leave the clip while the thumb stops)
     let scroll =
         (number_of(node, "scroll-x").unwrap_or(0).max(0) as f32).min((total - visible).max(0.0));
-    let mut grid = draw_values_scrolled(&view, &widths, scroll);
+    let mut grid = draw_values_scrolled(&view, &widths, scroll, heights);
     let corner = if sideways { scrollbar::TRACK } else { 0.0 };
     if let Some((count, offset)) = rows
         && let Some(bar) = scrollbar::vertical(
             count,
             offset,
             view.rows.len(),
-            BODY_TOP,
-            (frame_height - BODY_TOP - corner).max(0.0),
+            body_top,
+            (frame_height - body_top - corner).max(0.0),
         )
     {
         grid = grid.child(bar);
@@ -247,24 +239,4 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
         grid = grid.child(bar);
     }
     Ok(grid)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_label_that_fits_is_not_cut() {
-        assert_eq!(fit_label("Name", "", 400.0, 1.0), "Name");
-    }
-
-    #[test]
-    fn a_very_long_label_is_cut_at_the_room_and_keeps_its_mark() {
-        let long = "x".repeat(5000);
-        let shown = fit_label(&long, " \u{25b2}", 120.0, 1.08);
-        assert!(shown.ends_with(" \u{25b2}"), "the order mark is never cut");
-        assert!(shown.contains(ELLIPSIS));
-        assert!(measured(&shown, 1.08) <= 120.0 + 1.0, "it fits the room");
-        assert!(shown.len() < long.len());
-    }
 }

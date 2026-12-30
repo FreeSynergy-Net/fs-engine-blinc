@@ -5,7 +5,8 @@
 
 use fs_core_engine::Node;
 
-use super::grid::{CELL_PADDING, HEAD_BOLD_FACTOR, head_text, measured};
+use super::grid::{CELL_PADDING, head_text};
+use super::grid_text::{HEAD_BOLD_FACTOR, measured};
 use super::read::{list_of, text_of};
 
 /// The width in logical pixels of column number `column` (counted from 0 over the column nodes) of the grid node `node` so that nothing

@@ -172,7 +172,7 @@ fn main() {
         frontend,
         window: None,
     };
-    let (width, height) = desktop_size(&[(800, 460)]);
+    let (width, height) = desktop_size(&[(800, 600)]);
     let config = WindowConfig {
         title: "People (sample data)".into(),
         width,
