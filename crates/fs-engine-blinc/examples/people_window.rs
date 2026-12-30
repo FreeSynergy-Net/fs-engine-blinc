@@ -27,6 +27,12 @@ const LINE: i32 = 28;
 const PAD: i32 = 12;
 /// The width of one cell of the grid in the default look.
 const CELL: i32 = 150;
+/// The fields of a person the list can show as columns (stand-in for the fields of the record kind of the object).
+const FIELDS: [&str; 4] = ["Name", "Role", "Mail", "Note"];
+/// The column chooser under the list: one box per field, `CHOICE_W` wide, `CHOICE_H` high, at `CHOICE_Y` in the window.
+const CHOICE_W: i32 = 78;
+const CHOICE_H: i32 = 24;
+const CHOICE_Y: i32 = 388;
 
 /// Sample people: name, role, mail addresses, note.
 const PEOPLE: [(&str, &str, &[&str], &str); 6] = [
@@ -96,18 +102,22 @@ fn node_at(id: u64, block: &str, x: i32, size: (u32, u32)) -> Node {
     )
 }
 
-/// The people in the order of the sort: the first press on a head sorts that column ascending, the next press reverses it.
+/// The text of one field of one person (the first mail address for the field Mail).
+fn field(person: usize, field: usize) -> &'static str {
+    let (name, role, mails, note) = PEOPLE[person];
+    match field {
+        0 => name,
+        1 => role,
+        2 => mails.first().copied().unwrap_or(""),
+        _ => note,
+    }
+}
+
+/// The people in the order of the sort: the first press on a head sorts that field ascending, the next press reverses it.
 fn order(sort: Option<(usize, bool)>) -> Vec<usize> {
     let mut people: Vec<usize> = (0..PEOPLE.len()).collect();
-    if let Some((column, ascending)) = sort {
-        let key = |at: usize| {
-            if column == 0 {
-                PEOPLE[at].0
-            } else {
-                PEOPLE[at].1
-            }
-        };
-        people.sort_by(|a, b| key(*a).cmp(key(*b)));
+    if let Some((by, ascending)) = sort {
+        people.sort_by(|a, b| field(*a, by).cmp(field(*b, by)));
         if !ascending {
             people.reverse();
         }
@@ -115,14 +125,13 @@ fn order(sort: Option<(usize, bool)>) -> Vec<usize> {
     people
 }
 
-fn list_scene(selected: usize, side: u32, sort: Option<(usize, bool)>) -> Node {
-    let columns = ["Name", "Role"]
+fn list_scene(selected: usize, side: u32, sort: Option<(usize, bool)>, shown: &[usize]) -> Node {
+    let columns = shown
         .iter()
-        .enumerate()
-        .map(|(at, label)| {
-            let column = with_text(node(10 + at as u64, "text", LIST), "label", label);
+        .map(|&by| {
+            let column = with_text(node(10 + by as u64, "text", LIST), "label", FIELDS[by]);
             match sort {
-                Some((by, ascending)) if by == at => with_text(
+                Some((sorted, ascending)) if sorted == by => with_text(
                     column,
                     "order",
                     if ascending { "ascending" } else { "descending" },
@@ -134,15 +143,13 @@ fn list_scene(selected: usize, side: u32, sort: Option<(usize, bool)>) -> Node {
     let rows = order(sort)
         .into_iter()
         .map(|at| {
-            let person = &PEOPLE[at];
-            let cells = [person.0, person.1]
+            let cells = shown
                 .iter()
-                .enumerate()
-                .map(|(c, label)| {
+                .map(|&by| {
                     with_text(
-                        node(1000 + at as u64 * 10 + c as u64, "text", LIST),
+                        node(1000 + at as u64 * 10 + by as u64, "text", LIST),
                         "label",
-                        label,
+                        field(at, by),
                     )
                 })
                 .collect();
@@ -157,6 +164,32 @@ fn list_scene(selected: usize, side: u32, sort: Option<(usize, bool)>) -> Node {
     node_at(1, "grid", 0, (side, LIST.1))
         .with_slot(slot("columns"), SlotValue::List(columns))
         .with_slot(slot("rows"), SlotValue::List(rows))
+}
+
+/// The column chooser: one placed box per field that fits in the list pane, "[x] Name" when shown.
+fn chooser_boxes(side: u32, shown: &[usize]) -> Vec<Node> {
+    (0..FIELDS.len())
+        .filter(|&i| PAD + (i as i32 + 1) * CHOICE_W <= i32::try_from(side).unwrap_or(0))
+        .map(|i| {
+            let mark = if shown.contains(&i) { "[x]" } else { "[ ]" };
+            let geometry = Geometry::new(
+                PAD + i as i32 * CHOICE_W,
+                CHOICE_Y,
+                CHOICE_W as u32,
+                CHOICE_H as u32,
+            )
+            .expect("geometry");
+            with_text(
+                Node::new(
+                    NodeId::new(400 + i as u64),
+                    BlockName::parse("text").expect("block"),
+                    geometry,
+                ),
+                "text",
+                &format!("{mark} {}", FIELDS[i]),
+            )
+        })
+        .collect()
 }
 
 fn detail_scene(person: usize, side: u32) -> Node {
@@ -233,6 +266,8 @@ struct People {
     dragging: bool,
     /// The column the rows are sorted by and whether ascending.
     sort: Option<(usize, bool)>,
+    /// The fields shown as columns, in order (the chooser changes them).
+    shown: Vec<usize>,
     list: Option<DrawTarget>,
 }
 
@@ -251,8 +286,11 @@ impl People {
     fn draw_all(&self) -> Result<(), String> {
         let root = node_at(3, "workbench", 0, (TOTAL, LIST.1))
             .with_slot(slot("side-width"), SlotValue::Number(i64::from(self.side)))
-            .with_child(list_scene(self.selected, self.side, self.sort))
+            .with_child(list_scene(self.selected, self.side, self.sort, &self.shown))
             .with_child(detail_scene(self.selected, self.side));
+        let root = chooser_boxes(self.side, &self.shown)
+            .into_iter()
+            .fold(root, Node::with_child);
         self.draw(DrawTarget(1), root, TOTAL)
     }
 }
@@ -297,17 +335,40 @@ impl LiveHost for People {
         if point.x >= side - GRAB {
             return false;
         }
+        if (CHOICE_Y..CHOICE_Y + CHOICE_H).contains(&point.y) {
+            let box_at = (point.x - PAD).div_euclid(CHOICE_W);
+            let Ok(field) = usize::try_from(box_at) else {
+                return false;
+            };
+            if point.x < PAD || field >= FIELDS.len() || PAD + (box_at + 1) * CHOICE_W > side {
+                return false;
+            }
+            if let Some(at) = self.shown.iter().position(|&f| f == field) {
+                if self.shown.len() > 1 {
+                    self.shown.remove(at);
+                }
+            } else {
+                self.shown.push(field);
+                self.shown.sort_unstable();
+            }
+            if self.sort.is_some_and(|(by, _)| !self.shown.contains(&by)) {
+                self.sort = None;
+            }
+            return true;
+        }
         let below_head = point.y - BAND - PAD - LINE;
         if below_head < 0 {
             let on_head = point.y >= BAND + PAD;
             let column = (point.x - PAD) / CELL;
-            if !on_head || point.x < PAD || !(0..2).contains(&column) {
+            let Some(&by) = usize::try_from(column).ok().and_then(|c| self.shown.get(c)) else {
+                return false;
+            };
+            if !on_head || point.x < PAD {
                 return false;
             }
-            let column = usize::try_from(column).unwrap_or(0);
             self.sort = match self.sort {
-                Some((by, true)) if by == column => Some((column, false)),
-                _ => Some((column, true)),
+                Some((sorted, true)) if sorted == by => Some((by, false)),
+                _ => Some((by, true)),
             };
             return true;
         }
@@ -337,6 +398,7 @@ fn main() {
         side: LIST.0,
         dragging: false,
         sort: None,
+        shown: vec![0, 1],
         list: None,
     };
     if let Err(why) = LiveWindow::run(config, host) {
