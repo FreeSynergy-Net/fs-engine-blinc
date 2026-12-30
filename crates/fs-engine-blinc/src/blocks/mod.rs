@@ -5,6 +5,7 @@
 pub mod app_window;
 pub mod board;
 pub mod checklist;
+pub mod code_change;
 pub mod code_editor;
 pub mod detail_page;
 pub mod empty_state;

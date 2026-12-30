@@ -37,6 +37,9 @@ pub mod blocks_parts {
         COLUMN_PARTS_USED as BOARD_COLUMN, card_values, draw_card,
     };
     pub use crate::blocks::checklist::PARTS_USED as CHECKLIST;
+    pub use crate::blocks::code_change::{
+        Change as CodeChange, applied as code_change_applied, text_change,
+    };
     pub use crate::blocks::code_editor::{
         Editors, PARTS_USED as CODE_EDITOR, glyph as code_editor_glyph,
         mark_lines as code_editor_mark_lines, push as code_editor_push,
