@@ -7,8 +7,7 @@ use fs_core_engine::{
 
 use crate::people::{PEOPLE, field, order};
 use crate::{
-    BAND, CHOICE_H, CHOICE_W, CHOICE_Y, DETAIL, FIELDS, LIST, PAD, TABLE_HEIGHT, TOTAL,
-    VISIBLE_ROWS,
+    CHOICE_H, CHOICE_W, CHOICE_Y, DETAIL, FIELDS, LIST, PAD, TABLE_HEIGHT, TOTAL, VISIBLE_ROWS,
 };
 
 pub fn slot(name: &str) -> SlotName {

@@ -5,9 +5,8 @@
 //! Start it in your own desktop session: `bash /srv/FreeSynergy/.scratch/c14/start-people-window.sh`.
 
 use fs_core_engine::{
-    AiMark, BlockName, CheckedScene, ConnectionAudience, DisplayText, DrawTarget, EngineDraw,
-    FrameFace, Geometry, Gesture, IconName, LookName, Node, NodeId, Point, RawInput, Scene,
-    SlotName, SlotValue, TrustedLayer,
+    CheckedScene, ConnectionAudience, DrawTarget, EngineDraw, Gesture, Node, Point, RawInput,
+    SlotValue,
 };
 use fs_engine_blinc::live::{LiveHost, LiveWindow, Presenting, WindowConfig, desktop_size};
 use fs_engine_blinc::{BlincEngine, WindowRaster};
@@ -16,7 +15,7 @@ mod people;
 mod scenes;
 
 use people::{PEOPLE, order};
-use scenes::{chooser_boxes, detail_scene, list_scene, scene_of};
+use scenes::{chooser_boxes, detail_scene, list_scene, node_at, scene_of, slot};
 
 /// How many sample people there are.
 const PEOPLE_COUNT: usize = 30;
