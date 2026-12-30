@@ -12,8 +12,8 @@ use fs_core_engine::Node;
 use super::grid_resize;
 use super::read::number_of;
 
-/// The most room the ghost takes, in logical pixels.
-const GHOST_MAX: f32 = 220.0;
+/// How much of the ghost stays inside the grid at least when the pointer is far outside it, in logical pixels.
+const GHOST_MARGIN: f32 = 16.0;
 /// How opaque the ghost is: a little transparent, still readable.
 const GHOST_OPACITY: f32 = 0.85;
 
@@ -22,8 +22,10 @@ const GHOST_OPACITY: f32 = 0.85;
 pub struct Drag {
     /// The index of the dragged column among the column nodes.
     pub column: usize,
-    /// The pointer x relative to the table, in logical pixels.
+    /// The RAW pointer x relative to the table, in logical pixels.
     pub x: f32,
+    /// Where inside the dragged head the person took hold of it (pointer x minus the left edge of the head at the press); none: the middle.
+    pub grab: Option<f32>,
     /// The number of the OTHER columns left of the pointer middle: the place the column gets if it is dropped now.
     pub drop: usize,
 }
@@ -34,7 +36,13 @@ pub fn drag_of(node: &Node) -> Option<Drag> {
     let column = usize::try_from(number_of(node, "drag-column")?).ok()?;
     let drop = usize::try_from(number_of(node, "drop-index")?).ok()?;
     let x = number_of(node, "drag-x")? as f32;
-    Some(Drag { column, x, drop })
+    let grab = number_of(node, "drag-grab").map(|grab| grab as f32);
+    Some(Drag {
+        column,
+        x,
+        grab,
+        drop,
+    })
 }
 
 /// The order of the columns after the drop: the dragged one taken out and put in at `drop` among the others (never past the end).
@@ -45,6 +53,14 @@ pub fn order_after_drop(count: usize, drag: &Drag) -> Vec<usize> {
     let mut order: Vec<usize> = (0..count).filter(|at| *at != drag.column).collect();
     order.insert(drag.drop.min(order.len()), drag.column);
     order
+}
+
+/// The left edge of the ghost: exactly where the pointer took hold (the raw pointer x minus the grab offset, the middle of the head when
+/// there is none), every move. Only when the pointer is far outside the grid does a margin of the ghost stay in it (client data bound).
+pub fn ghost_left(drag: &Drag, width: f32, frame: f32) -> f32 {
+    let grab = drag.grab.unwrap_or(width / 2.0);
+    let keep = GHOST_MARGIN.min(width);
+    (drag.x - grab).clamp(keep - width, (frame - keep).max(keep - width))
 }
 
 /// The elements of the drag over the grid, bottom to top: the head row with a GAP (a free slot as wide as the dragged column) at the place
@@ -86,11 +102,11 @@ pub fn overlay(
                 .child(text(&labels[at]))
         });
     }
-    let ghost_width = width_of(drag.column).min(GHOST_MAX).min(frame);
+    let ghost_width = width_of(drag.column);
     let ghost = div()
         .class("fs-grid-ghost")
         .absolute()
-        .left((drag.x - ghost_width / 2.0).clamp(0.0, (frame - ghost_width).max(0.0)))
+        .left(ghost_left(drag, ghost_width, frame))
         .top(0.0)
         .w(ghost_width)
         .h(head)
@@ -171,6 +187,7 @@ mod tests {
         Drag {
             column,
             x: 0.0,
+            grab: None,
             drop,
         }
     }
@@ -234,5 +251,26 @@ mod tests {
         assert_eq!(heads, ["b", "", "c"]);
         assert_eq!(shown.rows[0].cells, ["2", "", "3"]);
         assert_eq!(widths, [Some(20), Some(10), Some(30)]);
+    }
+
+    #[test]
+    fn the_ghost_sits_exactly_where_the_head_was_taken() {
+        let at = |x: f32, grab: Option<f32>| Drag {
+            column: 0,
+            x,
+            grab,
+            drop: 0,
+        };
+        // grabbed 30 px inside the head: the left edge is the pointer minus 30 at every pointer position, also over the last column
+        for x in [100.0, 333.0, 640.0, 760.0] {
+            assert!(
+                (ghost_left(&at(x, Some(30.0)), 200.0, 800.0) - (x - 30.0)).abs() < f32::EPSILON
+            );
+        }
+        // no grab offset: the middle of the head under the pointer
+        assert!((ghost_left(&at(400.0, None), 200.0, 800.0) - 300.0).abs() < f32::EPSILON);
+        // far outside the grid a margin of the ghost stays inside it
+        assert!((ghost_left(&at(5000.0, Some(30.0)), 200.0, 800.0) - 784.0).abs() < f32::EPSILON);
+        assert!((ghost_left(&at(-900.0, Some(30.0)), 200.0, 800.0) - -184.0).abs() < f32::EPSILON);
     }
 }
