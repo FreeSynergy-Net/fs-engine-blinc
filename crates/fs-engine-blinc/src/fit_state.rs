@@ -25,10 +25,11 @@ impl FitState {
     }
 
     /// The best fit width of column `column` of the grid node `node` in the last scene of `target`; None when any of the three is unknown.
+    /// It sees the rows the scene SENT (the window of rows the compositor gives), not the whole list. The text is measured after the lock is
+    /// released: only the copy of the one node is taken under it.
     pub(crate) fn width(&self, target: DrawTarget, node: NodeId, column: u32) -> Option<u32> {
-        let grids = lock(&self.grids);
-        let grid = grids.get(&target)?.get(&node)?;
-        best_fit_width(grid, usize::try_from(column).ok()?)
+        let grid = lock(&self.grids).get(&target)?.get(&node)?.clone();
+        best_fit_width(&grid, usize::try_from(column).ok()?)
     }
 
     pub(crate) fn forget(&self, target: DrawTarget) {
