@@ -134,7 +134,7 @@
 .fs-grid-head { display: flex; flex-direction: row; height: 28px; align-items: center; padding: 0 var(--fs-space); background: var(--fs-bar); border-bottom: 1px solid var(--fs-line); font-weight: 600; }
 .fs-grid-row { display: flex; flex-direction: row; height: 28px; align-items: center; padding: 0 var(--fs-space); border-bottom: 1px solid var(--fs-line); }
 .fs-grid-row-selected { background: var(--fs-accent); color: var(--fs-accent-ink); font-weight: 600; }
-.fs-grid-cell { width: 150px; padding-right: var(--fs-space-large); overflow: hidden; white-space: nowrap; }
+.fs-grid-cell { width: 150px; padding-right: var(--fs-space-large); overflow: hidden; white-space: nowrap; flex-shrink: 0; }
 
 /* the thin line between two windows of the live window */
 .fs-live-desktop { background: var(--fs-line); }

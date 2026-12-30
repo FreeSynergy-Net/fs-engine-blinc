@@ -12,8 +12,8 @@ use fs_core_engine_contract::{
 use fs_engine_blinc::live::{LiveHost, LiveWindow, Presenting, WindowConfig, desktop_size};
 use fs_engine_blinc::{BlincEngine, WindowRaster};
 
-const LIST: (u32, u32) = (380, 420);
-const DETAIL: (u32, u32) = (400, 420);
+const LIST: (u32, u32) = (400, 420);
+const DETAIL: (u32, u32) = (380, 420);
 /// The width of both panes together (the window is not resizable).
 const TOTAL: u32 = LIST.0 + DETAIL.0;
 /// The smallest widths of the list and of the detail pane while the divider is dragged.
@@ -30,7 +30,7 @@ const CELL: i32 = 150;
 /// The fields of a person the list can show as columns (stand-in for the fields of the record kind of the object).
 const FIELDS: [&str; 4] = ["Name", "Role", "Mail", "Note"];
 /// The column chooser under the list: one box per field, `CHOICE_W` wide, `CHOICE_H` high, at `CHOICE_Y` in the window.
-const CHOICE_W: i32 = 86;
+const CHOICE_W: i32 = 96;
 const CHOICE_H: i32 = 24;
 const CHOICE_Y: i32 = 388;
 
