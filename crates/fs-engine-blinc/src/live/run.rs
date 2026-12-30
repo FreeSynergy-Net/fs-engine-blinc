@@ -16,9 +16,10 @@ use blinc_app::WindowConfig;
 use blinc_app::windowed::WindowedApp;
 use blinc_layout::div::{Div, div};
 use blinc_layout::event_handler::EventContext;
-use fs_core_engine::{DrawTarget, Gesture, Point, RawInput};
+use fs_core_engine::{Cursor, DrawTarget, Gesture, Point, RawInput};
 
 use super::clicks::Clicks;
+use super::cursor::style_of;
 use super::keys::{HeldKeys, KeyDown, Modifiers, key_input, scroll_steps, text_input};
 use super::slots::{Presented, WindowRaster};
 
@@ -53,6 +54,12 @@ pub trait LiveHost: 'static {
 
     /// One input for the window of `target` (positions are inside that window). True when the picture may have changed.
     fn input(&mut self, target: DrawTarget, raw: RawInput) -> bool;
+
+    /// The cursor the window of `target` shows (the host asked for it through the engine; `Default` when it asks for none). Read after
+    /// each draw; a host that changes it on a pointer move returns true from [`LiveHost::input`] so the window builds again.
+    fn cursor_of(&self, _target: DrawTarget) -> Cursor {
+        Cursor::Default
+    }
 }
 
 /// The size of the live window for windows of these sizes standing in a row.
@@ -92,6 +99,7 @@ fn row(presented: Vec<Presented>) -> (Div, Vec<Placed>) {
             .w(window.width as f32)
             .h(window.height as f32)
             .overflow_clip()
+            .cursor(style_of(window.cursor))
             .child(window.root);
         root = root.child(shell);
         placed.push(Placed {
@@ -283,7 +291,11 @@ impl LiveWindow {
                 Ok(Presenting::Keep) => {}
                 Err(why) => eprintln!("live window: redraw failed: {why}"),
             }
-            let (root, placed) = row(WindowRaster::take_all());
+            let mut presented = WindowRaster::take_all();
+            for window in &mut presented {
+                window.cursor = router.host.borrow().cursor_of(window.target);
+            }
+            let (root, placed) = row(presented);
             *router.placed.borrow_mut() = placed;
             router.attach(root)
         })

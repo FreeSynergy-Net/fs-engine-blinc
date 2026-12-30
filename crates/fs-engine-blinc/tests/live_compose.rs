@@ -3,7 +3,7 @@
 //! clock tick cannot run here (they need a display).
 
 use blinc_layout::div::div;
-use fs_core_engine::DrawTarget;
+use fs_core_engine::{Cursor, DrawTarget};
 use fs_engine_blinc::BlincRaster;
 use fs_engine_blinc::live::{GAP, Presented, compose};
 
@@ -20,12 +20,14 @@ fn two_windows_in_a_row_paint_at_their_places() {
             width: 60,
             height: 40,
             root: div().w(60.0).h(40.0).class("smoke-red"),
+            cursor: Cursor::Default,
         },
         Presented {
             target: DrawTarget(2),
             width: 50,
             height: 30,
             root: div().w(50.0).h(30.0).class("smoke-blue"),
+            cursor: Cursor::Default,
         },
     ];
     let once = std::rc::Rc::new(std::cell::RefCell::new(Some(compose(presented))));

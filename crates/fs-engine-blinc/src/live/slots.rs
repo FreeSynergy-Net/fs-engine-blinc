@@ -9,7 +9,7 @@
 use std::cell::{Cell, RefCell};
 
 use blinc_layout::div::{Div, div};
-use fs_core_engine::{DrawTarget, Frame, FrameFormat};
+use fs_core_engine::{Cursor, DrawTarget, Frame, FrameFormat};
 
 use crate::{Raster, RasterFault};
 
@@ -42,6 +42,8 @@ pub struct Presented {
     pub height: u32,
     /// The element (an empty one if the window was not drawn since the last take).
     pub root: Div,
+    /// The cursor the host asked for this window (the live window fills it from the host after each draw; `Default` from `take_all`).
+    pub cursor: Cursor,
 }
 
 /// The live raster: presents the element of a window instead of painting pixels. It is an empty struct (so `Send + Sync`, as the
@@ -91,6 +93,7 @@ impl WindowRaster {
                     width: slot.width,
                     height: slot.height,
                     root: slot.root.take().unwrap_or_else(div),
+                    cursor: Cursor::Default,
                 })
                 .collect()
         })

@@ -15,8 +15,8 @@
 )]
 
 use fs_core_engine::{
-    CheckedScene, ConnectionAudience, DrawTarget, EngineDraw, Gesture, Node, Point, RawInput,
-    SlotValue,
+    CheckedScene, ConnectionAudience, Cursor, DrawTarget, EngineDraw, Gesture, Node, Point,
+    RawInput, SlotValue,
 };
 use fs_engine_blinc::live::{LiveHost, LiveWindow, Presenting, WindowConfig, desktop_size};
 use fs_engine_blinc::{BlincEngine, WindowRaster};
@@ -143,6 +143,10 @@ impl LiveHost for People {
 
     fn redraw(&mut self) -> Result<Presenting, String> {
         self.draw_all().map(|()| Presenting::Keep)
+    }
+
+    fn cursor_of(&self, target: DrawTarget) -> Cursor {
+        self.engine.cursor_of(target)
     }
 
     fn input(&mut self, target: DrawTarget, raw: RawInput) -> bool {
