@@ -6,6 +6,7 @@
 use fs_core_engine::Node;
 
 use super::grid::{CELL_PADDING, head_text};
+use super::grid_marks::SortMarks;
 use super::grid_text::{HEAD_BOLD_FACTOR, measured};
 use super::read::{list_of, text_of};
 
@@ -18,7 +19,10 @@ pub fn best_fit_width(node: &Node, column: usize) -> Option<u32> {
         .iter()
         .filter_map(|row| list_of(row, "cells").get(column))
         .map(|cell| measured(&text_of(cell, "label").unwrap_or_default(), 1.0))
-        .fold(measured(&head_text(head), HEAD_BOLD_FACTOR), f32::max);
+        .fold(
+            measured(&head_text(head, &SortMarks::of(node)), HEAD_BOLD_FACTOR),
+            f32::max,
+        );
     // the measure is a positive number of pixels that fits a u32 by far; the sum is rounded up so that the text never touches the border
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let width = (widest + 2.0 * CELL_PADDING + 1.0).ceil().max(0.0) as u32;

@@ -10,6 +10,7 @@ use fs_core_component::grid::{Grid, GridColumn, GridRow};
 use fs_core_engine::{Node, SceneRefusal};
 
 use super::grid_drag;
+use super::grid_marks::SortMarks;
 use super::grid_text::{HEAD_BOLD_FACTOR, fit_label};
 use super::read::{flag_of, list_of, number_of, text_of};
 use super::scrollbar;
@@ -17,28 +18,26 @@ use super::scrollbar;
 /// The parts this drawer sets as classes (every one must be a part of the block).
 pub const PARTS_USED: [&str; 4] = ["root", "head", "row", "cell"];
 
-/// The mark after the label of a column that orders the rows ascending.
-pub const ASCENDING_MARK: &str = "^";
-/// The mark after the label of a column that orders the rows descending.
-pub const DESCENDING_MARK: &str = "v";
-
 /// The text of a head cell: the label, and the mark of the order when the column node carries the slot `order` (`ascending` or
 /// `descending`; the state is the compositor's, the drawer only shows it as text, never by colour alone).
-pub fn head_text(column: &Node) -> String {
+pub fn head_text(column: &Node, marks: &SortMarks) -> String {
     let label = text_of(column, "label").unwrap_or_default();
-    match text_of(column, "order").as_deref() {
-        Some("ascending") => format!("{label} {ASCENDING_MARK}"),
-        Some("descending") => format!("{label} {DESCENDING_MARK}"),
-        _ => label,
+    match text_of(column, "order")
+        .as_deref()
+        .and_then(|order| marks.mark(order))
+    {
+        Some(mark) => format!("{label} {mark}"),
+        None => label,
     }
 }
 
 /// The values the node carries.
 pub fn values(node: &Node) -> Grid {
+    let marks = SortMarks::of(node);
     Grid {
         columns: list_of(node, "columns")
             .iter()
-            .map(|column| GridColumn::new(head_text(column)))
+            .map(|column| GridColumn::new(head_text(column, &marks)))
             .collect(),
         rows: list_of(node, "rows")
             .iter()
@@ -103,10 +102,13 @@ fn cell_box(width: Option<u32>, label: &str, keep: &str, factor: f32) -> Div {
     )
 }
 
-/// A head text split into its label and the order mark that was appended to it (` ^` or ` v`, plain text characters, never cut).
-fn split_mark(text: &str) -> (&str, &str) {
-    for mark in [ASCENDING_MARK, DESCENDING_MARK] {
-        if let Some(label) = text.strip_suffix(mark).and_then(|t| t.strip_suffix(' ')) {
+/// A head text split into its label and the order mark that was appended to it (a space and the mark of the order, never cut).
+fn split_mark<'a>(text: &'a str, marks: &SortMarks) -> (&'a str, &'a str) {
+    for mark in [&marks.ascending, &marks.descending] {
+        if let Some(label) = text
+            .strip_suffix(mark.as_str())
+            .and_then(|t| t.strip_suffix(' '))
+        {
             let at = label.len();
             return (&text[..at], &text[at..]);
         }
@@ -116,7 +118,7 @@ fn split_mark(text: &str) -> (&str, &str) {
 
 /// The element of the grid with the widths of its columns (one per column; a missing one is the look's width).
 pub fn draw_values_with_widths(view: &Grid, widths: &[Option<u32>]) -> Div {
-    draw_values_scrolled(view, widths, 0.0, Heights::default())
+    draw_values_scrolled(view, widths, 0.0, Heights::default(), &SortMarks::default())
 }
 
 /// The heights the scene gives the head row and the rows (none: the look's height).
@@ -135,6 +137,7 @@ pub fn draw_values_scrolled(
     widths: &[Option<u32>],
     scroll: f32,
     heights: Heights,
+    marks: &SortMarks,
 ) -> Div {
     let width_of = |at: usize| widths.get(at).copied().flatten();
     // a negative left margin on the first cell moves all the cells of the row; the margin is in units of 4 pixels
@@ -145,7 +148,7 @@ pub fn draw_values_scrolled(
         head = head.h(high);
     }
     for (at, column) in view.columns.iter().take(view.width()).enumerate() {
-        let (name, mark) = split_mark(&column.label);
+        let (name, mark) = split_mark(&column.label, marks);
         head = head.child(shifted(
             cell_box(width_of(at), name, mark, HEAD_BOLD_FACTOR),
             at == 0,
@@ -265,7 +268,7 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
     // the offset never passes the end of the columns (else the columns leave the clip while the thumb stops)
     let scroll =
         (number_of(node, "scroll-x").unwrap_or(0).max(0) as f32).min((total - visible).max(0.0));
-    let mut grid = draw_values_scrolled(&view, &widths, scroll, heights);
+    let mut grid = draw_values_scrolled(&view, &widths, scroll, heights, &SortMarks::of(node));
     let corner = if sideways { scrollbar::TRACK } else { 0.0 };
     if let Some((count, offset)) = rows
         && let Some(bar) = scrollbar::vertical(
