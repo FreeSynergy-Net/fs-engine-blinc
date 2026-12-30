@@ -174,6 +174,45 @@ pub fn draw_values_scrolled(
     root
 }
 
+/// The elements a column drag or a border drag puts over the grid (none when no drag runs): the state is the compositor's, the drawer only
+/// shows it.
+#[allow(clippy::cast_precision_loss)]
+fn drag_parts(
+    node: &Node,
+    view: &Grid,
+    widths: &[Option<u32>],
+    frame: (f32, f32),
+    scroll: f32,
+    head: f32,
+) -> Vec<Div> {
+    let pixels: Vec<f32> = (0..view.columns.len())
+        .map(|at| {
+            widths
+                .get(at)
+                .copied()
+                .flatten()
+                .unwrap_or(DEFAULT_COLUMN_WIDTH) as f32
+        })
+        .collect();
+    let mut parts = Vec::new();
+    if let Some(drag) = grid_drag::drag_of(node) {
+        let labels: Vec<String> = view
+            .columns
+            .iter()
+            .map(|column| column.label.clone())
+            .collect();
+        parts.extend(grid_drag::overlay(
+            &labels, &pixels, frame.0, scroll, head, &drag,
+        ));
+    }
+    if let Some(resize) = grid_drag::resize_of(node) {
+        parts.extend(grid_drag::resize_overlay(
+            &pixels, frame.0, frame.1, scroll, head, &resize,
+        ));
+    }
+    parts
+}
+
 /// The drawer of a scene node.
 ///
 /// # Errors
@@ -244,24 +283,15 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
     {
         grid = grid.child(bar);
     }
-    if let Some(drag) = grid_drag::drag_of(node) {
-        let labels: Vec<String> = view
-            .columns
-            .iter()
-            .map(|column| column.label.clone())
-            .collect();
-        let pixels: Vec<f32> = (0..labels.len())
-            .map(|at| {
-                widths
-                    .get(at)
-                    .copied()
-                    .flatten()
-                    .unwrap_or(DEFAULT_COLUMN_WIDTH) as f32
-            })
-            .collect();
-        for part in grid_drag::overlay(&labels, &pixels, frame_width, scroll, body_top, &drag) {
-            grid = grid.child(part);
-        }
+    for part in drag_parts(
+        node,
+        &view,
+        &widths,
+        (frame_width, frame_height),
+        scroll,
+        body_top,
+    ) {
+        grid = grid.child(part);
     }
     Ok(grid)
 }
