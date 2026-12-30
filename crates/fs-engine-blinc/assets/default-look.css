@@ -20,9 +20,10 @@
 
 .fs-app-window { background: var(--fs-page); color: var(--fs-ink); }
 .fs-workbench { background: var(--fs-page); color: var(--fs-ink); }
-.fs-workbench-divider { background: var(--fs-line); }
+.fs-workbench-divider { background: var(--fs-ink-dim); }
 /* the grip of the divider: a short bar in the middle of the line, so the place to drag is seen */
-.fs-workbench-grip { background: var(--fs-ink-dim); border-radius: var(--fs-radius); }
+.fs-workbench-grip { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 4px 0; background: var(--fs-ink); border-radius: var(--fs-radius); }
+.fs-workbench-dot { background: var(--fs-surface); border-radius: 50%; }
 
 /* detail page: the head over the fields, each field a label over its value (the direction, gaps and padding are set on the elements by the drawer) */
 .fs-detail-page { background: var(--fs-surface); color: var(--fs-ink); padding: var(--fs-space-large); }
@@ -133,8 +134,8 @@
 
 /* grid (list view): the head over the rows, each row one line of cells; the selected row is marked besides its colour by the drawer's class */
 .fs-grid { display: flex; flex-direction: column; background: var(--fs-surface); color: var(--fs-ink); padding: var(--fs-space-large); }
-.fs-grid-head { display: flex; flex-direction: row; height: 28px; align-items: center; padding: 0 var(--fs-space); background: var(--fs-bar); border-bottom: 1px solid var(--fs-line); font-weight: 600; }
-.fs-grid-row { display: flex; flex-direction: row; height: 28px; align-items: center; padding: 0 var(--fs-space); border-bottom: 1px solid var(--fs-line); }
+.fs-grid-head { overflow: hidden; display: flex; flex-direction: row; height: 28px; align-items: center; padding: 0 var(--fs-space); background: var(--fs-bar); border-bottom: 1px solid var(--fs-line); font-weight: 600; }
+.fs-grid-row { overflow: hidden; display: flex; flex-direction: row; height: 28px; align-items: center; padding: 0 var(--fs-space); border-bottom: 1px solid var(--fs-line); }
 .fs-grid-row-selected { background: var(--fs-accent); color: var(--fs-accent-ink); font-weight: 600; }
 .fs-grid-cell { overflow: hidden; flex-shrink: 0; }
 /* the border between two heads is visible: a thin separator at the right of every head cell (it is also the place that takes a drag) */
