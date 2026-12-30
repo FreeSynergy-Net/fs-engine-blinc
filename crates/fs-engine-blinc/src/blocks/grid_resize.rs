@@ -61,7 +61,7 @@ pub fn resize_overlay(
         .h(head)
         .px(2.0)
         .overlay_root()
-        .child(text(&format!("{} px", resize.width)));
+        .child(text(format!("{} px", resize.width)));
     vec![line, readout]
 }
 
