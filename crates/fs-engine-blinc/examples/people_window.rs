@@ -40,6 +40,8 @@ const CHOICE_H: i32 = 24;
 const CHOICE_Y: i32 = 388;
 /// How many rows fit in the list pane (the rows are windowed: the compositor gives `count` and `offset`).
 const VISIBLE_ROWS: usize = 10;
+/// The height of the table frame: the padding, the head row and the visible rows (the chooser stands below it).
+const TABLE_HEIGHT: u32 = 32 + 12 + 28 + VISIBLE_ROWS as u32 * 28 + 12;
 
 /// Sample people: name, role, mail addresses, note.
 const PEOPLE: [(&str, &str, &[&str], &str); 30] = [
@@ -322,7 +324,7 @@ fn list_scene(
             )
         })
         .collect();
-    node_at(1, "grid", 0, (side - 6, LIST.1))
+    node_at(1, "grid", 0, (side - 2, TABLE_HEIGHT))
         .with_slot(slot("columns"), SlotValue::List(columns))
         .with_slot(slot("rows"), SlotValue::List(rows))
         .with_slot(slot("count"), SlotValue::Number(PEOPLE.len() as i64))

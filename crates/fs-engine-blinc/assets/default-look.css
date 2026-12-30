@@ -20,10 +20,7 @@
 
 .fs-app-window { background: var(--fs-page); color: var(--fs-ink); }
 .fs-workbench { background: var(--fs-page); color: var(--fs-ink); }
-.fs-workbench-divider { background: var(--fs-ink-dim); }
-/* the grip of the divider: a short bar in the middle of the line, so the place to drag is seen */
-.fs-workbench-grip { display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 4px 0; background: var(--fs-ink); border-radius: var(--fs-radius); }
-.fs-workbench-dot { background: var(--fs-surface); border-radius: 50%; }
+.fs-workbench-divider { background: var(--fs-line); }
 
 /* detail page: the head over the fields, each field a label over its value (the direction, gaps and padding are set on the elements by the drawer) */
 .fs-detail-page { background: var(--fs-surface); color: var(--fs-ink); padding: var(--fs-space-large); }

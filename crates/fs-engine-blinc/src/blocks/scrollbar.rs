@@ -27,16 +27,16 @@ pub fn thumb(total: f64, offset: f64, visible: f64, track: f32) -> Option<(f32, 
     Some((start, len))
 }
 
-/// The vertical bar at the right edge of a pane of `height` pixels showing `shown` of `count` rows from `offset`.
+/// The vertical bar at the right edge of a table, starting `top` pixels below its top (under the head) and `height` pixels long, showing `shown` of `count` rows from `offset`.
 #[allow(clippy::cast_precision_loss)]
-pub fn vertical(count: i64, offset: i64, shown: usize, height: f32) -> Option<Div> {
+pub fn vertical(count: i64, offset: i64, shown: usize, top: f32, height: f32) -> Option<Div> {
     let (start, len) = thumb(count as f64, offset as f64, shown as f64, height)?;
     Some(
         div()
             .class("fs-scrollbar")
             .absolute()
             .right(0.0)
-            .top(0.0)
+            .top(top)
             .w(TRACK)
             .h(height)
             .child(

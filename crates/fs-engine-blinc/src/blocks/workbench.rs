@@ -13,11 +13,7 @@ use super::read::number_of;
 pub const PARTS_USED: [&str; 2] = ["root", "divider"];
 
 /// The width of the divider line, in logical pixels.
-pub const DIVIDER_WIDTH: f32 = 6.0;
-
-/// How far the grip reaches beyond the divider line at each side, and its length, in logical pixels.
-const GRIP_OVERHANG: f32 = 1.0;
-const GRIP_LENGTH: f32 = 40.0;
+pub const DIVIDER_WIDTH: f32 = 2.0;
 
 /// The element of the workbench: the area, and the divider at `side_width` when there is one.
 pub fn draw_area(side_width: Option<u32>) -> Div {
@@ -25,26 +21,6 @@ pub fn draw_area(side_width: Option<u32>) -> Div {
     if let Some(width) = side_width.filter(|w| *w > 0) {
         // the divider is the right edge of the side, absolutely placed in the area (the places are drawn as their own nodes)
         let at = f32::from(u16::try_from(width).unwrap_or(u16::MAX)) - DIVIDER_WIDTH;
-        // a box over the whole height whose middle holds the grip
-        root = root.child(
-            div()
-                .absolute()
-                .left((at - GRIP_OVERHANG).max(0.0))
-                .top(0.0)
-                .bottom(0.0)
-                .w(DIVIDER_WIDTH + 2.0 * GRIP_OVERHANG)
-                .flex_col()
-                .justify_center()
-                .child(
-                    div()
-                        .class("fs-workbench-grip")
-                        .w_full()
-                        .h(GRIP_LENGTH)
-                        .child(div().class("fs-workbench-dot").w(2.0).h(2.0))
-                        .child(div().class("fs-workbench-dot").w(2.0).h(2.0))
-                        .child(div().class("fs-workbench-dot").w(2.0).h(2.0)),
-                ),
-        );
         root = root.child(
             div()
                 .class("fs-workbench-divider")

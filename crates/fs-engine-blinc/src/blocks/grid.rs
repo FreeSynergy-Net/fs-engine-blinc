@@ -67,6 +67,10 @@ pub fn column_widths(node: &Node) -> Vec<Option<u32>> {
         .collect()
 }
 
+/// The padding of the table and the height of its head row in the default look (`--fs-space-large`, 28 px): the body starts below them.
+const TABLE_PADDING: f32 = 12.0;
+const BODY_TOP: f32 = TABLE_PADDING + 28.0;
+
 /// The width of a column that has none of its own, in logical pixels.
 pub const DEFAULT_COLUMN_WIDTH: u32 = 150;
 
@@ -169,14 +173,9 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
     let view = values(node);
     let widths = column_widths(node);
     let mut grid = draw_values_with_widths(&view, &widths);
-    let (pane_width, pane_height) = (node.geometry.width() as f32, node.geometry.height() as f32);
-    // the rows that scroll are windowed by the compositor: `count` rows in all, the first shown is `offset`
-    if let (Some(count), Some(offset)) = (number_of(node, "count"), number_of(node, "offset")) {
-        if let Some(bar) = scrollbar::vertical(count, offset, view.rows.len(), pane_height) {
-            grid = grid.child(bar);
-        }
-    }
-    // the columns that do not fit the pane scroll sideways by `scroll-x` pixels
+    // the bars belong to the table: its node geometry (head and body) is their frame; the head row stays above the vertical bar and the
+    // corner square where the two bars meet is left free
+    let (frame_width, frame_height) = (node.geometry.width() as f32, node.geometry.height() as f32);
     let total: f32 = (0..view.width())
         .map(|at| {
             widths
@@ -187,7 +186,30 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
         })
         .sum();
     let scroll = number_of(node, "scroll-x").unwrap_or(0).max(0) as f32;
-    if let Some(bar) = scrollbar::horizontal(total, scroll, pane_width, pane_width) {
+    let sideways = total > frame_width - 2.0 * TABLE_PADDING;
+    let corner = if sideways { scrollbar::TRACK } else { 0.0 };
+    // the rows that scroll are windowed by the compositor: `count` rows in all, the first shown is `offset`
+    let down = match (number_of(node, "count"), number_of(node, "offset")) {
+        (Some(count), Some(offset)) => scrollbar::vertical(
+            count,
+            offset,
+            view.rows.len(),
+            BODY_TOP,
+            (frame_height - BODY_TOP - corner).max(0.0),
+        ),
+        _ => None,
+    };
+    let across_width = frame_width
+        - if down.is_some() {
+            scrollbar::TRACK
+        } else {
+            0.0
+        };
+    if let Some(bar) = down {
+        grid = grid.child(bar);
+    }
+    // the columns that do not fit the table scroll sideways by `scroll-x` pixels
+    if let Some(bar) = scrollbar::horizontal(total, scroll, frame_width, across_width) {
         grid = grid.child(bar);
     }
     Ok(grid)
