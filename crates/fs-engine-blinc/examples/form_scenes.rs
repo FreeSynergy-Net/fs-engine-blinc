@@ -2,7 +2,7 @@
 //! No input is routed to the scenes (they only show the drawn look). Start it in your own desktop session:
 //! `cargo run -p fs-engine-blinc --example form_scenes`. The first run builds Blinc (10 to 20 minutes).
 
-use fs_core_engine_contract::{
+use fs_core_engine::{
     AiMark, BlockName, CheckedScene, ConnectionAudience, DisplayText, DrawTarget, EngineDraw,
     FrameFace, Geometry, IconName, LookName, Node, NodeId, NodeState, Scene, SlotName, SlotValue,
     StateFlag, TrustedLayer,
@@ -175,7 +175,7 @@ impl LiveHost for Scenes {
         self.draw_all().map(|()| Presenting::Keep)
     }
 
-    fn input(&mut self, _target: DrawTarget, _raw: fs_core_engine_contract::RawInput) -> bool {
+    fn input(&mut self, _target: DrawTarget, _raw: fs_core_engine::RawInput) -> bool {
         false
     }
 }

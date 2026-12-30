@@ -4,7 +4,7 @@
 //! below the 8 px of the trusted band); the engine has no hit-test of its own yet (card in the CHECKLIST).
 //! Start it in your own desktop session: `bash /srv/FreeSynergy/.scratch/c14/start-people-window.sh`.
 
-use fs_core_engine_contract::{
+use fs_core_engine::{
     AiMark, BlockName, CheckedScene, ConnectionAudience, DisplayText, DrawTarget, EngineDraw,
     FrameFace, Geometry, Gesture, IconName, LookName, Node, NodeId, Point, RawInput, Scene,
     SlotName, SlotValue, TrustedLayer,
