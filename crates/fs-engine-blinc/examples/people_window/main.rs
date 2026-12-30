@@ -4,6 +4,16 @@
 //! below the 8 px of the trusted band); the engine has no hit-test of its own yet (card in the CHECKLIST).
 //! Start it in your own desktop session: `bash /srv/FreeSynergy/.scratch/c14/start-people-window.sh`.
 
+// Stand-in logic (sort, divider drag, row hit-test) that is deleted when this example moves onto the compositor entry point of C11 (CHECKLIST card): the
+// pixel arithmetic casts stay here until then.
+#![allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss,
+    clippy::too_many_lines
+)]
+
 use fs_core_engine::{
     CheckedScene, ConnectionAudience, DrawTarget, EngineDraw, Gesture, Node, Point, RawInput,
     SlotValue,
