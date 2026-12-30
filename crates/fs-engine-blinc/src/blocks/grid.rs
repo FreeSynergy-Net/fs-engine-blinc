@@ -10,6 +10,7 @@ use fs_core_component::grid::{Grid, GridRow};
 use fs_core_engine::{Node, SceneRefusal};
 
 use super::read::{flag_of, list_of, number_of, text_of};
+use super::scrollbar;
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
 pub const PARTS_USED: [&str; 4] = ["root", "head", "row", "cell"];
@@ -165,5 +166,29 @@ pub fn draw_values_with_widths(view: &Grid, widths: &[Option<u32>]) -> Div {
 /// # Errors
 /// Never today; the type is the one of every drawer.
 pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
-    Ok(draw_values_with_widths(&values(node), &column_widths(node)))
+    let view = values(node);
+    let widths = column_widths(node);
+    let mut grid = draw_values_with_widths(&view, &widths);
+    let (pane_width, pane_height) = (node.geometry.width() as f32, node.geometry.height() as f32);
+    // the rows that scroll are windowed by the compositor: `count` rows in all, the first shown is `offset`
+    if let (Some(count), Some(offset)) = (number_of(node, "count"), number_of(node, "offset")) {
+        if let Some(bar) = scrollbar::vertical(count, offset, view.rows.len(), pane_height) {
+            grid = grid.child(bar);
+        }
+    }
+    // the columns that do not fit the pane scroll sideways by `scroll-x` pixels
+    let total: f32 = (0..view.width())
+        .map(|at| {
+            widths
+                .get(at)
+                .copied()
+                .flatten()
+                .unwrap_or(DEFAULT_COLUMN_WIDTH) as f32
+        })
+        .sum();
+    let scroll = number_of(node, "scroll-x").unwrap_or(0).max(0) as f32;
+    if let Some(bar) = scrollbar::horizontal(total, scroll, pane_width, pane_width) {
+        grid = grid.child(bar);
+    }
+    Ok(grid)
 }

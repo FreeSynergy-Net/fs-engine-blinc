@@ -38,9 +38,11 @@ const FIELDS: [&str; 4] = ["Name", "Role", "Mail", "Note"];
 const CHOICE_W: i32 = 96;
 const CHOICE_H: i32 = 24;
 const CHOICE_Y: i32 = 388;
+/// How many rows fit in the list pane (the rows are windowed: the compositor gives `count` and `offset`).
+const VISIBLE_ROWS: usize = 10;
 
 /// Sample people: name, role, mail addresses, note.
-const PEOPLE: [(&str, &str, &[&str], &str); 6] = [
+const PEOPLE: [(&str, &str, &[&str], &str); 30] = [
     (
         "Ada Lovelace",
         "Mathematician",
@@ -75,6 +77,150 @@ const PEOPLE: [(&str, &str, &[&str], &str); 6] = [
         "Katherine Johnson",
         "Mathematician",
         &["katherine@example.org"],
+        "computed the orbits",
+    ),
+    (
+        "Ada Lovelace 2",
+        "Mathematician",
+        &["ada2@example.org"],
+        "wrote the first program",
+    ),
+    (
+        "Grace Hopper 2",
+        "Admiral",
+        &["grace2@example.org"],
+        "found the first bug",
+    ),
+    (
+        "Alan Turing 2",
+        "Logician",
+        &["alan2@example.org"],
+        "asked if machines think",
+    ),
+    (
+        "Margaret Hamilton 2",
+        "Engineer",
+        &["margaret2@example.org"],
+        "led the flight software",
+    ),
+    (
+        "Edsger Dijkstra 2",
+        "Scientist",
+        &["edsger2@example.org"],
+        "shortest paths",
+    ),
+    (
+        "Katherine Johnson 2",
+        "Mathematician",
+        &["katherine2@example.org"],
+        "computed the orbits",
+    ),
+    (
+        "Ada Lovelace 3",
+        "Mathematician",
+        &["ada3@example.org"],
+        "wrote the first program",
+    ),
+    (
+        "Grace Hopper 3",
+        "Admiral",
+        &["grace3@example.org"],
+        "found the first bug",
+    ),
+    (
+        "Alan Turing 3",
+        "Logician",
+        &["alan3@example.org"],
+        "asked if machines think",
+    ),
+    (
+        "Margaret Hamilton 3",
+        "Engineer",
+        &["margaret3@example.org"],
+        "led the flight software",
+    ),
+    (
+        "Edsger Dijkstra 3",
+        "Scientist",
+        &["edsger3@example.org"],
+        "shortest paths",
+    ),
+    (
+        "Katherine Johnson 3",
+        "Mathematician",
+        &["katherine3@example.org"],
+        "computed the orbits",
+    ),
+    (
+        "Ada Lovelace 4",
+        "Mathematician",
+        &["ada4@example.org"],
+        "wrote the first program",
+    ),
+    (
+        "Grace Hopper 4",
+        "Admiral",
+        &["grace4@example.org"],
+        "found the first bug",
+    ),
+    (
+        "Alan Turing 4",
+        "Logician",
+        &["alan4@example.org"],
+        "asked if machines think",
+    ),
+    (
+        "Margaret Hamilton 4",
+        "Engineer",
+        &["margaret4@example.org"],
+        "led the flight software",
+    ),
+    (
+        "Edsger Dijkstra 4",
+        "Scientist",
+        &["edsger4@example.org"],
+        "shortest paths",
+    ),
+    (
+        "Katherine Johnson 4",
+        "Mathematician",
+        &["katherine4@example.org"],
+        "computed the orbits",
+    ),
+    (
+        "Ada Lovelace 5",
+        "Mathematician",
+        &["ada5@example.org"],
+        "wrote the first program",
+    ),
+    (
+        "Grace Hopper 5",
+        "Admiral",
+        &["grace5@example.org"],
+        "found the first bug",
+    ),
+    (
+        "Alan Turing 5",
+        "Logician",
+        &["alan5@example.org"],
+        "asked if machines think",
+    ),
+    (
+        "Margaret Hamilton 5",
+        "Engineer",
+        &["margaret5@example.org"],
+        "led the flight software",
+    ),
+    (
+        "Edsger Dijkstra 5",
+        "Scientist",
+        &["edsger5@example.org"],
+        "shortest paths",
+    ),
+    (
+        "Katherine Johnson 5",
+        "Mathematician",
+        &["katherine5@example.org"],
         "computed the orbits",
     ),
 ];
@@ -136,6 +282,7 @@ fn list_scene(
     sort: Option<(usize, bool)>,
     shown: &[usize],
     widths: &[u32; 4],
+    offset: usize,
 ) -> Node {
     let columns = shown
         .iter()
@@ -154,6 +301,8 @@ fn list_scene(
         .collect();
     let rows = order(sort)
         .into_iter()
+        .skip(offset)
+        .take(VISIBLE_ROWS)
         .map(|at| {
             let cells = shown
                 .iter()
@@ -176,6 +325,8 @@ fn list_scene(
     node_at(1, "grid", 0, (side - 6, LIST.1))
         .with_slot(slot("columns"), SlotValue::List(columns))
         .with_slot(slot("rows"), SlotValue::List(rows))
+        .with_slot(slot("count"), SlotValue::Number(PEOPLE.len() as i64))
+        .with_slot(slot("offset"), SlotValue::Number(offset as i64))
 }
 
 /// The column chooser: one placed box per field that fits in the list pane, "[x] Name" when shown.
@@ -283,6 +434,8 @@ struct People {
     /// The width of each field's column and the shown column whose right border is dragged.
     widths: [u32; 4],
     resizing: Option<usize>,
+    /// The first row shown (the wheel scrolls it).
+    offset: usize,
     list: Option<DrawTarget>,
 }
 
@@ -307,6 +460,7 @@ impl People {
                 self.sort,
                 &self.shown,
                 &self.widths,
+                self.offset,
             ))
             .with_child(detail_scene(self.selected, self.side));
         let root = chooser_boxes(self.side, &self.shown)
@@ -356,6 +510,13 @@ impl LiveHost for People {
     fn input(&mut self, target: DrawTarget, raw: RawInput) -> bool {
         if Some(target) != self.list {
             return false;
+        }
+        if let Gesture::Scroll { vertical, .. } = raw.gesture {
+            let last = PEOPLE.len() - VISIBLE_ROWS;
+            let moved = (self.offset as i64 - i64::from(vertical)).clamp(0, last as i64) as usize;
+            let changed = moved != self.offset;
+            self.offset = moved;
+            return changed;
         }
         let side = i32::try_from(self.side).unwrap_or(0);
         match raw.gesture {
@@ -440,7 +601,7 @@ impl LiveHost for People {
             return true;
         }
         let row = usize::try_from(below_head / LINE).unwrap_or(usize::MAX);
-        let Some(person) = order(self.sort).get(row).copied() else {
+        let Some(person) = order(self.sort).get(self.offset + row).copied() else {
             return false;
         };
         if person == self.selected {
@@ -468,6 +629,7 @@ fn main() {
         shown: vec![0, 1],
         widths: [CELL; 4],
         resizing: None,
+        offset: 0,
         list: None,
     };
     if let Err(why) = LiveWindow::run(config, host) {

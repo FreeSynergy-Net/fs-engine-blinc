@@ -144,3 +144,7 @@
 
 /* the thin line between two windows of the live window */
 .fs-live-desktop { background: var(--fs-line); }
+
+/* the scroll bar: a clear track with a thumb, visible without hovering */
+.fs-scrollbar { background: var(--fs-bar); border: 1px solid var(--fs-line); }
+.fs-scrollbar-thumb { background: var(--fs-ink-dim); border-radius: var(--fs-radius); }
