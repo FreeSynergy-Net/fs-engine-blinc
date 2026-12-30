@@ -18,9 +18,9 @@ use super::scrollbar;
 pub const PARTS_USED: [&str; 4] = ["root", "head", "row", "cell"];
 
 /// The mark after the label of a column that orders the rows ascending.
-pub const ASCENDING_MARK: &str = "\u{25b2}";
+pub const ASCENDING_MARK: &str = "^";
 /// The mark after the label of a column that orders the rows descending.
-pub const DESCENDING_MARK: &str = "\u{25bc}";
+pub const DESCENDING_MARK: &str = "v";
 
 /// The text of a head cell: the label, and the mark of the order when the column node carries the slot `order` (`ascending` or
 /// `descending`; the state is the compositor's, the drawer only shows it as text, never by colour alone).
@@ -103,7 +103,7 @@ fn cell_box(width: Option<u32>, label: &str, keep: &str, factor: f32) -> Div {
     )
 }
 
-/// A head text split into its label and the order mark that was appended to it (` ▲` or ` ▼`, never cut).
+/// A head text split into its label and the order mark that was appended to it (` ^` or ` v`, plain text characters, never cut).
 fn split_mark(text: &str) -> (&str, &str) {
     for mark in [ASCENDING_MARK, DESCENDING_MARK] {
         if let Some(label) = text.strip_suffix(mark).and_then(|t| t.strip_suffix(' ')) {

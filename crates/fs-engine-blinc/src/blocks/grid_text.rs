@@ -59,8 +59,8 @@ mod tests {
     #[test]
     fn a_very_long_label_is_cut_at_the_room_and_keeps_its_mark() {
         let long = "x".repeat(5000);
-        let shown = fit_label(&long, " \u{25b2}", 120.0, 1.08);
-        assert!(shown.ends_with(" \u{25b2}"), "the order mark is never cut");
+        let shown = fit_label(&long, " ^", 120.0, 1.08);
+        assert!(shown.ends_with(" ^"), "the order mark is never cut");
         assert!(shown.contains(ELLIPSIS));
         assert!(measured(&shown, 1.08) <= 120.0 + 1.0, "it fits the room");
         assert!(shown.len() < long.len());
