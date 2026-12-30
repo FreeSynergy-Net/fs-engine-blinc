@@ -210,7 +210,11 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
         .sum();
     // the rows that scroll are windowed by the compositor: `count` rows in all, the first shown is `offset`
     let rows = match (number_of(node, "count"), number_of(node, "offset")) {
-        (Some(count), Some(offset)) if count > view.rows.len() as i64 => Some((count, offset)),
+        (Some(count), Some(offset))
+            if count > i64::try_from(view.rows.len()).unwrap_or(i64::MAX) =>
+        {
+            Some((count, offset))
+        }
         _ => None,
     };
     // ONE visible width for the decision and for the thumb: the frame minus both paddings minus the vertical track when there is one
@@ -226,21 +230,21 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
         (number_of(node, "scroll-x").unwrap_or(0).max(0) as f32).min((total - visible).max(0.0));
     let mut grid = draw_values_scrolled(&view, &widths, scroll);
     let corner = if sideways { scrollbar::TRACK } else { 0.0 };
-    if let Some((count, offset)) = rows {
-        if let Some(bar) = scrollbar::vertical(
+    if let Some((count, offset)) = rows
+        && let Some(bar) = scrollbar::vertical(
             count,
             offset,
             view.rows.len(),
             BODY_TOP,
             (frame_height - BODY_TOP - corner).max(0.0),
-        ) {
-            grid = grid.child(bar);
-        }
+        )
+    {
+        grid = grid.child(bar);
     }
-    if sideways {
-        if let Some(bar) = scrollbar::horizontal(total, scroll, visible, frame_width - track) {
-            grid = grid.child(bar);
-        }
+    if sideways
+        && let Some(bar) = scrollbar::horizontal(total, scroll, visible, frame_width - track)
+    {
+        grid = grid.child(bar);
     }
     Ok(grid)
 }
