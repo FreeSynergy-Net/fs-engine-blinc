@@ -63,13 +63,19 @@ mod tests {
     #[test]
     fn an_entry_of_the_menu_bar_is_no_popup_line() {
         let parent = parent_with(MENU_BAR, 2);
-        assert!(popup_classes(&parent.children[0], Some(&parent)).is_empty());
+        assert_eq!(
+            popup_classes(&parent.children[0], Some(&parent)),
+            Vec::<&str>::new()
+        );
     }
 
     #[test]
     fn an_entry_without_a_parent_or_a_block_that_is_no_entry_is_no_popup_line() {
         let parent = parent_with("app-window", 1);
-        assert!(popup_classes(&parent.children[0], None).is_empty());
-        assert!(popup_classes(&node(5, "text"), Some(&parent)).is_empty());
+        assert_eq!(popup_classes(&parent.children[0], None), Vec::<&str>::new());
+        assert_eq!(
+            popup_classes(&node(5, "text"), Some(&parent)),
+            Vec::<&str>::new()
+        );
     }
 }
