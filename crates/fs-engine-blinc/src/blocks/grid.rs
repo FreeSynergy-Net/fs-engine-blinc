@@ -9,6 +9,7 @@ use blinc_layout::text;
 use fs_core_component::grid::{Grid, GridColumn, GridRow};
 use fs_core_engine::{Node, SceneRefusal};
 
+use super::grid_drag;
 use super::grid_text::{HEAD_BOLD_FACTOR, fit_label};
 use super::read::{flag_of, list_of, number_of, text_of};
 use super::scrollbar;
@@ -242,6 +243,25 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
         && let Some(bar) = scrollbar::horizontal(total, scroll, visible, frame_width - track)
     {
         grid = grid.child(bar);
+    }
+    if let Some(drag) = grid_drag::drag_of(node) {
+        let labels: Vec<String> = view
+            .columns
+            .iter()
+            .map(|column| column.label.clone())
+            .collect();
+        let pixels: Vec<f32> = (0..labels.len())
+            .map(|at| {
+                widths
+                    .get(at)
+                    .copied()
+                    .flatten()
+                    .unwrap_or(DEFAULT_COLUMN_WIDTH) as f32
+            })
+            .collect();
+        for part in grid_drag::overlay(&labels, &pixels, scroll, body_top, &drag) {
+            grid = grid.child(part);
+        }
     }
     Ok(grid)
 }

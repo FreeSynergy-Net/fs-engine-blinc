@@ -12,6 +12,7 @@ pub mod form_field;
 pub mod gantt;
 pub mod gantt_kept;
 pub mod grid;
+pub mod grid_drag;
 pub mod grid_fit;
 pub mod grid_text;
 pub mod list;
