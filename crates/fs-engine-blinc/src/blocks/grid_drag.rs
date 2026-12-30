@@ -1,6 +1,6 @@
 //! The column drag of a grid: while a head is dragged the grid node carries `drag-column`, `drag-x` and `drop-index` (the compositor's
-//! state); the drawer shows a ghost of the head label under the pointer, a drop marker and a small preview of the head row as it looks
-//! when dropped. The engine only reads the three numbers and the column nodes: the layout itself is the compositor's.
+//! state); the drawer shows a ghost of the head label under the pointer, a drop marker and the head row as it looks when dropped
+//! (in place of the heads). The engine only reads the three numbers and the column nodes: the layout itself is the compositor's.
 //!
 //! Pattern: Value reader (the three numbers) and Builder (the elements of the drag).
 
@@ -12,8 +12,6 @@ use super::read::number_of;
 
 /// The most room the ghost takes, in logical pixels.
 const GHOST_MAX: f32 = 220.0;
-/// The gap between the head row and the preview strip, in logical pixels.
-const PREVIEW_GAP: f32 = 6.0;
 
 /// A column drag in progress.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -45,18 +43,51 @@ pub fn order_after_drop(count: usize, drag: &Drag) -> Vec<usize> {
     order
 }
 
-/// The elements of the drag over the grid: the ghost, the drop marker and the preview strip. `labels` and `widths` are per column (logical
-/// pixels), `scroll` the horizontal scroll, `head` the height of the head row.
+/// The elements of the drag over the grid, bottom to top: the head row as it looks after the drop (it replaces the heads, so the preview
+/// hides no data), the drop marker and the ghost of the dragged head under the pointer. `labels` and `widths` are per column (logical
+/// pixels), `scroll` the horizontal scroll, `head` the height of the head row. Every part is an overlay root: Blinc paints the text of the
+/// body above the boxes of a sibling, so only an overlay root really covers the real heads below.
 pub fn overlay(labels: &[String], widths: &[f32], scroll: f32, head: f32, drag: &Drag) -> Vec<Div> {
     if drag.column >= labels.len() {
         return Vec::new();
     }
     let order = order_after_drop(labels.len(), drag);
-    let ghost_width = widths
-        .get(drag.column)
-        .copied()
-        .unwrap_or(GHOST_MAX)
-        .min(GHOST_MAX);
+    let width_of = |at: usize| widths.get(at).copied().unwrap_or(0.0);
+    let mut preview = div()
+        .class("fs-grid-preview")
+        .absolute()
+        .left(-scroll)
+        .top(0.0)
+        .h(head)
+        .flex_row()
+        .overlay_root();
+    for at in &order {
+        let mut chip = div()
+            .class("fs-grid-preview-chip")
+            .w(width_of(*at))
+            .h(head)
+            .px(2.0)
+            .child(text(&labels[*at]));
+        if *at == drag.column {
+            chip = chip.class("fs-grid-preview-moved");
+        }
+        preview = preview.child(chip);
+    }
+    // the left edge of the dragged column after the drop: the widths of the columns that stand before it
+    let before: f32 = order
+        .iter()
+        .take_while(|at| **at != drag.column)
+        .map(|at| width_of(*at))
+        .sum();
+    let marker = div()
+        .class("fs-grid-drop-marker")
+        .absolute()
+        .left((before - scroll - 1.0).max(0.0))
+        .top(0.0)
+        .w(2.0)
+        .h(head)
+        .overlay_root();
+    let ghost_width = width_of(drag.column).min(GHOST_MAX);
     let ghost = div()
         .class("fs-grid-ghost")
         .absolute()
@@ -65,34 +96,9 @@ pub fn overlay(labels: &[String], widths: &[f32], scroll: f32, head: f32, drag: 
         .w(ghost_width)
         .h(head)
         .px(2.0)
+        .overlay_root()
         .child(text(&labels[drag.column]));
-    // the left edge of the dragged column after the drop: the widths of the columns that stand before it
-    let before: f32 = order
-        .iter()
-        .take_while(|at| **at != drag.column)
-        .map(|at| widths.get(*at).copied().unwrap_or(0.0))
-        .sum();
-    let marker = div()
-        .class("fs-grid-drop-marker")
-        .absolute()
-        .left((before - scroll - 1.0).max(0.0))
-        .top(0.0)
-        .w(2.0)
-        .h(head);
-    let mut preview = div()
-        .class("fs-grid-preview")
-        .absolute()
-        .left(8.0)
-        .top(head + PREVIEW_GAP)
-        .flex_row();
-    for at in order {
-        let mut chip = div().class("fs-grid-preview-chip").child(text(&labels[at]));
-        if at == drag.column {
-            chip = chip.class("fs-grid-preview-moved");
-        }
-        preview = preview.child(chip);
-    }
-    vec![ghost, marker, preview]
+    vec![preview, marker, ghost]
 }
 
 #[cfg(test)]
@@ -122,5 +128,13 @@ mod tests {
     #[test]
     fn a_column_that_does_not_exist_changes_nothing() {
         assert_eq!(order_after_drop(3, &drag(7, 1)), [0, 1, 2]);
+    }
+
+    #[test]
+    fn the_overlay_is_the_preview_row_the_marker_and_the_ghost_in_that_order() {
+        let labels: Vec<String> = ["a", "b", "c"].iter().map(|l| (*l).to_owned()).collect();
+        let parts = overlay(&labels, &[100.0, 100.0, 100.0], 0.0, 28.0, &drag(0, 1));
+        assert_eq!(parts.len(), 3);
+        assert!(overlay(&labels, &[100.0; 3], 0.0, 28.0, &drag(9, 1)).is_empty());
     }
 }

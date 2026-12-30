@@ -143,11 +143,11 @@
 .fs-grid-cell-text { overflow: hidden; white-space: nowrap; }
 
 /* the column drag: the ghost of the head under the pointer, the drop marker and the preview of the head row after the drop */
-.fs-grid-ghost { background: var(--fs-accent); color: var(--fs-accent-ink); border: 1px solid var(--fs-line); font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25); align-items: center; overflow: hidden; white-space: nowrap; }
+.fs-grid-ghost { background: var(--fs-accent); color: var(--fs-accent-ink); border: 1px solid var(--fs-line); font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35); align-items: center; overflow: hidden; white-space: nowrap; }
 .fs-grid-drop-marker { background: var(--fs-accent-ink); }
-.fs-grid-preview { background: var(--fs-surface); border: 1px solid var(--fs-line); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22); padding: var(--fs-space-small); gap: var(--fs-space-small); }
-.fs-grid-preview-chip { background: var(--fs-bar); color: var(--fs-ink); padding: 2px var(--fs-space); font-size: 12px; }
-.fs-grid-preview-moved { background: var(--fs-accent); color: var(--fs-accent-ink); font-weight: 600; }
+.fs-grid-preview { background: var(--fs-bar); border-bottom: 1px solid var(--fs-line); overflow: hidden; font-weight: 600; }
+.fs-grid-preview-chip { align-items: center; overflow: hidden; white-space: nowrap; flex-shrink: 0; border-right: 1px solid var(--fs-line); color: var(--fs-ink); }
+.fs-grid-preview-moved { background: var(--fs-accent); color: var(--fs-accent-ink); }
 
 /* the thin line between two windows of the live window */
 .fs-live-desktop { background: var(--fs-line); }
