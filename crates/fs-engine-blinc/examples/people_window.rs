@@ -6,8 +6,8 @@
 
 use fs_core_engine_contract::{
     AiMark, BlockName, CheckedScene, ConnectionAudience, DisplayText, DrawTarget, EngineDraw,
-    FrameFace, Geometry, Gesture, IconName, LookName, Node, NodeId, RawInput, Scene, SlotName,
-    SlotValue, TrustedLayer,
+    FrameFace, Geometry, Gesture, IconName, LookName, Node, NodeId, Point, RawInput, Scene,
+    SlotName, SlotValue, TrustedLayer,
 };
 use fs_engine_blinc::live::{LiveHost, LiveWindow, Presenting, WindowConfig, desktop_size};
 use fs_engine_blinc::{BlincEngine, WindowRaster};
@@ -26,7 +26,12 @@ const LINE: i32 = 28;
 /// The inner padding of the grid in the default look (`--fs-space-large`).
 const PAD: i32 = 12;
 /// The width of one cell of the grid in the default look.
-const CELL: i32 = 150;
+const CELL: u32 = 150;
+/// The padding at the left of the head and of every row (`--fs-space`) before the first cell.
+const ROW_PAD: i32 = 8;
+/// The narrowest and the widest a column can be dragged.
+const MIN_CELL: u32 = 40;
+const MAX_CELL: u32 = 600;
 /// The fields of a person the list can show as columns (stand-in for the fields of the record kind of the object).
 const FIELDS: [&str; 4] = ["Name", "Role", "Mail", "Note"];
 /// The column chooser under the list: one box per field, `CHOICE_W` wide, `CHOICE_H` high, at `CHOICE_Y` in the window.
@@ -125,11 +130,18 @@ fn order(sort: Option<(usize, bool)>) -> Vec<usize> {
     people
 }
 
-fn list_scene(selected: usize, side: u32, sort: Option<(usize, bool)>, shown: &[usize]) -> Node {
+fn list_scene(
+    selected: usize,
+    side: u32,
+    sort: Option<(usize, bool)>,
+    shown: &[usize],
+    widths: &[u32; 4],
+) -> Node {
     let columns = shown
         .iter()
         .map(|&by| {
-            let column = with_text(node(10 + by as u64, "text", LIST), "label", FIELDS[by]);
+            let column = with_text(node(10 + by as u64, "text", LIST), "label", FIELDS[by])
+                .with_slot(slot("width"), SlotValue::Number(i64::from(widths[by])));
             match sort {
                 Some((sorted, ascending)) if sorted == by => with_text(
                     column,
@@ -268,6 +280,9 @@ struct People {
     sort: Option<(usize, bool)>,
     /// The fields shown as columns, in order (the chooser changes them).
     shown: Vec<usize>,
+    /// The width of each field's column and the shown column whose right border is dragged.
+    widths: [u32; 4],
+    resizing: Option<usize>,
     list: Option<DrawTarget>,
 }
 
@@ -286,12 +301,45 @@ impl People {
     fn draw_all(&self) -> Result<(), String> {
         let root = node_at(3, "workbench", 0, (TOTAL, LIST.1))
             .with_slot(slot("side-width"), SlotValue::Number(i64::from(self.side)))
-            .with_child(list_scene(self.selected, self.side, self.sort, &self.shown))
+            .with_child(list_scene(
+                self.selected,
+                self.side,
+                self.sort,
+                &self.shown,
+                &self.widths,
+            ))
             .with_child(detail_scene(self.selected, self.side));
         let root = chooser_boxes(self.side, &self.shown)
             .into_iter()
             .fold(root, Node::with_child);
         self.draw(DrawTarget(1), root, TOTAL)
+    }
+}
+
+impl People {
+    /// The x of the left edge of the shown column `index`.
+    fn cell_left(&self, index: usize) -> i32 {
+        let before: u32 = self.shown.iter().take(index).map(|&f| self.widths[f]).sum();
+        PAD + ROW_PAD + i32::try_from(before).unwrap_or(0)
+    }
+
+    /// The shown column whose right border is under the point in the head row.
+    fn border_at(&self, point: Point) -> Option<usize> {
+        if !(BAND + PAD..BAND + PAD + LINE).contains(&point.y) {
+            return None;
+        }
+        (0..self.shown.len()).find(|&i| {
+            let right = self.cell_left(i) + i32::try_from(self.widths[self.shown[i]]).unwrap_or(0);
+            (point.x - right).abs() <= GRAB
+        })
+    }
+
+    /// The shown column under the x of the point.
+    fn column_at(&self, x: i32) -> Option<usize> {
+        (0..self.shown.len()).find(|&i| {
+            let left = self.cell_left(i);
+            x >= left && x < left + i32::try_from(self.widths[self.shown[i]]).unwrap_or(0)
+        })
     }
 }
 
@@ -327,6 +375,26 @@ impl LiveHost for People {
                 self.dragging = false;
                 return false;
             }
+            Gesture::Press(point) if self.border_at(point).is_some() => {
+                self.resizing = self.border_at(point);
+                return false;
+            }
+            Gesture::Move(point) if self.resizing.is_some() => {
+                let Some(column) = self.resizing else {
+                    return false;
+                };
+                let field = self.shown[column];
+                let wide =
+                    (point.x - self.cell_left(column)).clamp(MIN_CELL as i32, MAX_CELL as i32);
+                let wide = u32::try_from(wide).unwrap_or(CELL);
+                let changed = wide != self.widths[field];
+                self.widths[field] = wide;
+                return changed;
+            }
+            Gesture::Release(_) if self.resizing.is_some() => {
+                self.resizing = None;
+                return false;
+            }
             _ => {}
         }
         let Gesture::Press(point) = raw.gesture else {
@@ -359,8 +427,7 @@ impl LiveHost for People {
         let below_head = point.y - BAND - PAD - LINE;
         if below_head < 0 {
             let on_head = point.y >= BAND + PAD;
-            let column = (point.x - PAD) / CELL;
-            let Some(&by) = usize::try_from(column).ok().and_then(|c| self.shown.get(c)) else {
+            let Some(by) = self.column_at(point.x).map(|c| self.shown[c]) else {
                 return false;
             };
             if !on_head || point.x < PAD {
@@ -399,6 +466,8 @@ fn main() {
         dragging: false,
         sort: None,
         shown: vec![0, 1],
+        widths: [CELL; 4],
+        resizing: None,
         list: None,
     };
     if let Err(why) = LiveWindow::run(config, host) {

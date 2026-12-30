@@ -9,7 +9,7 @@ use blinc_layout::text;
 use fs_core_component::grid::{Grid, GridRow};
 use fs_core_engine::{Node, SceneRefusal};
 
-use super::read::{flag_of, list_of, text_of};
+use super::read::{flag_of, list_of, number_of, text_of};
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
 pub const PARTS_USED: [&str; 4] = ["root", "head", "row", "cell"];
@@ -51,10 +51,38 @@ pub fn values(node: &Node) -> Grid {
 
 /// The element of the grid: the head, then one row per row of the values with exactly as many cells as there are columns.
 pub fn draw_values(view: &Grid) -> Div {
+    draw_values_with_widths(view, &[])
+}
+
+/// The widths in logical pixels that the column nodes carry in the slot `width` (none when the node has no usable one).
+pub fn column_widths(node: &Node) -> Vec<Option<u32>> {
+    list_of(node, "columns")
+        .iter()
+        .map(|c| {
+            number_of(c, "width")
+                .and_then(|w| u32::try_from(w).ok())
+                .filter(|w| *w > 0)
+        })
+        .collect()
+}
+
+/// A cell of the given width (the look's width when there is none).
+fn cell_box(width: Option<u32>) -> Div {
+    let cell = div().class("fs-grid-cell");
+    match width {
+        #[allow(clippy::cast_precision_loss)]
+        Some(w) => cell.w(w as f32),
+        None => cell,
+    }
+}
+
+/// The element of the grid with the widths of its columns (one per column; a missing one is the look's width).
+pub fn draw_values_with_widths(view: &Grid, widths: &[Option<u32>]) -> Div {
+    let width_of = |at: usize| widths.get(at).copied().flatten();
     let mut root = div().class("fs-grid");
     let mut head = div().class("fs-grid-head");
-    for label in view.columns.iter().take(view.width()) {
-        head = head.child(div().class("fs-grid-cell").child(text(label)));
+    for (at, label) in view.columns.iter().take(view.width()).enumerate() {
+        head = head.child(cell_box(width_of(at)).child(text(label)));
     }
     root = root.child(head);
     for (at, data) in view.rows.iter().enumerate() {
@@ -65,8 +93,8 @@ pub fn draw_values(view: &Grid) -> Div {
         if data.current {
             row = row.class("fs-grid-row-current");
         }
-        for cell in view.cells(at) {
-            row = row.child(div().class("fs-grid-cell").child(text(&cell)));
+        for (column, cell) in view.cells(at).into_iter().enumerate() {
+            row = row.child(cell_box(width_of(column)).child(text(&cell)));
         }
         root = root.child(row);
     }
@@ -78,5 +106,5 @@ pub fn draw_values(view: &Grid) -> Div {
 /// # Errors
 /// Never today; the type is the one of every drawer.
 pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
-    Ok(draw_values(&values(node)))
+    Ok(draw_values_with_widths(&values(node), &column_widths(node)))
 }
