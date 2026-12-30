@@ -69,11 +69,20 @@ pub fn column_widths(node: &Node) -> Vec<Option<u32>> {
 /// The width of a column that has none of its own, in logical pixels.
 pub const DEFAULT_COLUMN_WIDTH: u32 = 150;
 
-/// A cell of the given width (the default width when there is none).
-fn cell_box(width: Option<u32>) -> Div {
+/// The space the look puts at both sides of the label of a cell together (`--fs-space` twice), in logical pixels.
+const CELL_PADDING: f32 = 16.0;
+
+/// A cell of the given width (the default width when there is none) with its label: the label sits in an inner box with padding at
+/// both sides and the ellipsis cuts inside that padding, so the text of two cells never touches.
+fn cell_box(width: Option<u32>, label: &str) -> Div {
     #[allow(clippy::cast_precision_loss)]
     let wide = width.unwrap_or(DEFAULT_COLUMN_WIDTH) as f32;
-    div().class("fs-grid-cell").w(wide)
+    div().class("fs-grid-cell").w(wide).child(
+        div()
+            .class("fs-grid-cell-text")
+            .w((wide - CELL_PADDING).max(1.0))
+            .child(text(label)),
+    )
 }
 
 /// The element of the grid with the widths of its columns (one per column; a missing one is the look's width).
@@ -82,7 +91,7 @@ pub fn draw_values_with_widths(view: &Grid, widths: &[Option<u32>]) -> Div {
     let mut root = div().class("fs-grid");
     let mut head = div().class("fs-grid-head");
     for (at, label) in view.columns.iter().take(view.width()).enumerate() {
-        head = head.child(cell_box(width_of(at)).child(text(label)));
+        head = head.child(cell_box(width_of(at), label));
     }
     root = root.child(head);
     for (at, data) in view.rows.iter().enumerate() {
@@ -94,7 +103,7 @@ pub fn draw_values_with_widths(view: &Grid, widths: &[Option<u32>]) -> Div {
             row = row.class("fs-grid-row-current");
         }
         for (column, cell) in view.cells(at).into_iter().enumerate() {
-            row = row.child(cell_box(width_of(column)).child(text(&cell)));
+            row = row.child(cell_box(width_of(column), &cell));
         }
         root = root.child(row);
     }
