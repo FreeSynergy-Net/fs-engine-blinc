@@ -33,12 +33,24 @@ pub struct MenuEntry {
     pub separator: bool,
     /// Does the line's condition not hold?
     pub disabled: bool,
-    /// Is the line checked (a line of a check list) or the chosen one (a line of a choice)? Shown as a mark in words, never by colour alone.
-    pub on: bool,
-    /// Is the line a check (a press keeps the menu open, so several are switched in one go)? Then the mark is a box.
-    pub check: bool,
+    /// The state the line shows as a mark in words, never by colour alone.
+    pub mark: Mark,
     /// Is the check one that cannot be taken away (the last column that is shown)? It is dimmed but not struck through.
     pub locked: bool,
+}
+
+/// What kind of line it is and its state: a plain line, the chosen line of a choice, or a check line (a press keeps the menu open, so several
+/// are switched in one go).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mark {
+    /// A plain line: no mark.
+    Plain,
+    /// The chosen line of a choice.
+    Chosen,
+    /// A check line that is checked.
+    Checked,
+    /// A check line that is not checked.
+    Unchecked,
 }
 
 /// The mark of a checked and an unchecked check line, and of the chosen line of a choice.
@@ -55,19 +67,26 @@ pub fn values(node: &Node) -> MenuEntry {
         shortcut: text_of(node, "shortcut"),
         separator: flag_of(node, "separator"),
         disabled: node.state.has(StateFlag::Disabled),
-        on: node.state.has(StateFlag::Selected),
-        check: flag_of(node, "stays-open"),
+        mark: match (
+            flag_of(node, "stays-open"),
+            node.state.has(StateFlag::Selected),
+        ) {
+            (true, true) => Mark::Checked,
+            (true, false) => Mark::Unchecked,
+            (false, true) => Mark::Chosen,
+            (false, false) => Mark::Plain,
+        },
         locked: flag_of(node, "locked"),
     }
 }
 
 /// The mark a line shows in words: a box for a check line, a dot for the chosen line of a choice, none for a plain line.
 pub fn mark_of(view: &MenuEntry) -> Option<&'static str> {
-    match (view.check, view.on) {
-        (true, true) => Some(MARK_CHECKED),
-        (true, false) => Some(MARK_UNCHECKED),
-        (false, true) => Some(MARK_CHOSEN),
-        (false, false) => None,
+    match view.mark {
+        Mark::Checked => Some(MARK_CHECKED),
+        Mark::Unchecked => Some(MARK_UNCHECKED),
+        Mark::Chosen => Some(MARK_CHOSEN),
+        Mark::Plain => None,
     }
 }
 
@@ -126,23 +145,22 @@ pub fn draw_entry_node(node: &Node) -> Result<Div, SceneRefusal> {
 mod tests {
     use super::*;
 
-    fn entry(check: bool, on: bool) -> MenuEntry {
+    fn entry(mark: Mark) -> MenuEntry {
         MenuEntry {
             label: "Name".to_string(),
             shortcut: None,
             separator: false,
             disabled: false,
-            on,
-            check,
+            mark,
             locked: false,
         }
     }
 
     #[test]
     fn a_check_line_shows_a_box_a_chosen_line_a_dot_and_a_plain_line_no_mark() {
-        assert_eq!(mark_of(&entry(true, true)), Some(MARK_CHECKED));
-        assert_eq!(mark_of(&entry(true, false)), Some(MARK_UNCHECKED));
-        assert_eq!(mark_of(&entry(false, true)), Some(MARK_CHOSEN));
-        assert_eq!(mark_of(&entry(false, false)), None);
+        assert_eq!(mark_of(&entry(Mark::Checked)), Some(MARK_CHECKED));
+        assert_eq!(mark_of(&entry(Mark::Unchecked)), Some(MARK_UNCHECKED));
+        assert_eq!(mark_of(&entry(Mark::Chosen)), Some(MARK_CHOSEN));
+        assert_eq!(mark_of(&entry(Mark::Plain)), None);
     }
 }
