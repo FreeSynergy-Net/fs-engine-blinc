@@ -66,14 +66,14 @@ pub fn column_widths(node: &Node) -> Vec<Option<u32>> {
         .collect()
 }
 
-/// A cell of the given width (the look's width when there is none).
+/// The width of a column that has none of its own, in logical pixels.
+pub const DEFAULT_COLUMN_WIDTH: u32 = 150;
+
+/// A cell of the given width (the default width when there is none).
 fn cell_box(width: Option<u32>) -> Div {
-    let cell = div().class("fs-grid-cell");
-    match width {
-        #[allow(clippy::cast_precision_loss)]
-        Some(w) => cell.w(w as f32),
-        None => cell,
-    }
+    #[allow(clippy::cast_precision_loss)]
+    let wide = width.unwrap_or(DEFAULT_COLUMN_WIDTH) as f32;
+    div().class("fs-grid-cell").w(wide)
 }
 
 /// The element of the grid with the widths of its columns (one per column; a missing one is the look's width).
