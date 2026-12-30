@@ -22,6 +22,7 @@ mod fit_state;
 pub mod live;
 mod live_state;
 mod look;
+mod popup;
 mod raster;
 mod trusted;
 

@@ -15,10 +15,11 @@ use std::sync::Mutex;
 use blinc_layout::div::{Div, div};
 use fs_core_engine::{
     CheckedScene, ConnectionAudience, Cursor, DrawTarget, EngineCapabilities, EngineDraw,
-    EngineProfile, Frame, FrameFormat, LookName, MENU_BAR, MENU_ENTRY, MaxSize, Node, NodeId,
-    SceneCode, SceneEvent, SceneRefusal, SetText, TEXT_MAX_BYTES_CEILING, TrustedEvent, refuse,
+    EngineProfile, Frame, FrameFormat, LookName, MaxSize, Node, NodeId, SceneCode, SceneEvent,
+    SceneRefusal, SetText, TEXT_MAX_BYTES_CEILING, TrustedEvent, refuse,
 };
 
+use crate::popup::popup_classes;
 use crate::{Drawers, Raster, RasterFault};
 
 /// The largest frame this engine draws per side.
@@ -126,29 +127,6 @@ impl<R: Raster> BlincEngine<R> {
 struct Layers {
     body: Vec<Div>,
     overlay: Vec<Div>,
-}
-
-/// The classes of the box of a line of a popup (the look gives it an opaque panel); the last line closes the panel. A line is an entry
-/// below a menu entry, or an entry the compositor placed free in the window (a context menu at the pointer): any entry whose parent is not
-/// the menu bar.
-fn popup_classes(node: &Node, parent: Option<&Node>) -> Vec<&'static str> {
-    let Some(parent) = parent else {
-        return Vec::new();
-    };
-    if node.block.as_str() != MENU_ENTRY || parent.block.as_str() == MENU_BAR {
-        return Vec::new();
-    }
-    let last = parent
-        .children
-        .iter()
-        .rev()
-        .find(|line| line.block.as_str() == MENU_ENTRY)
-        .is_some_and(|line| line.id == node.id);
-    if last {
-        vec!["fs-popup-line", "fs-popup-last"]
-    } else {
-        vec!["fs-popup-line"]
-    }
 }
 
 /// Does the node carry a size of its own (so geometry places it)?
