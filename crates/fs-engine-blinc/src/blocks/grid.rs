@@ -228,6 +228,7 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
 
 /// The elements a column drag or a border drag puts over the grid, each as its OWN element: the engine places every one as a lifted shell
 /// of its own over the grid (like a popup), so they paint below the trusted layer; nested in the grid they would paint above it.
+#[allow(clippy::cast_precision_loss)]
 pub fn overlay_of(node: &Node) -> Vec<Div> {
     let metrics = Metrics::of(node);
     let pixels: Vec<f32> = (0..metrics.view.columns.len())

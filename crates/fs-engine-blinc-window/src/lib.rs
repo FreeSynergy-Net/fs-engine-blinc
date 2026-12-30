@@ -6,4 +6,5 @@
 //!
 //! Pattern: Adapter – the live host and the engine port over the compositor.
 
+pub mod args;
 pub mod host;
