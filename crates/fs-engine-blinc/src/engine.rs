@@ -30,6 +30,7 @@ pub struct BlincEngine<R: Raster> {
     raster: R,
     events: Mutex<HashMap<DrawTarget, Vec<SceneEvent>>>,
     live: crate::live_state::LiveState,
+    fits: crate::fit_state::FitState,
 }
 
 impl<R: Raster> BlincEngine<R> {
@@ -41,6 +42,7 @@ impl<R: Raster> BlincEngine<R> {
             raster,
             events: Mutex::new(HashMap::new()),
             live: crate::live_state::LiveState::default(),
+            fits: crate::fit_state::FitState::default(),
         }
     }
 
@@ -167,6 +169,7 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
         // a look the engine does not have is refused before anything is drawn (conformance row E9)
         self.capabilities().check_look(scene)?;
         self.live.drawn(target, &scene.root);
+        self.fits.drawn(target, &scene.root);
         let geometry = scene.root.geometry;
         // the canvas is the whole window: the root sits at its own place (below the frame bar of the trusted layer), so the canvas
         // reaches to the far edge of the root, not only as far as the root is big
@@ -240,8 +243,13 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
         self.live.set_cursor(target, cursor);
     }
 
+    fn fit_width(&self, target: DrawTarget, node: NodeId, column: u32) -> Option<u32> {
+        self.fits.width(target, node, column)
+    }
+
     fn forget(&self, target: DrawTarget) {
         self.live.forget(target);
+        self.fits.forget(target);
         self.queues().remove(&target);
         self.raster.forget(target);
     }

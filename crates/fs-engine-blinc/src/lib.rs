@@ -18,6 +18,7 @@
 mod blocks;
 mod drawers;
 mod engine;
+mod fit_state;
 pub mod live;
 mod live_state;
 mod look;
