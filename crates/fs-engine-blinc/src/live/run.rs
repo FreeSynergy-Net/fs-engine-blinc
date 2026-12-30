@@ -25,7 +25,7 @@ use super::slots::{Presented, WindowRaster};
 type CloseSlot = Rc<RefCell<Option<Arc<dyn Fn() + Send + Sync>>>>;
 
 /// The space between two windows in pixels.
-pub const GAP: u32 = 8;
+pub const GAP: u32 = 1;
 
 /// What the host wants after a draw.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -75,7 +75,11 @@ fn row(presented: Vec<Presented>) -> (Div, Vec<Placed>) {
     let sizes: Vec<_> = presented.iter().map(|p| (p.width, p.height)).collect();
     let (total, high) = desktop_size(&sizes);
     #[allow(clippy::cast_precision_loss)]
-    let mut root = div().w(total as f32).h(high as f32).overflow_clip();
+    let mut root = div()
+        .class("fs-live-desktop")
+        .w(total as f32)
+        .h(high as f32)
+        .overflow_clip();
     let mut placed = Vec::new();
     let mut x = 0;
     for window in presented {

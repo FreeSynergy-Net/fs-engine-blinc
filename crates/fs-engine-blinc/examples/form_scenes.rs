@@ -32,7 +32,7 @@ fn node(id: u64, block: &str) -> Node {
     Node::new(
         NodeId::new(id),
         BlockName::parse(block).expect("block"),
-        Geometry::new(0, 8, WIDTH, HEIGHT - 8).expect("geometry"),
+        Geometry::new(0, 32, WIDTH, HEIGHT - 32).expect("geometry"),
     )
 }
 
@@ -136,12 +136,12 @@ fn scene_of(root: Node) -> Scene {
     let frame = FrameFace {
         program: DisplayText::new("Look check (SAMPLE DATA)").expect("text"),
         icon: IconName::parse("tasks").expect("icon"),
-        geometry: Geometry::new(0, 0, WIDTH, 4).expect("frame"),
+        geometry: Geometry::new(0, 0, WIDTH, 28).expect("frame"),
     };
     let trusted = TrustedLayer::new(
         frame,
         AiMark::Absent,
-        Geometry::new(0, 4, WIDTH, 4).expect("zone"),
+        Geometry::new(0, 28, WIDTH, 4).expect("zone"),
         None,
     );
     Scene::new(LookName::parse("default").expect("look"), root, trusted)

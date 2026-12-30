@@ -12,10 +12,12 @@ use fs_core_engine_contract::{
 use fs_engine_blinc::live::{LiveHost, LiveWindow, Presenting, WindowConfig, desktop_size};
 use fs_engine_blinc::{BlincEngine, WindowRaster};
 
-const LIST: (u32, u32) = (300, 420);
+const LIST: (u32, u32) = (340, 420);
 const DETAIL: (u32, u32) = (440, 420);
-const BAND: i32 = 8;
+const BAND: i32 = 32;
 const LINE: i32 = 28;
+/// The inner padding of the grid in the default look (`--fs-space-large`).
+const PAD: i32 = 12;
 
 /// Sample people: name, role, mail addresses, note.
 const PEOPLE: [(&str, &str, &[&str], &str); 6] = [
@@ -76,7 +78,7 @@ fn node(id: u64, block: &str, size: (u32, u32)) -> Node {
     Node::new(
         NodeId::new(id),
         BlockName::parse(block).expect("block"),
-        Geometry::new(0, 8, size.0, size.1 - 8).expect("geometry"),
+        Geometry::new(0, 32, size.0, size.1 - 32).expect("geometry"),
     )
 }
 
@@ -160,12 +162,12 @@ fn scene_of(root: Node, width: u32) -> Scene {
     let frame = FrameFace {
         program: DisplayText::new("People (SAMPLE DATA)").expect("text"),
         icon: IconName::parse("people").expect("icon"),
-        geometry: Geometry::new(0, 0, width, 4).expect("frame"),
+        geometry: Geometry::new(0, 0, width, 28).expect("frame"),
     };
     let trusted = TrustedLayer::new(
         frame,
         AiMark::Absent,
-        Geometry::new(0, 4, width, 4).expect("zone"),
+        Geometry::new(0, 28, width, 4).expect("zone"),
         None,
     );
     Scene::new(LookName::parse("default").expect("look"), root, trusted)
@@ -212,7 +214,7 @@ impl LiveHost for People {
         let Gesture::Press(point) = raw.gesture else {
             return false;
         };
-        let below_head = point.y - BAND - LINE;
+        let below_head = point.y - BAND - PAD - LINE;
         if below_head < 0 {
             return false;
         }

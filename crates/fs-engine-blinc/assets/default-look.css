@@ -23,7 +23,7 @@
 .fs-workbench-divider { background: var(--fs-line); }
 
 /* detail page: the head over the fields, each field a label over its value (the direction, gaps and padding are set on the elements by the drawer) */
-.fs-detail-page { background: var(--fs-surface); color: var(--fs-ink); }
+.fs-detail-page { background: var(--fs-surface); color: var(--fs-ink); padding: var(--fs-space-large); }
 .fs-detail-page-head { border-bottom: 1px solid var(--fs-line); }
 .fs-detail-page-title { font-weight: 600; font-size: 20px; }
 .fs-detail-page-summary { color: var(--fs-ink-dim); }
@@ -130,8 +130,11 @@
 .fs-trusted-prompt-title { font-weight: 700; }
 
 /* grid (list view): the head over the rows, each row one line of cells; the selected row is marked besides its colour by the drawer's class */
-.fs-grid { display: flex; flex-direction: column; background: var(--fs-surface); color: var(--fs-ink); }
+.fs-grid { display: flex; flex-direction: column; background: var(--fs-surface); color: var(--fs-ink); padding: var(--fs-space-large); }
 .fs-grid-head { display: flex; flex-direction: row; height: 28px; align-items: center; padding: 0 var(--fs-space); background: var(--fs-bar); border-bottom: 1px solid var(--fs-line); font-weight: 600; }
 .fs-grid-row { display: flex; flex-direction: row; height: 28px; align-items: center; padding: 0 var(--fs-space); border-bottom: 1px solid var(--fs-line); }
 .fs-grid-row-selected { background: var(--fs-accent); color: var(--fs-accent-ink); font-weight: 600; }
-.fs-grid-cell { width: 130px; }
+.fs-grid-cell { width: 150px; padding-right: var(--fs-space-large); }
+
+/* the thin line between two windows of the live window */
+.fs-live-desktop { background: var(--fs-line); }
