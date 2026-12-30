@@ -177,45 +177,6 @@ pub fn draw_values_scrolled(
     root
 }
 
-/// The elements a column drag or a border drag puts over the grid (none when no drag runs): the state is the compositor's, the drawer only
-/// shows it.
-#[allow(clippy::cast_precision_loss)]
-fn drag_parts(
-    node: &Node,
-    view: &Grid,
-    widths: &[Option<u32>],
-    frame: (f32, f32),
-    scroll: f32,
-    head: f32,
-) -> Vec<Div> {
-    let pixels: Vec<f32> = (0..view.columns.len())
-        .map(|at| {
-            widths
-                .get(at)
-                .copied()
-                .flatten()
-                .unwrap_or(DEFAULT_COLUMN_WIDTH) as f32
-        })
-        .collect();
-    let mut parts = Vec::new();
-    if let Some(drag) = grid_drag::drag_of(node) {
-        let labels: Vec<String> = view
-            .columns
-            .iter()
-            .map(|column| column.label.clone())
-            .collect();
-        parts.extend(grid_drag::overlay(
-            &labels, &pixels, frame.0, scroll, head, &drag,
-        ));
-    }
-    if let Some(resize) = grid_drag::resize_of(node) {
-        parts.extend(grid_drag::resize_overlay(
-            &pixels, frame.0, frame.1, scroll, head, &resize,
-        ));
-    }
-    parts
-}
-
 /// The drawer of a scene node.
 ///
 /// # Errors
@@ -224,6 +185,9 @@ fn drag_parts(
 pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
     let view = values(node);
     let widths = column_widths(node);
+    // while a column is dragged the body opens the gap of the head (the columns in the order after the drop, an empty one for the dragged)
+    let dragged = grid_drag::drag_of(node).map(|drag| grid_drag::reordered(&view, &widths, &drag));
+    let (shown, shown_widths) = dragged.as_ref().map_or((&view, &widths), |(v, w)| (v, w));
     // the bars belong to the table: its node geometry (head and body) is their frame; the head row stays above the vertical bar and the
     // corner square where the two bars meet is left free
     let (frame_width, frame_height) = (node.geometry.width() as f32, node.geometry.height() as f32);
@@ -268,7 +232,7 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
     // the offset never passes the end of the columns (else the columns leave the clip while the thumb stops)
     let scroll =
         (number_of(node, "scroll-x").unwrap_or(0).max(0) as f32).min((total - visible).max(0.0));
-    let mut grid = draw_values_scrolled(&view, &widths, scroll, heights, &SortMarks::of(node));
+    let mut grid = draw_values_scrolled(shown, shown_widths, scroll, heights, &SortMarks::of(node));
     let corner = if sideways { scrollbar::TRACK } else { 0.0 };
     if let Some((count, offset)) = rows
         && let Some(bar) = scrollbar::vertical(
@@ -286,10 +250,24 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
     {
         grid = grid.child(bar);
     }
-    for part in drag_parts(
+    let pixels: Vec<f32> = (0..view.columns.len())
+        .map(|at| {
+            widths
+                .get(at)
+                .copied()
+                .flatten()
+                .unwrap_or(DEFAULT_COLUMN_WIDTH) as f32
+        })
+        .collect();
+    let labels: Vec<String> = view
+        .columns
+        .iter()
+        .map(|column| column.label.clone())
+        .collect();
+    for part in grid_drag::parts(
         node,
-        &view,
-        &widths,
+        &labels,
+        &pixels,
         (frame_width, frame_height),
         scroll,
         body_top,

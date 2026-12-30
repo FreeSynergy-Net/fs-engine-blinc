@@ -2,15 +2,14 @@
 //! state); the drawer shows a slightly transparent copy of the head (the ghost) under the pointer and the head row with a gap at the place
 //! the column would get (in place of the heads). The engine only reads the three numbers and the column nodes: the layout itself is the compositor's.
 //!
-//! The same module shows a border drag (resizing a column): the node carries `resize-column` and `resize-width`; the drawer shows a strong
-//! border line at the right edge of that column and a readout of its width, so the person sees how much they resized while they drag.
-//!
 //! Pattern: Value reader (the numbers) and Builder (the elements of the drag).
 
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
+use fs_core_component::grid::{Grid, GridColumn};
 use fs_core_engine::Node;
 
+use super::grid_resize;
 use super::read::number_of;
 
 /// The most room the ghost takes, in logical pixels.
@@ -102,59 +101,66 @@ pub fn overlay(
     vec![row, ghost]
 }
 
-/// A border drag (a column being resized) in progress.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Resize {
-    /// The index of the column among the column nodes whose right border is dragged.
-    pub column: usize,
-    /// The width the column has now, in logical pixels.
-    pub width: u32,
+/// The grid as it looks while a column is dragged: the columns in the order after the drop, and in the place of the dragged one an EMPTY
+/// column of the same width (the gap), in the head and in every row, so the body opens the same gap as the head row.
+pub fn reordered(view: &Grid, widths: &[Option<u32>], drag: &Drag) -> (Grid, Vec<Option<u32>>) {
+    let order = order_after_drop(view.columns.len(), drag);
+    let mut shown = view.clone();
+    shown.columns = order
+        .iter()
+        .map(|at| {
+            if *at == drag.column {
+                GridColumn::new("")
+            } else {
+                view.columns[*at].clone()
+            }
+        })
+        .collect();
+    shown.rows = view
+        .rows
+        .iter()
+        .map(|row| {
+            let mut moved = row.clone();
+            moved.cells = order
+                .iter()
+                .map(|at| {
+                    if *at == drag.column {
+                        String::new()
+                    } else {
+                        row.cells.get(*at).cloned().unwrap_or_default()
+                    }
+                })
+                .collect();
+            moved
+        })
+        .collect();
+    let widths = order
+        .iter()
+        .map(|at| widths.get(*at).copied().flatten())
+        .collect();
+    (shown, widths)
 }
 
-/// The border drag the node carries; none unless both numbers are there.
-pub fn resize_of(node: &Node) -> Option<Resize> {
-    let column = usize::try_from(number_of(node, "resize-column")?).ok()?;
-    let width = u32::try_from(number_of(node, "resize-width")?).ok()?;
-    Some(Resize { column, width })
-}
-
-/// The width of the readout chip in logical pixels.
-const READOUT_WIDTH: f32 = 64.0;
-
-/// The elements of a border drag over the grid: the border line at the right edge of the column (the whole height of the grid) and the
-/// readout of its width at the end of the head row. Both are overlay roots and are kept inside the grid node (`frame` wide and `height`
-/// high), since the numbers are client data.
-pub fn resize_overlay(
-    widths: &[f32],
-    frame: f32,
-    height: f32,
+/// The elements a column drag or a border drag puts over the grid (none when no drag runs): the state is the compositor's, the drawer only
+/// shows it. `labels` and `pixels` are per column of the grid as the scene gives it, `frame` the size of the grid node.
+pub fn parts(
+    node: &Node,
+    labels: &[String],
+    pixels: &[f32],
+    frame: (f32, f32),
     scroll: f32,
     head: f32,
-    resize: &Resize,
 ) -> Vec<Div> {
-    if resize.column >= widths.len() {
-        return Vec::new();
+    let mut parts = Vec::new();
+    if let Some(drag) = drag_of(node) {
+        parts.extend(overlay(labels, pixels, frame.0, scroll, head, &drag));
     }
-    let edge: f32 = widths.iter().take(resize.column + 1).sum::<f32>() - scroll;
-    let line = div()
-        .class("fs-grid-resize-line")
-        .absolute()
-        .left((edge - 1.0).clamp(0.0, (frame - 2.0).max(0.0)))
-        .top(0.0)
-        .w(2.0)
-        .h(height)
-        .overlay_root();
-    let readout = div()
-        .class("fs-grid-resize-readout")
-        .absolute()
-        .left((edge - READOUT_WIDTH - 4.0).clamp(0.0, (frame - READOUT_WIDTH).max(0.0)))
-        .top(0.0)
-        .w(READOUT_WIDTH)
-        .h(head)
-        .px(2.0)
-        .overlay_root()
-        .child(text(&format!("{} px", resize.width)));
-    vec![line, readout]
+    if let Some(resize) = grid_resize::resize_of(node) {
+        parts.extend(grid_resize::resize_overlay(
+            pixels, frame.0, frame.1, scroll, head, &resize,
+        ));
+    }
+    parts
 }
 
 #[cfg(test)]
@@ -195,23 +201,6 @@ mod tests {
     }
 
     #[test]
-    fn a_border_drag_draws_the_line_and_the_readout_and_a_missing_column_nothing() {
-        let resize = Resize {
-            column: 1,
-            width: 120,
-        };
-        assert_eq!(
-            resize_overlay(&[100.0; 3], 300.0, 200.0, 0.0, 28.0, &resize).len(),
-            2
-        );
-        let missing = Resize {
-            column: 5,
-            width: 120,
-        };
-        assert!(resize_overlay(&[100.0; 3], 300.0, 200.0, 0.0, 28.0, &missing).is_empty());
-    }
-
-    #[test]
     fn moving_the_last_column_left_and_back_right_lands_where_the_gap_is() {
         // 4 columns, the last one dragged: to the front, in the middle, and back to the end
         assert_eq!(order_after_drop(4, &drag(3, 0)), [3, 0, 1, 2]);
@@ -225,5 +214,25 @@ mod tests {
         assert_eq!(order_after_drop(4, &drag(1, 2)), [0, 2, 1, 3]);
         assert_eq!(order_after_drop(4, &drag(1, 3)), [0, 2, 3, 1]);
         assert_eq!(order_after_drop(4, &drag(0, 3)), [1, 2, 3, 0]);
+    }
+
+    #[test]
+    fn the_body_opens_the_same_gap_as_the_head() {
+        let mut view = Grid {
+            columns: ["a", "b", "c"]
+                .iter()
+                .map(|l| GridColumn::new(*l))
+                .collect(),
+            ..Grid::default()
+        };
+        view.rows = vec![fs_core_component::grid::GridRow {
+            cells: ["1", "2", "3"].iter().map(|c| (*c).to_owned()).collect(),
+            ..fs_core_component::grid::GridRow::default()
+        }];
+        let (shown, widths) = reordered(&view, &[Some(10), Some(20), Some(30)], &drag(0, 1));
+        let heads: Vec<&str> = shown.columns.iter().map(|c| c.label.as_str()).collect();
+        assert_eq!(heads, ["b", "", "c"]);
+        assert_eq!(shown.rows[0].cells, ["2", "", "3"]);
+        assert_eq!(widths, [Some(20), Some(10), Some(30)]);
     }
 }
