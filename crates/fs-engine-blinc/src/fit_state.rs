@@ -42,6 +42,10 @@ impl FitState {
 }
 
 fn collect(node: &Node, found: &mut HashMap<NodeId, Node>) {
+    // a node of the trusted layer is never kept: it never answers
+    if node.id.in_trusted_range() {
+        return;
+    }
     if node.block.as_str() == "grid" {
         found.insert(node.id, node.clone());
     }

@@ -6,7 +6,7 @@
 
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
-use fs_core_component::grid::{Grid, GridRow};
+use fs_core_component::grid::{Grid, GridColumn, GridRow};
 use fs_core_engine::{Node, SceneRefusal};
 
 use super::grid_text::{HEAD_BOLD_FACTOR, fit_label};
@@ -35,7 +35,10 @@ pub fn head_text(column: &Node) -> String {
 /// The values the node carries.
 pub fn values(node: &Node) -> Grid {
     Grid {
-        columns: list_of(node, "columns").iter().map(head_text).collect(),
+        columns: list_of(node, "columns")
+            .iter()
+            .map(|column| GridColumn::new(head_text(column)))
+            .collect(),
         rows: list_of(node, "rows")
             .iter()
             .map(|row| GridRow {
@@ -46,8 +49,10 @@ pub fn values(node: &Node) -> Grid {
                     .collect(),
                 selected: flag_of(row, "selected"),
                 current: flag_of(row, "current"),
+                ..GridRow::default()
             })
             .collect(),
+        ..Grid::default()
     }
 }
 
@@ -138,8 +143,8 @@ pub fn draw_values_scrolled(
     if let Some(high) = heights.head {
         head = head.h(high);
     }
-    for (at, label) in view.columns.iter().take(view.width()).enumerate() {
-        let (name, mark) = split_mark(label);
+    for (at, column) in view.columns.iter().take(view.width()).enumerate() {
+        let (name, mark) = split_mark(&column.label);
         head = head.child(shifted(
             cell_box(width_of(at), name, mark, HEAD_BOLD_FACTOR),
             at == 0,

@@ -123,7 +123,7 @@ impl LiveHost for People {
 
 fn compositor(engine: &Arc<Blinc>, frontend: &FrontendRef) -> Compositor<Ports> {
     let blocks = engine.capabilities().blocks;
-    let known = KnownBlocks::from_names(blocks.iter().map(|block| block.as_str()))
+    let known = KnownBlocks::from_names(blocks.iter().map(BlockName::as_str))
         .expect("the blocks of the engine are block names");
     let description = read_description(data::DESCRIPTION, &known, ReadLimits::default())
         .expect("the description reads");
