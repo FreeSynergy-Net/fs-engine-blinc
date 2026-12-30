@@ -14,6 +14,13 @@ use fs_engine_blinc::{BlincEngine, WindowRaster};
 
 const LIST: (u32, u32) = (340, 420);
 const DETAIL: (u32, u32) = (440, 420);
+/// The width of both panes together (the window is not resizable).
+const TOTAL: u32 = LIST.0 + DETAIL.0;
+/// The smallest widths of the list and of the detail pane while the divider is dragged.
+const MIN_LIST: u32 = 160;
+const MIN_DETAIL: u32 = 240;
+/// The half width of the band around the divider that takes a drag.
+const GRAB: i32 = 4;
 const BAND: i32 = 32;
 const LINE: i32 = 28;
 /// The inner padding of the grid in the default look (`--fs-space-large`).
@@ -87,7 +94,7 @@ fn node_at(id: u64, block: &str, x: i32, size: (u32, u32)) -> Node {
     )
 }
 
-fn list_scene(selected: usize) -> Node {
+fn list_scene(selected: usize, side: u32) -> Node {
     let columns = ["Name", "Role"]
         .iter()
         .enumerate()
@@ -116,12 +123,12 @@ fn list_scene(selected: usize) -> Node {
             )
         })
         .collect();
-    node_at(1, "grid", 0, LIST)
+    node_at(1, "grid", 0, (side, LIST.1))
         .with_slot(slot("columns"), SlotValue::List(columns))
         .with_slot(slot("rows"), SlotValue::List(rows))
 }
 
-fn detail_scene(person: usize) -> Node {
+fn detail_scene(person: usize, side: u32) -> Node {
     let (name, role, mails, note) = PEOPLE[person];
     let value = |id: u64, content: &str| with_text(node(id, "text", DETAIL), "text", content);
     let mail = with_text(
@@ -156,7 +163,12 @@ fn detail_scene(person: usize) -> Node {
     let face = with_text(node(5, "avatar", DETAIL), "name", name);
     with_flag(
         with_text(
-            node_at(2, "detail-page", i32::try_from(LIST.0).unwrap_or(0), DETAIL),
+            node_at(
+                2,
+                "detail-page",
+                i32::try_from(side).unwrap_or(0),
+                (TOTAL - side, LIST.1),
+            ),
             "title",
             name,
         ),
@@ -185,6 +197,9 @@ fn scene_of(root: Node, width: u32) -> Scene {
 struct People {
     engine: BlincEngine<WindowRaster>,
     selected: usize,
+    /// Where the list ends (the divider), changed by dragging it.
+    side: u32,
+    dragging: bool,
     list: Option<DrawTarget>,
 }
 
@@ -201,11 +216,11 @@ impl People {
     }
 
     fn draw_all(&self) -> Result<(), String> {
-        let root = node_at(3, "workbench", 0, (LIST.0 + DETAIL.0, LIST.1))
-            .with_slot(slot("side-width"), SlotValue::Number(i64::from(LIST.0)))
-            .with_child(list_scene(self.selected))
-            .with_child(detail_scene(self.selected));
-        self.draw(DrawTarget(1), root, LIST.0 + DETAIL.0)
+        let root = node_at(3, "workbench", 0, (TOTAL, LIST.1))
+            .with_slot(slot("side-width"), SlotValue::Number(i64::from(self.side)))
+            .with_child(list_scene(self.selected, self.side))
+            .with_child(detail_scene(self.selected, self.side));
+        self.draw(DrawTarget(1), root, TOTAL)
     }
 }
 
@@ -223,10 +238,30 @@ impl LiveHost for People {
         if Some(target) != self.list {
             return false;
         }
+        let side = i32::try_from(self.side).unwrap_or(0);
+        match raw.gesture {
+            Gesture::Press(point) if (point.x - side).abs() <= GRAB => {
+                self.dragging = true;
+                return false;
+            }
+            Gesture::Move(point) if self.dragging => {
+                let widest = i32::try_from(TOTAL - MIN_DETAIL).unwrap_or(0);
+                let at = point.x.clamp(i32::try_from(MIN_LIST).unwrap_or(0), widest);
+                let at = u32::try_from(at).unwrap_or(self.side);
+                let changed = at != self.side;
+                self.side = at;
+                return changed;
+            }
+            Gesture::Release(_) if self.dragging => {
+                self.dragging = false;
+                return false;
+            }
+            _ => {}
+        }
         let Gesture::Press(point) = raw.gesture else {
             return false;
         };
-        if point.x >= i32::try_from(LIST.0).unwrap_or(0) {
+        if point.x >= side - GRAB {
             return false;
         }
         let below_head = point.y - BAND - PAD - LINE;
@@ -243,7 +278,7 @@ impl LiveHost for People {
 }
 
 fn main() {
-    let (width, height) = desktop_size(&[(LIST.0 + DETAIL.0, LIST.1)]);
+    let (width, height) = desktop_size(&[(TOTAL, LIST.1)]);
     let config = WindowConfig {
         title: "FreeSynergy".to_owned(),
         width,
@@ -253,6 +288,8 @@ fn main() {
     let host = People {
         engine: BlincEngine::new(WindowRaster),
         selected: 0,
+        side: LIST.0,
+        dragging: false,
         list: None,
     };
     if let Err(why) = LiveWindow::run(config, host) {
