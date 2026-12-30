@@ -69,8 +69,8 @@ pub fn column_widths(node: &Node) -> Vec<Option<u32>> {
 /// The width of a column that has none of its own, in logical pixels.
 pub const DEFAULT_COLUMN_WIDTH: u32 = 150;
 
-/// The space the look puts at both sides of the label of a cell together (`--fs-space` twice), in logical pixels.
-const CELL_PADDING: f32 = 16.0;
+/// The padding at each side of the label of a cell in Blinc units of 4 logical pixels (8 pixels).
+const CELL_PADDING_UNITS: f32 = 2.0;
 
 /// A cell of the given width (the default width when there is none) with its label: the label sits in an inner box with padding at
 /// both sides and the ellipsis cuts inside that padding, so the text of two cells never touches.
@@ -80,7 +80,8 @@ fn cell_box(width: Option<u32>, label: &str) -> Div {
     div().class("fs-grid-cell").w(wide).child(
         div()
             .class("fs-grid-cell-text")
-            .w((wide - CELL_PADDING).max(1.0))
+            .w_full()
+            .px(CELL_PADDING_UNITS)
             .child(text(label)),
     )
 }
