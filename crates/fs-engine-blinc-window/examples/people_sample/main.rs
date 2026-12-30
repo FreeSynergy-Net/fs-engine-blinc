@@ -23,14 +23,13 @@ mod sample_data;
 
 use fs_core_compositor::windows::PortSet;
 use fs_engine_blinc_window::host::WindowHost;
-use fs_engine_blinc_window::shared::Shared;
 use sample_data::{DESCRIPTION, RECORDS};
 
 type Ports = PortSet<
     FakeDescriptionSource,
     FakeDoor,
     FakeClock,
-    Connection<Shared>,
+    Connection<Arc<BlincEngine<WindowRaster>>>,
     SharedLink,
     FakeActionSink,
     FakeNonceSource,
@@ -69,7 +68,7 @@ fn compositor(
         descriptions: FakeDescriptionSource::new().with(frontend.clone(), description),
         door: FakeDoor::new(),
         clock: FakeClock::new(),
-        draw: Connection::new(Shared(engine.clone()), ConnectionAudience::Compositor),
+        draw: Connection::new(engine.clone(), ConnectionAudience::Compositor),
         link: SharedLink(link),
         sink: FakeActionSink::new(),
         ids: FakeNonceSource::new(),

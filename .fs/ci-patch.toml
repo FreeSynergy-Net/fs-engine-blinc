@@ -4,8 +4,8 @@ index = "https://github.com/FreeSynergy-Net/fs-crates"
 
 [patch.freesynergy]
 fs-core-code = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }
-fs-core-engine = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "077a26151ed98e18a459c109c5ca91baf2e01498" }
-fs-core-engine-kit = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "077a26151ed98e18a459c109c5ca91baf2e01498" }
+fs-core-engine = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "d9c97ffbf755d4f588dcaf83aac08c7fad6af676" }
+fs-core-engine-kit = { git = "https://github.com/FreeSynergy-Net/fs-core-engine", rev = "d9c97ffbf755d4f588dcaf83aac08c7fad6af676" }
 fs-core-component = { git = "https://github.com/FreeSynergy-Net/fs-core-component", rev = "fefade8e877ef58f04d4377756f6a8a064665c27" }
 # the compositor and what it needs, by pushed sha (the first window runs through it with the fakes of its kit)
 fs-core-value = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }

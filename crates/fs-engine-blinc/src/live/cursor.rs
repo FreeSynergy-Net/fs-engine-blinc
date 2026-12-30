@@ -16,6 +16,10 @@ pub fn style_of(cursor: Cursor) -> CursorStyle {
         Cursor::Text => CursorStyle::Text,
         Cursor::ResizeHorizontal => CursorStyle::ResizeEW,
         Cursor::ResizeVertical => CursorStyle::ResizeNS,
+        Cursor::Grab => CursorStyle::Grab,
+        Cursor::Grabbing => CursorStyle::Grabbing,
+        // a word added to the contract later shows the arrow until the engine maps it
+        _ => CursorStyle::Default,
     }
 }
 
@@ -30,5 +34,7 @@ mod tests {
         assert_eq!(style_of(Cursor::ResizeVertical), CursorStyle::ResizeNS);
         assert_eq!(style_of(Cursor::Pointer), CursorStyle::Pointer);
         assert_eq!(style_of(Cursor::Text), CursorStyle::Text);
+        assert_eq!(style_of(Cursor::Grab), CursorStyle::Grab);
+        assert_eq!(style_of(Cursor::Grabbing), CursorStyle::Grabbing);
     }
 }
