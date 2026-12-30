@@ -155,7 +155,11 @@ fn detail_scene(person: usize) -> Node {
         .with_slot(slot("fields"), SlotValue::List(about_fields));
     let face = with_text(node(5, "avatar", DETAIL), "name", name);
     with_flag(
-        with_text(node(2, "detail-page", DETAIL), "title", name),
+        with_text(
+            node_at(2, "detail-page", i32::try_from(LIST.0).unwrap_or(0), DETAIL),
+            "title",
+            name,
+        ),
         "editing",
         false,
     )
