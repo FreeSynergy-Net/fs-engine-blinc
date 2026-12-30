@@ -21,6 +21,8 @@
 .fs-app-window { background: var(--fs-page); color: var(--fs-ink); }
 .fs-workbench { background: var(--fs-page); color: var(--fs-ink); }
 .fs-workbench-divider { background: var(--fs-line); }
+/* the grip of the divider: a short bar in the middle of the line, so the place to drag is seen */
+.fs-workbench-grip { background: var(--fs-ink-dim); border-radius: var(--fs-radius); }
 
 /* detail page: the head over the fields, each field a label over its value (the direction, gaps and padding are set on the elements by the drawer) */
 .fs-detail-page { background: var(--fs-surface); color: var(--fs-ink); padding: var(--fs-space-large); }
@@ -135,6 +137,8 @@
 .fs-grid-row { display: flex; flex-direction: row; height: 28px; align-items: center; padding: 0 var(--fs-space); border-bottom: 1px solid var(--fs-line); }
 .fs-grid-row-selected { background: var(--fs-accent); color: var(--fs-accent-ink); font-weight: 600; }
 .fs-grid-cell { overflow: hidden; flex-shrink: 0; }
+/* the border between two heads is visible: a thin separator at the right of every head cell (it is also the place that takes a drag) */
+.fs-grid-head .fs-grid-cell { border-right: 1px solid var(--fs-line); }
 .fs-grid-cell-text { overflow: hidden; white-space: nowrap; }
 
 /* the thin line between two windows of the live window */
