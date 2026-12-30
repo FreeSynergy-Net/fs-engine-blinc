@@ -173,7 +173,7 @@ fn list_scene(
             )
         })
         .collect();
-    node_at(1, "grid", 0, (side, LIST.1))
+    node_at(1, "grid", 0, (side - 6, LIST.1))
         .with_slot(slot("columns"), SlotValue::List(columns))
         .with_slot(slot("rows"), SlotValue::List(rows))
 }
