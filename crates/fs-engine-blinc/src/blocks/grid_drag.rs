@@ -1,6 +1,6 @@
 //! The column drag of a grid: while a head is dragged the grid node carries `drag-column`, `drag-x` and `drop-index` (the compositor's
-//! state); the drawer shows a ghost of the head label under the pointer, a drop marker and the head row as it looks when dropped
-//! (in place of the heads). The engine only reads the three numbers and the column nodes: the layout itself is the compositor's.
+//! state); the drawer shows a slightly transparent copy of the head (the ghost) under the pointer and the head row with a gap at the place
+//! the column would get (in place of the heads). The engine only reads the three numbers and the column nodes: the layout itself is the compositor's.
 //!
 //! The same module shows a border drag (resizing a column): the node carries `resize-column` and `resize-width`; the drawer shows a strong
 //! border line at the right edge of that column and a readout of its width, so the person sees how much they resized while they drag.
@@ -15,6 +15,8 @@ use super::read::number_of;
 
 /// The most room the ghost takes, in logical pixels.
 const GHOST_MAX: f32 = 220.0;
+/// How opaque the ghost is: a little transparent, still readable.
+const GHOST_OPACITY: f32 = 0.85;
 
 /// A column drag in progress.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -46,11 +48,12 @@ pub fn order_after_drop(count: usize, drag: &Drag) -> Vec<usize> {
     order
 }
 
-/// The elements of the drag over the grid, bottom to top: the head row as it looks after the drop (it replaces the heads, so the preview
-/// hides no data), the drop marker and the ghost of the dragged head under the pointer. `labels` and `widths` are per column (logical
-/// pixels), `frame` the width of the grid node (nothing of the drag leaves it: the pointer position is client data), `scroll` the
-/// horizontal scroll, `head` the height of the head row. Every part is an overlay root: Blinc paints the text of the
-/// body above the boxes of a sibling, so only an overlay root really covers the real heads below.
+/// The elements of the drag over the grid, bottom to top: the head row with a GAP (a free slot as wide as the dragged column) at the place
+/// the column would get, and the ghost, a slightly transparent copy of the dragged head under the pointer. The row replaces the heads, so
+/// it hides no data; the gap moves with the pointer. `labels` and `widths` are per column (logical pixels), `frame` the width of the grid
+/// node (nothing of the drag leaves it: the pointer position is client data), `scroll` the horizontal scroll, `head` the height of the head
+/// row. Both parts are overlay roots: Blinc paints the text of the body above the boxes of a sibling, so only an overlay root really covers
+/// the real heads below.
 pub fn overlay(
     labels: &[String],
     widths: &[f32],
@@ -62,9 +65,8 @@ pub fn overlay(
     if drag.column >= labels.len() {
         return Vec::new();
     }
-    let order = order_after_drop(labels.len(), drag);
     let width_of = |at: usize| widths.get(at).copied().unwrap_or(0.0);
-    let mut preview = div()
+    let mut row = div()
         .class("fs-grid-preview")
         .absolute()
         .left(-scroll)
@@ -72,32 +74,19 @@ pub fn overlay(
         .h(head)
         .flex_row()
         .overlay_root();
-    for at in &order {
-        let mut chip = div()
-            .class("fs-grid-preview-chip")
-            .w(width_of(*at))
-            .h(head)
-            .px(2.0)
-            .child(text(&labels[*at]));
-        if *at == drag.column {
-            chip = chip.class("fs-grid-preview-moved");
-        }
-        preview = preview.child(chip);
+    // the order after the drop; the place of the dragged column is the gap, as wide as that column
+    for at in order_after_drop(labels.len(), drag) {
+        row = row.child(if at == drag.column {
+            div().class("fs-grid-gap").w(width_of(at)).h(head)
+        } else {
+            div()
+                .class("fs-grid-preview-chip")
+                .w(width_of(at))
+                .h(head)
+                .px(2.0)
+                .child(text(&labels[at]))
+        });
     }
-    // the left edge of the dragged column after the drop: the widths of the columns that stand before it
-    let before: f32 = order
-        .iter()
-        .take_while(|at| **at != drag.column)
-        .map(|at| width_of(*at))
-        .sum();
-    let marker = div()
-        .class("fs-grid-drop-marker")
-        .absolute()
-        .left((before - scroll - 1.0).clamp(0.0, (frame - 2.0).max(0.0)))
-        .top(0.0)
-        .w(2.0)
-        .h(head)
-        .overlay_root();
     let ghost_width = width_of(drag.column).min(GHOST_MAX).min(frame);
     let ghost = div()
         .class("fs-grid-ghost")
@@ -107,9 +96,10 @@ pub fn overlay(
         .w(ghost_width)
         .h(head)
         .px(2.0)
+        .opacity(GHOST_OPACITY)
         .overlay_root()
         .child(text(&labels[drag.column]));
-    vec![preview, marker, ghost]
+    vec![row, ghost]
 }
 
 /// A border drag (a column being resized) in progress.
@@ -197,10 +187,10 @@ mod tests {
     }
 
     #[test]
-    fn the_overlay_is_the_preview_row_the_marker_and_the_ghost_in_that_order() {
+    fn the_overlay_is_the_row_with_the_gap_and_the_ghost() {
         let labels: Vec<String> = ["a", "b", "c"].iter().map(|l| (*l).to_owned()).collect();
         let parts = overlay(&labels, &[100.0; 3], 300.0, 0.0, 28.0, &drag(0, 1));
-        assert_eq!(parts.len(), 3);
+        assert_eq!(parts.len(), 2);
         assert!(overlay(&labels, &[100.0; 3], 300.0, 0.0, 28.0, &drag(9, 1)).is_empty());
     }
 
@@ -219,5 +209,21 @@ mod tests {
             width: 120,
         };
         assert!(resize_overlay(&[100.0; 3], 300.0, 200.0, 0.0, 28.0, &missing).is_empty());
+    }
+
+    #[test]
+    fn moving_the_last_column_left_and_back_right_lands_where_the_gap_is() {
+        // 4 columns, the last one dragged: to the front, in the middle, and back to the end
+        assert_eq!(order_after_drop(4, &drag(3, 0)), [3, 0, 1, 2]);
+        assert_eq!(order_after_drop(4, &drag(3, 2)), [0, 1, 3, 2]);
+        assert_eq!(order_after_drop(4, &drag(3, 3)), [0, 1, 2, 3]);
+    }
+
+    #[test]
+    fn moving_a_middle_column_right_counts_the_others_without_the_dragged_one() {
+        // drop = the number of OTHER columns before the gap: from column 1 one place right is drop 2, not 3
+        assert_eq!(order_after_drop(4, &drag(1, 2)), [0, 2, 1, 3]);
+        assert_eq!(order_after_drop(4, &drag(1, 3)), [0, 2, 3, 1]);
+        assert_eq!(order_after_drop(4, &drag(0, 3)), [1, 2, 3, 0]);
     }
 }

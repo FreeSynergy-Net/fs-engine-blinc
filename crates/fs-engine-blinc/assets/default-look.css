@@ -144,10 +144,9 @@
 
 /* the column drag: the ghost of the head under the pointer, the drop marker and the preview of the head row after the drop */
 .fs-grid-ghost { background: var(--fs-accent); color: var(--fs-accent-ink); border: 1px solid var(--fs-line); font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35); align-items: center; overflow: hidden; white-space: nowrap; }
-.fs-grid-drop-marker { background: var(--fs-accent-ink); }
+.fs-grid-gap { background: var(--fs-page); border-right: 1px solid var(--fs-line); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.18); flex-shrink: 0; }
 .fs-grid-preview { background: var(--fs-bar); border-bottom: 1px solid var(--fs-line); overflow: hidden; font-weight: 600; }
 .fs-grid-preview-chip { align-items: center; overflow: hidden; white-space: nowrap; flex-shrink: 0; border-right: 1px solid var(--fs-line); color: var(--fs-ink); }
-.fs-grid-preview-moved { background: var(--fs-accent); color: var(--fs-accent-ink); }
 
 /* the border drag: a strong line at the border and the width of the column */
 .fs-grid-resize-line { background: var(--fs-accent-ink); }
