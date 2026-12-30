@@ -16,7 +16,7 @@ use blinc_app::WindowConfig;
 use blinc_app::windowed::WindowedApp;
 use blinc_layout::div::{Div, div};
 use blinc_layout::event_handler::EventContext;
-use fs_core_engine_contract::{DrawTarget, Gesture, Point, RawInput};
+use fs_core_engine::{DrawTarget, Gesture, Point, RawInput};
 
 use super::keys::{HeldKeys, KeyDown, Modifiers, key_input, scroll_steps, text_input};
 use super::slots::{Presented, WindowRaster};

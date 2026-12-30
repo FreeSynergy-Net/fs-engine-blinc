@@ -13,10 +13,10 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use blinc_layout::div::{Div, div};
-use fs_core_engine_contract::{
-    CheckedScene, ConnectionAudience, DrawTarget, EngineCapabilities, EngineDraw, Frame,
-    FrameFormat, MENU_ENTRY, MaxSize, Node, SceneCode, SceneEvent, SceneRefusal, TrustedEvent,
-    refuse,
+use fs_core_engine::{
+    CheckedScene, ConnectionAudience, Cursor, DrawTarget, EngineCapabilities, EngineDraw,
+    EngineProfile, Frame, FrameFormat, LookName, MENU_ENTRY, MaxSize, Node, NodeId, SceneCode,
+    SceneEvent, SceneRefusal, SetText, TEXT_MAX_BYTES_CEILING, TrustedEvent, refuse,
 };
 
 use crate::{Drawers, Raster, RasterFault};
@@ -29,6 +29,7 @@ pub struct BlincEngine<R: Raster> {
     drawers: Drawers,
     raster: R,
     events: Mutex<HashMap<DrawTarget, Vec<SceneEvent>>>,
+    live: crate::live_state::LiveState,
 }
 
 impl<R: Raster> BlincEngine<R> {
@@ -39,7 +40,19 @@ impl<R: Raster> BlincEngine<R> {
             drawers: Drawers::first_light(),
             raster,
             events: Mutex::new(HashMap::new()),
+            live: crate::live_state::LiveState::default(),
         }
+    }
+
+    /// The cursor the host asked for last for `target` (`Cursor::Default` before any ask): the live window applies it to its window.
+    pub fn cursor_of(&self, target: DrawTarget) -> Cursor {
+        self.live.cursor_of(target)
+    }
+
+    /// The texts the host set for `target` since the last call (only the latest of each node), each handed over once: the live window gives
+    /// each to the editor of its node.
+    pub fn take_texts(&self, target: DrawTarget) -> Vec<(NodeId, SetText)> {
+        self.live.take_texts(target)
     }
 
     /// The own element of a node; the nodes with a size of their own are placed into `layers`, the others nest in the flow.
@@ -143,11 +156,16 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
                 height: MAX_SIDE,
             },
             formats: vec![FrameFormat::Png],
+            looks: vec![LookName::parse("default").expect("a look name")],
+            // the profile is data of the engine (a card): until it is written the engine claims no capability and requires no token
+            profile: EngineProfile::default(),
         }
     }
 
     fn draw(&self, target: DrawTarget, scene: CheckedScene<'_>) -> Result<Frame, SceneRefusal> {
         let scene = scene.scene();
+        // a look the engine does not have is refused before anything is drawn (conformance row E9)
+        self.capabilities().check_look(scene)?;
         let geometry = scene.root.geometry;
         // the canvas is the whole window: the root sits at its own place (below the frame bar of the trusted layer), so the canvas
         // reaches to the far edge of the root, not only as far as the root is big
@@ -204,7 +222,25 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
         Ok(Vec::new())
     }
 
+    fn set_text(
+        &self,
+        target: DrawTarget,
+        node: NodeId,
+        text: SetText,
+    ) -> Result<(), SceneRefusal> {
+        if text.text.len() > TEXT_MAX_BYTES_CEILING {
+            return Err(refuse(SceneCode::TextTooLong));
+        }
+        self.live.set_text(target, node, text);
+        Ok(())
+    }
+
+    fn set_cursor(&self, target: DrawTarget, cursor: Cursor) {
+        self.live.set_cursor(target, cursor);
+    }
+
     fn forget(&self, target: DrawTarget) {
+        self.live.forget(target);
         self.queues().remove(&target);
         self.raster.forget(target);
     }

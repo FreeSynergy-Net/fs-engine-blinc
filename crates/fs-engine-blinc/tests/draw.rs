@@ -4,7 +4,7 @@
 mod common;
 
 use common::{FakeRaster, checked, node, scene, text};
-use fs_core_engine_contract::{ConnectionAudience, DrawTarget, EngineDraw, SceneCode};
+use fs_core_engine::{ConnectionAudience, DrawTarget, EngineDraw, SceneCode};
 use fs_engine_blinc::BlincEngine;
 
 #[test]
@@ -109,7 +109,7 @@ fn the_trusted_events_are_answered_only_to_the_compositor() {
 
 #[test]
 fn a_workbench_scene_is_drawn_with_and_without_a_divider() {
-    use fs_core_engine_contract::{SlotName, SlotValue};
+    use fs_core_engine::{SlotName, SlotValue};
     let engine = BlincEngine::new(FakeRaster);
     let plain = node(1, "workbench");
     let with_divider = node(1, "workbench").with_slot(
@@ -127,7 +127,7 @@ fn a_workbench_scene_is_drawn_with_and_without_a_divider() {
 #[test]
 fn the_detail_page_the_notice_and_the_checklist_are_drawn() {
     use common::flag;
-    use fs_core_engine_contract::{SlotName, SlotValue};
+    use fs_core_engine::{SlotName, SlotValue};
     let engine = BlincEngine::new(FakeRaster);
     let (title_name, title) = text("title", "Write the report");
     let values = |id: u64, list: Vec<&str>| {

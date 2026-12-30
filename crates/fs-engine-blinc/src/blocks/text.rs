@@ -5,7 +5,7 @@
 use blinc_layout::div::{Div, div};
 use blinc_layout::text as run;
 use fs_core_component::text::{Text, TextStyle};
-use fs_core_engine_contract::{Node, SceneCode, SceneRefusal, refuse};
+use fs_core_engine::{Node, SceneCode, SceneRefusal, refuse};
 
 use super::read::text_of;
 

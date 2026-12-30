@@ -10,7 +10,7 @@ use blinc_layout::div::{Div, div};
 use blinc_layout::text;
 use fs_core_component::detail_page::{DetailField, DetailPage, DetailSection};
 use fs_core_component::form_field::FieldVariant;
-use fs_core_engine_contract::{Node, SceneRefusal};
+use fs_core_engine::{Node, SceneRefusal};
 
 use super::avatar;
 use super::form_field;

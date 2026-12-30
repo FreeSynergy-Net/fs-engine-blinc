@@ -6,9 +6,7 @@ mod common;
 use common::{FakeRaster, checked, flag, node, scene, text};
 use fs_core_component::form_field::{FieldChoice, FieldVariant};
 use fs_core_component::{BlockName, Catalog};
-use fs_core_engine_contract::{
-    DrawTarget, EngineDraw, Node, NodeState, SlotName, SlotValue, StateFlag,
-};
+use fs_core_engine::{DrawTarget, EngineDraw, Node, NodeState, SlotName, SlotValue, StateFlag};
 use fs_engine_blinc::BlincEngine;
 use fs_engine_blinc::blocks_parts::{
     FIELD_CHECKED_MARK, FIELD_DISABLED_MARK, FIELD_FOCUS_MARK, FIELD_PLACEHOLDER_MARK,

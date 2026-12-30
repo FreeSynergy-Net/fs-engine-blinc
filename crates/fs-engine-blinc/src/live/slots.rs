@@ -9,7 +9,7 @@
 use std::cell::{Cell, RefCell};
 
 use blinc_layout::div::{Div, div};
-use fs_core_engine_contract::{DrawTarget, Frame, FrameFormat};
+use fs_core_engine::{DrawTarget, Frame, FrameFormat};
 
 use crate::{Raster, RasterFault};
 

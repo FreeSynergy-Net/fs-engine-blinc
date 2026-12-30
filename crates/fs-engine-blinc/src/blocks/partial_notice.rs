@@ -5,7 +5,7 @@
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
 use fs_core_component::partial_notice::PartialNotice;
-use fs_core_engine_contract::{Node, SceneRefusal};
+use fs_core_engine::{Node, SceneRefusal};
 
 use super::read::text_of;
 

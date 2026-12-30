@@ -6,7 +6,7 @@
 
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
-use fs_core_engine_contract::{AiMark, Geometry, PromptKind, TrustedLayer};
+use fs_core_engine::{AiMark, Geometry, PromptKind, TrustedLayer};
 
 fn placed(class: &str, geometry: Geometry) -> Div {
     #[allow(clippy::cast_precision_loss)]

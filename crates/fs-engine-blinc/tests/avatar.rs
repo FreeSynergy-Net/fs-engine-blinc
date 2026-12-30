@@ -6,7 +6,7 @@ mod common;
 use common::{FakeRaster, checked, flag, node, scene, text};
 use fs_core_component::avatar::{DEFAULT_SHOWN, Presence};
 use fs_core_component::{BlockName, Catalog};
-use fs_core_engine_contract::{DrawTarget, EngineDraw, Node, SlotName, SlotValue};
+use fs_core_engine::{DrawTarget, EngineDraw, Node, SlotName, SlotValue};
 use fs_engine_blinc::BlincEngine;
 use fs_engine_blinc::blocks_parts::{
     avatar_group_values, avatar_presence_of, avatar_presence_text, avatar_values, draw_avatar,

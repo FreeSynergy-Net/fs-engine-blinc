@@ -5,7 +5,7 @@ mod common;
 use common::{flag, node, text};
 use fs_core_component::detail_page::BLOCK;
 use fs_core_component::{BlockName, Catalog};
-use fs_core_engine_contract::{Node, SlotName, SlotValue};
+use fs_core_engine::{Node, SlotName, SlotValue};
 use fs_engine_blinc::blocks_parts::{detail_page_values, draw_detail_page};
 
 fn value(id: u64, content: &str) -> Node {

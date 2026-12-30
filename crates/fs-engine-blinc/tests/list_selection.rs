@@ -5,7 +5,7 @@
 mod common;
 
 use common::{FakeRaster, checked, node, scene, text};
-use fs_core_engine_contract::{
+use fs_core_engine::{
     DrawTarget, EngineDraw, Frame, Node, NodeState, SlotName, SlotValue, StateFlag,
 };
 use fs_engine_blinc::blocks_parts::{item_values, scroll_text};

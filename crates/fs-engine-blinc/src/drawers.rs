@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use blinc_layout::div::Div;
-use fs_core_engine_contract::{
+use fs_core_engine::{
     BlockName, MENU_BAR, MENU_ENTRY, Node, STATUS_LINE, SceneCode, SceneRefusal, refuse,
 };
 
