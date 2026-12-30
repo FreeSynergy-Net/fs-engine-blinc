@@ -10,6 +10,7 @@
 mod clicks;
 mod cursor;
 mod keys;
+mod router;
 mod run;
 mod slots;
 
