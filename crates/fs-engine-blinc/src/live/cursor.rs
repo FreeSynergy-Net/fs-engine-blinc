@@ -11,14 +11,13 @@ use fs_core_engine::Cursor;
 /// The Blinc cursor style for a cursor of the contract.
 pub fn style_of(cursor: Cursor) -> CursorStyle {
     match cursor {
-        Cursor::Default => CursorStyle::Default,
         Cursor::Pointer => CursorStyle::Pointer,
         Cursor::Text => CursorStyle::Text,
         Cursor::ResizeHorizontal => CursorStyle::ResizeEW,
         Cursor::ResizeVertical => CursorStyle::ResizeNS,
         Cursor::Grab => CursorStyle::Grab,
         Cursor::Grabbing => CursorStyle::Grabbing,
-        // a word added to the contract later shows the arrow until the engine maps it
+        // the arrow: the default word, and any word added to the contract later until the engine maps it
         _ => CursorStyle::Default,
     }
 }
