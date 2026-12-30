@@ -28,6 +28,10 @@ impl FitState {
     /// It sees the rows the scene SENT (the window of rows the compositor gives), not the whole list. The text is measured after the lock is
     /// released: only the copy of the one node is taken under it.
     pub(crate) fn width(&self, target: DrawTarget, node: NodeId, column: u32) -> Option<u32> {
+        // a node of the trusted layer never answers: a width is a length signal of text the person typed there
+        if node.in_trusted_range() {
+            return None;
+        }
         let grid = lock(&self.grids).get(&target)?.get(&node)?.clone();
         best_fit_width(&grid, usize::try_from(column).ok()?)
     }
