@@ -166,6 +166,7 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
         let scene = scene.scene();
         // a look the engine does not have is refused before anything is drawn (conformance row E9)
         self.capabilities().check_look(scene)?;
+        self.live.drawn(target, &scene.root);
         let geometry = scene.root.geometry;
         // the canvas is the whole window: the root sits at its own place (below the frame bar of the trusted layer), so the canvas
         // reaches to the far edge of the root, not only as far as the root is big
