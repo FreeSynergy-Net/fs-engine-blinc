@@ -33,7 +33,20 @@ pub struct MenuEntry {
     pub separator: bool,
     /// Does the line's condition not hold?
     pub disabled: bool,
+    /// Is the line checked (a line of a check list) or the chosen one (a line of a choice)? Shown as a mark in words, never by colour alone.
+    pub on: bool,
+    /// Is the line a check (a press keeps the menu open, so several are switched in one go)? Then the mark is a box.
+    pub check: bool,
+    /// Is the check one that cannot be taken away (the last column that is shown)? It is dimmed but not struck through.
+    pub locked: bool,
 }
+
+/// The mark of a checked and an unchecked check line, and of the chosen line of a choice.
+pub const MARK_CHECKED: &str = "[x]";
+/// The mark of an unchecked check line.
+pub const MARK_UNCHECKED: &str = "[ ]";
+/// The mark of the chosen line of a choice.
+pub const MARK_CHOSEN: &str = "(x)";
 
 /// The values the node carries; a missing slot is an empty, enabled line.
 pub fn values(node: &Node) -> MenuEntry {
@@ -42,6 +55,19 @@ pub fn values(node: &Node) -> MenuEntry {
         shortcut: text_of(node, "shortcut"),
         separator: flag_of(node, "separator"),
         disabled: node.state.has(StateFlag::Disabled),
+        on: node.state.has(StateFlag::Selected),
+        check: flag_of(node, "stays-open"),
+        locked: flag_of(node, "locked"),
+    }
+}
+
+/// The mark a line shows in words: a box for a check line, a dot for the chosen line of a choice, none for a plain line.
+pub fn mark_of(view: &MenuEntry) -> Option<&'static str> {
+    match (view.check, view.on) {
+        (true, true) => Some(MARK_CHECKED),
+        (true, false) => Some(MARK_UNCHECKED),
+        (false, true) => Some(MARK_CHOSEN),
+        (false, false) => None,
     }
 }
 
@@ -56,12 +82,18 @@ pub fn draw_values(view: &MenuEntry) -> Div {
     if view.disabled {
         root = root.class("fs-menu-entry-disabled");
     }
+    if view.locked {
+        root = root.class("fs-menu-entry-locked");
+    }
     if view.separator {
         return root
             .class("fs-menu-entry-separator")
             .child(div().class("fs-menu-entry-rule").child(text(RULE)));
     }
     let mut row = div().class("fs-menu-entry-row").flex_row();
+    if let Some(mark) = mark_of(view) {
+        row = row.child(div().class("fs-menu-entry-mark").child(text(mark)));
+    }
     row = row.child(div().class("fs-menu-entry-label").child(text(&view.label)));
     if let Some(shortcut) = &view.shortcut {
         row = row.child(
@@ -88,4 +120,29 @@ pub fn draw_bar_node(_node: &Node) -> Result<Div, SceneRefusal> {
 /// Never today; the type is the one of every drawer.
 pub fn draw_entry_node(node: &Node) -> Result<Div, SceneRefusal> {
     Ok(draw_values(&values(node)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn entry(check: bool, on: bool) -> MenuEntry {
+        MenuEntry {
+            label: "Name".to_string(),
+            shortcut: None,
+            separator: false,
+            disabled: false,
+            on,
+            check,
+            locked: false,
+        }
+    }
+
+    #[test]
+    fn a_check_line_shows_a_box_a_chosen_line_a_dot_and_a_plain_line_no_mark() {
+        assert_eq!(mark_of(&entry(true, true)), Some(MARK_CHECKED));
+        assert_eq!(mark_of(&entry(true, false)), Some(MARK_UNCHECKED));
+        assert_eq!(mark_of(&entry(false, true)), Some(MARK_CHOSEN));
+        assert_eq!(mark_of(&entry(false, false)), None);
+    }
 }

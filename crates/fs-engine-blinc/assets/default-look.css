@@ -74,6 +74,8 @@
 .fs-menu-entry-shortcut { color: var(--fs-ink-dim); }
 .fs-menu-entry-disabled { color: var(--fs-ink-dim); }
 .fs-menu-entry-disabled .fs-menu-entry-label { text-decoration: line-through; }
+.fs-menu-entry-locked .fs-menu-entry-label { text-decoration: none; }
+.fs-menu-entry-mark { color: var(--fs-ink-dim); }
 .fs-menu-entry-rule { color: var(--fs-line); }
 
 /* the lines of an open menu: an opaque panel above the content (class set by the engine on the box of the line) */
