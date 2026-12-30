@@ -14,13 +14,26 @@ use super::read::{flag_of, list_of, text_of};
 /// The parts this drawer sets as classes (every one must be a part of the block).
 pub const PARTS_USED: [&str; 4] = ["root", "head", "row", "cell"];
 
+/// The mark after the label of a column that orders the rows ascending.
+pub const ASCENDING_MARK: &str = "\u{25b2}";
+/// The mark after the label of a column that orders the rows descending.
+pub const DESCENDING_MARK: &str = "\u{25bc}";
+
+/// The text of a head cell: the label, and the mark of the order when the column node carries the slot `order` (`ascending` or
+/// `descending`; the state is the compositor's, the drawer only shows it as text, never by colour alone).
+pub fn head_text(column: &Node) -> String {
+    let label = text_of(column, "label").unwrap_or_default();
+    match text_of(column, "order").as_deref() {
+        Some("ascending") => format!("{label} {ASCENDING_MARK}"),
+        Some("descending") => format!("{label} {DESCENDING_MARK}"),
+        _ => label,
+    }
+}
+
 /// The values the node carries.
 pub fn values(node: &Node) -> Grid {
     Grid {
-        columns: list_of(node, "columns")
-            .iter()
-            .map(|c| text_of(c, "label").unwrap_or_default())
-            .collect(),
+        columns: list_of(node, "columns").iter().map(head_text).collect(),
         rows: list_of(node, "rows")
             .iter()
             .map(|row| GridRow {

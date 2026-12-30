@@ -25,6 +25,8 @@ const BAND: i32 = 32;
 const LINE: i32 = 28;
 /// The inner padding of the grid in the default look (`--fs-space-large`).
 const PAD: i32 = 12;
+/// The width of one cell of the grid in the default look.
+const CELL: i32 = 150;
 
 /// Sample people: name, role, mail addresses, note.
 const PEOPLE: [(&str, &str, &[&str], &str); 6] = [
@@ -94,16 +96,45 @@ fn node_at(id: u64, block: &str, x: i32, size: (u32, u32)) -> Node {
     )
 }
 
-fn list_scene(selected: usize, side: u32) -> Node {
+/// The people in the order of the sort: the first press on a head sorts that column ascending, the next press reverses it.
+fn order(sort: Option<(usize, bool)>) -> Vec<usize> {
+    let mut people: Vec<usize> = (0..PEOPLE.len()).collect();
+    if let Some((column, ascending)) = sort {
+        let key = |at: usize| {
+            if column == 0 {
+                PEOPLE[at].0
+            } else {
+                PEOPLE[at].1
+            }
+        };
+        people.sort_by(|a, b| key(*a).cmp(key(*b)));
+        if !ascending {
+            people.reverse();
+        }
+    }
+    people
+}
+
+fn list_scene(selected: usize, side: u32, sort: Option<(usize, bool)>) -> Node {
     let columns = ["Name", "Role"]
         .iter()
         .enumerate()
-        .map(|(at, label)| with_text(node(10 + at as u64, "text", LIST), "label", label))
+        .map(|(at, label)| {
+            let column = with_text(node(10 + at as u64, "text", LIST), "label", label);
+            match sort {
+                Some((by, ascending)) if by == at => with_text(
+                    column,
+                    "order",
+                    if ascending { "ascending" } else { "descending" },
+                ),
+                _ => column,
+            }
+        })
         .collect();
-    let rows = PEOPLE
-        .iter()
-        .enumerate()
-        .map(|(at, person)| {
+    let rows = order(sort)
+        .into_iter()
+        .map(|at| {
+            let person = &PEOPLE[at];
             let cells = [person.0, person.1]
                 .iter()
                 .enumerate()
@@ -200,6 +231,8 @@ struct People {
     /// Where the list ends (the divider), changed by dragging it.
     side: u32,
     dragging: bool,
+    /// The column the rows are sorted by and whether ascending.
+    sort: Option<(usize, bool)>,
     list: Option<DrawTarget>,
 }
 
@@ -218,7 +251,7 @@ impl People {
     fn draw_all(&self) -> Result<(), String> {
         let root = node_at(3, "workbench", 0, (TOTAL, LIST.1))
             .with_slot(slot("side-width"), SlotValue::Number(i64::from(self.side)))
-            .with_child(list_scene(self.selected, self.side))
+            .with_child(list_scene(self.selected, self.side, self.sort))
             .with_child(detail_scene(self.selected, self.side));
         self.draw(DrawTarget(1), root, TOTAL)
     }
@@ -266,13 +299,26 @@ impl LiveHost for People {
         }
         let below_head = point.y - BAND - PAD - LINE;
         if below_head < 0 {
-            return false;
+            let on_head = point.y >= BAND + PAD;
+            let column = (point.x - PAD) / CELL;
+            if !on_head || point.x < PAD || !(0..2).contains(&column) {
+                return false;
+            }
+            let column = usize::try_from(column).unwrap_or(0);
+            self.sort = match self.sort {
+                Some((by, true)) if by == column => Some((column, false)),
+                _ => Some((column, true)),
+            };
+            return true;
         }
         let row = usize::try_from(below_head / LINE).unwrap_or(usize::MAX);
-        if row >= PEOPLE.len() || row == self.selected {
+        let Some(person) = order(self.sort).get(row).copied() else {
+            return false;
+        };
+        if person == self.selected {
             return false;
         }
-        self.selected = row;
+        self.selected = person;
         true
     }
 }
@@ -290,6 +336,7 @@ fn main() {
         selected: 0,
         side: LIST.0,
         dragging: false,
+        sort: None,
         list: None,
     };
     if let Err(why) = LiveWindow::run(config, host) {
