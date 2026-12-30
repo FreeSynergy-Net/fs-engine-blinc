@@ -259,7 +259,7 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
                     .unwrap_or(DEFAULT_COLUMN_WIDTH) as f32
             })
             .collect();
-        for part in grid_drag::overlay(&labels, &pixels, scroll, body_top, &drag) {
+        for part in grid_drag::overlay(&labels, &pixels, frame_width, scroll, body_top, &drag) {
             grid = grid.child(part);
         }
     }

@@ -8,7 +8,7 @@ mod common;
 use common::{checked, node, text};
 use fs_core_engine::{
     AiMark, BlockName, DisplayText, DrawTarget, EngineDraw, FrameFace, Geometry, IconName,
-    LookName, Node, NodeId, PromptFace, PromptKind, Scene, TrustedLayer,
+    LookName, Node, NodeId, PromptFace, PromptKind, Scene, SlotName, SlotValue, TrustedLayer,
 };
 use fs_engine_blinc::{BlincEngine, BlincRaster};
 
@@ -106,4 +106,41 @@ fn the_lines_of_a_client_menu_over_the_frame_and_the_prompt_paint_below_them() {
     let entry = placed(2, "menu-entry", (0, 150, 60, 20), "File");
     let line = placed(3, "menu-entry", (20, 5, 280, 150), "WWWWWWWWWWWW");
     leaves_the_layer_alone(vec![entry.with_child(line)], "client menu line");
+}
+
+/// A grid with a column drag in progress whose head row (the ghost, the marker and the preview of the drag) is as high as the prompt
+/// reaches, with the pointer in the middle of the window: the whole drag overlay lies over the frame and the prompt.
+fn grid_under_a_drag() -> Node {
+    let number = |name: &str, value: i64| {
+        (
+            SlotName::parse(name).expect("slot"),
+            SlotValue::Number(value),
+        )
+    };
+    let column = |id: u64, label: &str| placed(id, "text", (0, 0, 100, 150), label);
+    let columns = SlotValue::List(vec![
+        column(4, "name"),
+        column(5, "mail"),
+        column(6, "city"),
+    ]);
+    let (drag_column, drop_index, drag_x) = (
+        number("drag-column", 0),
+        number("drop-index", 1),
+        number("drag-x", 160),
+    );
+    let mut grid = Node::new(
+        NodeId::new(2),
+        BlockName::parse("grid").expect("block"),
+        Geometry::new(0, 0, 320, 200).expect("geometry"),
+    )
+    .with_slot(SlotName::parse("columns").expect("slot"), columns);
+    for (name, value) in [drag_column, drop_index, drag_x] {
+        grid = grid.with_slot(name, value);
+    }
+    grid
+}
+
+#[test]
+fn the_overlay_of_a_column_drag_paints_below_the_frame_and_the_prompt() {
+    leaves_the_layer_alone(vec![grid_under_a_drag()], "column drag overlay");
 }

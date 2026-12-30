@@ -45,9 +45,17 @@ pub fn order_after_drop(count: usize, drag: &Drag) -> Vec<usize> {
 
 /// The elements of the drag over the grid, bottom to top: the head row as it looks after the drop (it replaces the heads, so the preview
 /// hides no data), the drop marker and the ghost of the dragged head under the pointer. `labels` and `widths` are per column (logical
-/// pixels), `scroll` the horizontal scroll, `head` the height of the head row. Every part is an overlay root: Blinc paints the text of the
+/// pixels), `frame` the width of the grid node (nothing of the drag leaves it: the pointer position is client data), `scroll` the
+/// horizontal scroll, `head` the height of the head row. Every part is an overlay root: Blinc paints the text of the
 /// body above the boxes of a sibling, so only an overlay root really covers the real heads below.
-pub fn overlay(labels: &[String], widths: &[f32], scroll: f32, head: f32, drag: &Drag) -> Vec<Div> {
+pub fn overlay(
+    labels: &[String],
+    widths: &[f32],
+    frame: f32,
+    scroll: f32,
+    head: f32,
+    drag: &Drag,
+) -> Vec<Div> {
     if drag.column >= labels.len() {
         return Vec::new();
     }
@@ -82,16 +90,16 @@ pub fn overlay(labels: &[String], widths: &[f32], scroll: f32, head: f32, drag: 
     let marker = div()
         .class("fs-grid-drop-marker")
         .absolute()
-        .left((before - scroll - 1.0).max(0.0))
+        .left((before - scroll - 1.0).clamp(0.0, (frame - 2.0).max(0.0)))
         .top(0.0)
         .w(2.0)
         .h(head)
         .overlay_root();
-    let ghost_width = width_of(drag.column).min(GHOST_MAX);
+    let ghost_width = width_of(drag.column).min(GHOST_MAX).min(frame);
     let ghost = div()
         .class("fs-grid-ghost")
         .absolute()
-        .left((drag.x - ghost_width / 2.0).max(0.0))
+        .left((drag.x - ghost_width / 2.0).clamp(0.0, (frame - ghost_width).max(0.0)))
         .top(0.0)
         .w(ghost_width)
         .h(head)
@@ -133,8 +141,8 @@ mod tests {
     #[test]
     fn the_overlay_is_the_preview_row_the_marker_and_the_ghost_in_that_order() {
         let labels: Vec<String> = ["a", "b", "c"].iter().map(|l| (*l).to_owned()).collect();
-        let parts = overlay(&labels, &[100.0, 100.0, 100.0], 0.0, 28.0, &drag(0, 1));
+        let parts = overlay(&labels, &[100.0; 3], 300.0, 0.0, 28.0, &drag(0, 1));
         assert_eq!(parts.len(), 3);
-        assert!(overlay(&labels, &[100.0; 3], 0.0, 28.0, &drag(9, 1)).is_empty());
+        assert!(overlay(&labels, &[100.0; 3], 300.0, 0.0, 28.0, &drag(9, 1)).is_empty());
     }
 }
