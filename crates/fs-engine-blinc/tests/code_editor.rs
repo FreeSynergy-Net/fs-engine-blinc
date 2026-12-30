@@ -75,7 +75,7 @@ fn a_mark_is_words_with_a_glyph_in_line_order() {
     let view = code_editor_values(&editor(1, "a\nb\n"));
     assert_eq!(
         code_editor_mark_lines(&view, None),
-        ["? 1:3 unused", "! 2:3 no semicolon"]
+        ["? 1:2 unused", "! 2:2 no semicolon"]
     );
     let glyphs: HashSet<&str> = Severity::ALL.into_iter().map(code_editor_glyph).collect();
     assert_eq!(glyphs.len(), 4);
@@ -125,4 +125,36 @@ fn the_engine_draws_a_scene_with_an_editor_twice() {
     engine.draw(target, checked(&root)).expect("first frame");
     engine.draw(target, checked(&root)).expect("second frame");
     engine.forget(target);
+}
+
+#[test]
+fn a_severity_word_the_engine_does_not_know_is_shown_as_an_error() {
+    let n = node(1, "code-editor")
+        .with_slot(SlotName::parse("text").expect("slot"), text("text", "a").1)
+        .with_slot(
+            SlotName::parse("marks").expect("slot"),
+            SlotValue::List(vec![mark(11, 0, "dreadful", "odd")]),
+        );
+    let view = code_editor_values(&n);
+    assert_eq!(view.marks[0].severity, Severity::Error);
+    assert_eq!(view.states(), ["invalid"]);
+}
+
+#[test]
+fn a_selection_past_the_last_line_reaches_the_live_state_inside_the_text() {
+    use fs_core_component::code_editor::Position;
+    let editors = Editors::default();
+    let mut view = code_editor_values(&editor(1, "ab\r\ncd"));
+    view.selection_from = Some(Position {
+        line: 50,
+        column: 50,
+    });
+    view.cursor = Position { line: 0, column: 0 };
+    let state = blinc_layout::prelude::code_editor_state("x");
+    fs_engine_blinc::blocks_parts::code_editor_push(&state, &view);
+    let data = state.lock().expect("state");
+    assert_eq!(data.lines, ["ab", "cd"]);
+    let from = data.selection_start.expect("a selection");
+    assert_eq!((from.line, from.column), (1, 2));
+    assert!(editors.is_empty());
 }

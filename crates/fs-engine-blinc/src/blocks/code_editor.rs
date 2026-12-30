@@ -39,7 +39,8 @@ fn severity_of(word: &str) -> Severity {
     Severity::ALL
         .into_iter()
         .find(|s| s.word() == word)
-        .unwrap_or(Severity::Hint)
+        // a word the engine does not know is shown as the most serious, never as the mildest: a problem is not played down
+        .unwrap_or(Severity::Error)
 }
 
 fn count(node: &Node, slot: &str) -> usize {
@@ -81,7 +82,7 @@ pub fn values(node: &Node) -> CodeEditor {
 pub fn mark_lines(view: &CodeEditor, more: Option<&str>) -> Vec<String> {
     let mut lines: Vec<String> = view
         .shown_marks()
-        .into_iter()
+        .iter()
         .map(|m| {
             format!(
                 "{} {}:{} {}",
@@ -94,6 +95,9 @@ pub fn mark_lines(view: &CodeEditor, more: Option<&str>) -> Vec<String> {
         .collect();
     if view.hidden_marks() > 0 {
         lines.push(more_line(view.hidden_marks(), more));
+    }
+    if view.hidden_text_bytes() > 0 {
+        lines.push(format!("+{} bytes", view.hidden_text_bytes()));
     }
     lines
 }
@@ -122,18 +126,19 @@ fn diagnostic(mark: &Mark) -> CodeDiagnostic {
 }
 
 /// Pushes the model into the live state: the text only when it differs, then the cursor and the selection (moved to places the text has).
-fn push(state: &SharedCodeEditorState, view: &CodeEditor) {
+pub fn push(state: &SharedCodeEditorState, view: &CodeEditor) {
     let cursor = view.cursor_in_text();
     let mut data = state.lock().unwrap_or_else(PoisonError::into_inner);
-    if data.value() != view.text {
-        data.lines = view.text.split('\n').map(str::to_owned).collect();
+    let lines: Vec<String> = view.lines().into_iter().map(str::to_owned).collect();
+    if data.lines != lines {
+        data.lines = lines;
     }
     data.cursor = TextPosition {
         line: cursor.line,
         column: cursor.column,
     };
     data.selection_start = view
-        .selection_from
+        .selection_in_text()
         .filter(|_| view.selected_text().is_some())
         .map(|p| TextPosition {
             line: p.line,
@@ -177,13 +182,10 @@ impl Editors {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .entry((target, node.id.value()))
-            .or_insert_with(|| code_editor_state(view.text.clone()))
+            .or_insert_with(|| code_editor_state(view.shown_text().to_owned()))
             .clone();
         push(&state, &view);
-        set_code_diagnostics(
-            &state,
-            view.shown_marks().into_iter().map(diagnostic).collect(),
-        );
+        set_code_diagnostics(&state, view.shown_marks().iter().map(diagnostic).collect());
         let editor = code_editor(&state)
             .line_numbers(view.line_numbers)
             .syntax(highlighter(&view.language))
@@ -251,7 +253,7 @@ fn frame(view: &CodeEditor, code: Div, node: &Node) -> Div {
 pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
     let view = values(node);
     let mut lines = div().class("fs-code-editor-code").flex_col();
-    for line in view.text.split('\n') {
+    for line in view.lines() {
         lines = lines.child(text(line));
     }
     Ok(frame(&view, lines, node))
