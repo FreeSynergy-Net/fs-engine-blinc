@@ -75,10 +75,15 @@ fn with_flag(node: Node, name: &str, value: bool) -> Node {
 }
 
 fn node(id: u64, block: &str, size: (u32, u32)) -> Node {
+    node_at(id, block, 0, size)
+}
+
+/// A node whose box starts at `x`, below the frame bar, of the given size.
+fn node_at(id: u64, block: &str, x: i32, size: (u32, u32)) -> Node {
     Node::new(
         NodeId::new(id),
         BlockName::parse(block).expect("block"),
-        Geometry::new(0, 32, size.0, size.1 - 32).expect("geometry"),
+        Geometry::new(x, 32, size.0, size.1 - 32).expect("geometry"),
     )
 }
 
@@ -111,7 +116,7 @@ fn list_scene(selected: usize) -> Node {
             )
         })
         .collect();
-    node(1, "grid", LIST)
+    node_at(1, "grid", 0, LIST)
         .with_slot(slot("columns"), SlotValue::List(columns))
         .with_slot(slot("rows"), SlotValue::List(rows))
 }
@@ -192,8 +197,11 @@ impl People {
     }
 
     fn draw_all(&self) -> Result<(), String> {
-        self.draw(DrawTarget(1), list_scene(self.selected), LIST.0)?;
-        self.draw(DrawTarget(2), detail_scene(self.selected), DETAIL.0)
+        let root = node_at(3, "workbench", 0, (LIST.0 + DETAIL.0, LIST.1))
+            .with_slot(slot("side-width"), SlotValue::Number(i64::from(LIST.0)))
+            .with_child(list_scene(self.selected))
+            .with_child(detail_scene(self.selected));
+        self.draw(DrawTarget(1), root, LIST.0 + DETAIL.0)
     }
 }
 
@@ -214,6 +222,9 @@ impl LiveHost for People {
         let Gesture::Press(point) = raw.gesture else {
             return false;
         };
+        if point.x >= i32::try_from(LIST.0).unwrap_or(0) {
+            return false;
+        }
         let below_head = point.y - BAND - PAD - LINE;
         if below_head < 0 {
             return false;
@@ -228,7 +239,7 @@ impl LiveHost for People {
 }
 
 fn main() {
-    let (width, height) = desktop_size(&[LIST, DETAIL]);
+    let (width, height) = desktop_size(&[(LIST.0 + DETAIL.0, LIST.1)]);
     let config = WindowConfig {
         title: "FreeSynergy".to_owned(),
         width,
