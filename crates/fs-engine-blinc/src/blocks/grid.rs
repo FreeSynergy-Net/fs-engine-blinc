@@ -71,19 +71,67 @@ pub const DEFAULT_COLUMN_WIDTH: u32 = 150;
 
 /// The padding at each side of the label of a cell in Blinc units of 4 logical pixels (8 pixels).
 const CELL_PADDING_UNITS: f32 = 2.0;
+/// The padding at each side of the label of a cell in logical pixels.
+const CELL_PADDING: f32 = 8.0;
+/// The size of the text of a cell, as Blinc draws it without a rule of the look.
+const CELL_FONT_SIZE: f32 = 14.0;
+/// The head is bold: its glyphs are a little wider than the measure of the regular face says.
+const HEAD_BOLD_FACTOR: f32 = 1.08;
+/// The mark that shows a cut label.
+const ELLIPSIS: &str = "\u{2026}";
+
+/// The width of `label` in logical pixels as the engine's text measure says (`factor` widens it for a bold face).
+fn measured(label: &str, factor: f32) -> f32 {
+    blinc_layout::text_measure::measure_text(label, CELL_FONT_SIZE).width * factor
+}
+
+/// The label cut with an ellipsis so that it, and `keep` (a mark that is never cut, for example the order mark), fit in `room` logical
+/// pixels. A label that fits is never cut; the cut happens at the real width, not at a guess.
+pub fn fit_label(label: &str, keep: &str, room: f32, factor: f32) -> String {
+    let keep_width = if keep.is_empty() {
+        0.0
+    } else {
+        measured(keep, factor)
+    };
+    let free = room - keep_width;
+    if measured(label, factor) <= free {
+        return format!("{label}{keep}");
+    }
+    let mut cut: Vec<char> = label.chars().collect();
+    while !cut.is_empty() {
+        cut.pop();
+        let candidate = format!("{}{ELLIPSIS}", cut.iter().collect::<String>().trim_end());
+        if measured(&candidate, factor) <= free {
+            return format!("{candidate}{keep}");
+        }
+    }
+    format!("{ELLIPSIS}{keep}")
+}
 
 /// A cell of the given width (the default width when there is none) with its label: the label sits in an inner box with padding at
-/// both sides and the ellipsis cuts inside that padding, so the text of two cells never touches.
-fn cell_box(width: Option<u32>, label: &str) -> Div {
+/// both sides and is cut at the real width of the cell minus both paddings, so two cells never touch.
+fn cell_box(width: Option<u32>, label: &str, keep: &str, factor: f32) -> Div {
     #[allow(clippy::cast_precision_loss)]
     let wide = width.unwrap_or(DEFAULT_COLUMN_WIDTH) as f32;
+    let shown = fit_label(label, keep, wide - 2.0 * CELL_PADDING, factor);
     div().class("fs-grid-cell").w(wide).child(
         div()
             .class("fs-grid-cell-text")
             .w_full()
             .px(CELL_PADDING_UNITS)
-            .child(text(label)),
+            .child(text(&shown)),
     )
+}
+
+/// A head text split into its label and the order mark that was appended to it (` ▲` or ` ▼`, never cut).
+fn split_mark(text: &str) -> (&str, &str) {
+    for mark in [ASCENDING_MARK, DESCENDING_MARK] {
+        if let Some(label) = text.strip_suffix(mark).and_then(|t| t.strip_suffix(' ')) {
+            let at = label.len();
+            return (&text[..at], &text[at..]);
+        }
+    }
+    (text, "")
 }
 
 /// The element of the grid with the widths of its columns (one per column; a missing one is the look's width).
@@ -92,7 +140,8 @@ pub fn draw_values_with_widths(view: &Grid, widths: &[Option<u32>]) -> Div {
     let mut root = div().class("fs-grid");
     let mut head = div().class("fs-grid-head");
     for (at, label) in view.columns.iter().take(view.width()).enumerate() {
-        head = head.child(cell_box(width_of(at), label));
+        let (name, mark) = split_mark(label);
+        head = head.child(cell_box(width_of(at), name, mark, HEAD_BOLD_FACTOR));
     }
     root = root.child(head);
     for (at, data) in view.rows.iter().enumerate() {
@@ -104,7 +153,7 @@ pub fn draw_values_with_widths(view: &Grid, widths: &[Option<u32>]) -> Div {
             row = row.class("fs-grid-row-current");
         }
         for (column, cell) in view.cells(at).into_iter().enumerate() {
-            row = row.child(cell_box(width_of(column), &cell));
+            row = row.child(cell_box(width_of(column), &cell, "", 1.0));
         }
         root = root.child(row);
     }
