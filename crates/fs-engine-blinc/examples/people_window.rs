@@ -230,7 +230,7 @@ impl LiveHost for People {
 fn main() {
     let (width, height) = desktop_size(&[LIST, DETAIL]);
     let config = WindowConfig {
-        title: "people (SAMPLE DATA)".to_owned(),
+        title: "FreeSynergy".to_owned(),
         width,
         height,
         ..WindowConfig::default()

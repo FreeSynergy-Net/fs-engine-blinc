@@ -184,7 +184,7 @@ fn main() {
     let sizes = vec![(WIDTH, HEIGHT); scenes().len()];
     let (width, height) = desktop_size(&sizes);
     let config = WindowConfig {
-        title: "form-field and detail-page look check (SAMPLE DATA)".to_owned(),
+        title: "FreeSynergy".to_owned(),
         width,
         height,
         ..WindowConfig::default()
