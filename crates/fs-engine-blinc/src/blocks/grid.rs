@@ -102,13 +102,23 @@ pub fn fit_label(label: &str, keep: &str, room: f32, factor: f32) -> String {
     if measured(label, factor) <= free {
         return format!("{label}{keep}");
     }
-    let mut cut: Vec<char> = label.chars().collect();
-    while !cut.is_empty() {
-        cut.pop();
-        let candidate = format!("{}{ELLIPSIS}", cut.iter().collect::<String>().trim_end());
-        if measured(&candidate, factor) <= free {
-            return format!("{candidate}{keep}");
+    let chars: Vec<char> = label.chars().collect();
+    let candidate = |length: usize| {
+        let head: String = chars[..length].iter().collect();
+        format!("{}{ELLIPSIS}", head.trim_end())
+    };
+    // the longest cut that fits, found by halving (a longer cut is never narrower): the measure runs log2(length) times, not length times
+    let (mut low, mut high) = (0, chars.len());
+    while low < high {
+        let middle = (low + high).div_ceil(2);
+        if measured(&candidate(middle), factor) <= free {
+            low = middle;
+        } else {
+            high = middle - 1;
         }
+    }
+    if low > 0 {
+        return format!("{}{keep}", candidate(low));
     }
     format!("{ELLIPSIS}{keep}")
 }
@@ -141,12 +151,22 @@ fn split_mark(text: &str) -> (&str, &str) {
 
 /// The element of the grid with the widths of its columns (one per column; a missing one is the look's width).
 pub fn draw_values_with_widths(view: &Grid, widths: &[Option<u32>]) -> Div {
+    draw_values_scrolled(view, widths, 0.0)
+}
+
+/// The same, with the columns moved `scroll` pixels to the left under the clip of the head and of every row (the horizontal scroll).
+pub fn draw_values_scrolled(view: &Grid, widths: &[Option<u32>], scroll: f32) -> Div {
     let width_of = |at: usize| widths.get(at).copied().flatten();
+    // a negative left margin on the first cell moves all the cells of the row; the margin is in units of 4 pixels
+    let shifted = |cell: Div, first: bool| if first { cell.ml(-scroll / 4.0) } else { cell };
     let mut root = div().class("fs-grid");
     let mut head = div().class("fs-grid-head");
     for (at, label) in view.columns.iter().take(view.width()).enumerate() {
         let (name, mark) = split_mark(label);
-        head = head.child(cell_box(width_of(at), name, mark, HEAD_BOLD_FACTOR));
+        head = head.child(shifted(
+            cell_box(width_of(at), name, mark, HEAD_BOLD_FACTOR),
+            at == 0,
+        ));
     }
     root = root.child(head);
     for (at, data) in view.rows.iter().enumerate() {
@@ -158,7 +178,10 @@ pub fn draw_values_with_widths(view: &Grid, widths: &[Option<u32>]) -> Div {
             row = row.class("fs-grid-row-current");
         }
         for (column, cell) in view.cells(at).into_iter().enumerate() {
-            row = row.child(cell_box(width_of(column), &cell, "", 1.0));
+            row = row.child(shifted(
+                cell_box(width_of(column), &cell, "", 1.0),
+                column == 0,
+            ));
         }
         root = root.child(row);
     }
@@ -173,7 +196,8 @@ pub fn draw_values_with_widths(view: &Grid, widths: &[Option<u32>]) -> Div {
 pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
     let view = values(node);
     let widths = column_widths(node);
-    let mut grid = draw_values_with_widths(&view, &widths);
+    let scroll = number_of(node, "scroll-x").unwrap_or(0).max(0) as f32;
+    let mut grid = draw_values_scrolled(&view, &widths, scroll);
     // the bars belong to the table: its node geometry (head and body) is their frame; the head row stays above the vertical bar and the
     // corner square where the two bars meet is left free
     let (frame_width, frame_height) = (node.geometry.width() as f32, node.geometry.height() as f32);
@@ -186,32 +210,55 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
                 .unwrap_or(DEFAULT_COLUMN_WIDTH) as f32
         })
         .sum();
-    let scroll = number_of(node, "scroll-x").unwrap_or(0).max(0) as f32;
-    let sideways = total > frame_width - 2.0 * TABLE_PADDING;
-    let corner = if sideways { scrollbar::TRACK } else { 0.0 };
     // the rows that scroll are windowed by the compositor: `count` rows in all, the first shown is `offset`
-    let down = match (number_of(node, "count"), number_of(node, "offset")) {
-        (Some(count), Some(offset)) => scrollbar::vertical(
+    let rows = match (number_of(node, "count"), number_of(node, "offset")) {
+        (Some(count), Some(offset)) if count > view.rows.len() as i64 => Some((count, offset)),
+        _ => None,
+    };
+    // ONE visible width for the decision and for the thumb: the frame minus both paddings minus the vertical track when there is one
+    let track = if rows.is_some() {
+        scrollbar::TRACK
+    } else {
+        0.0
+    };
+    let visible = frame_width - 2.0 * TABLE_PADDING - track;
+    let sideways = total > visible;
+    let corner = if sideways { scrollbar::TRACK } else { 0.0 };
+    if let Some((count, offset)) = rows {
+        if let Some(bar) = scrollbar::vertical(
             count,
             offset,
             view.rows.len(),
             BODY_TOP,
             (frame_height - BODY_TOP - corner).max(0.0),
-        ),
-        _ => None,
-    };
-    let across_width = frame_width
-        - if down.is_some() {
-            scrollbar::TRACK
-        } else {
-            0.0
-        };
-    if let Some(bar) = down {
-        grid = grid.child(bar);
+        ) {
+            grid = grid.child(bar);
+        }
     }
-    // the columns that do not fit the table scroll sideways by `scroll-x` pixels
-    if let Some(bar) = scrollbar::horizontal(total, scroll, frame_width, across_width) {
-        grid = grid.child(bar);
+    if sideways {
+        if let Some(bar) = scrollbar::horizontal(total, scroll, visible, frame_width - track) {
+            grid = grid.child(bar);
+        }
     }
     Ok(grid)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_label_that_fits_is_not_cut() {
+        assert_eq!(fit_label("Name", "", 400.0, 1.0), "Name");
+    }
+
+    #[test]
+    fn a_very_long_label_is_cut_at_the_room_and_keeps_its_mark() {
+        let long = "x".repeat(5000);
+        let shown = fit_label(&long, " \u{25b2}", 120.0, 1.08);
+        assert!(shown.ends_with(" \u{25b2}"), "the order mark is never cut");
+        assert!(shown.contains(ELLIPSIS));
+        assert!(measured(&shown, 1.08) <= 120.0 + 1.0, "it fits the room");
+        assert!(shown.len() < long.len());
+    }
 }

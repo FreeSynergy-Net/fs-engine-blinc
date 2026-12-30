@@ -213,7 +213,8 @@ impl Router {
                 down.clicks.press(window_point(ctx));
                 down.pointer(ctx, Gesture::Press);
             }
-            1 => down.pointer(ctx, Gesture::ContextRequest),
+            // Blinc numbers the buttons 0 left, 1 middle, 2 right (event_router.rs)
+            2 => down.pointer(ctx, Gesture::ContextRequest),
             _ => {}
         })
         .on_mouse_up(move |ctx| {

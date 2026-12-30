@@ -2,9 +2,9 @@
 //! a press on a row selects it) and the detail page of the selected person on the right (`detail-page` with avatar, sections, fields).
 //! The rows are hit-tested here against the fixed row height of the default look (`.fs-grid-head` and `.fs-grid-row` are 28 px high,
 //! below the 8 px of the trusted band); the engine has no hit-test of its own yet (card in the CHECKLIST).
-//! Start it in your own desktop session: `bash /srv/FreeSynergy/.scratch/c14/start-people-window.sh`.
+//! Start it in your own desktop session (the start command of the example is given by whoever built it).
 
-// Stand-in logic (sort, divider drag, row hit-test) that is deleted when this example moves onto the compositor entry point of C11 (CHECKLIST card): the
+// Stand-in logic (sort, divider drag, row hit-test) that is deleted when this example moves onto the compositor entry point of the compositor (CHECKLIST card): the
 // pixel arithmetic casts stay here until then.
 #![allow(
     clippy::cast_possible_truncation,
