@@ -137,6 +137,9 @@
 .fs-grid-cell { overflow: hidden; flex-shrink: 0; }
 /* the border between two heads is visible: a thin separator at the right of every head cell (it is also the place that takes a drag) */
 .fs-grid-head .fs-grid-cell { border-right: 1px solid var(--fs-line); }
+/* hover: the head under the pointer and the divider are marked (the pointer is on something that takes a click or a drag) */
+.fs-grid-head .fs-grid-cell:hover { background: var(--fs-accent); color: var(--fs-accent-ink); }
+.fs-workbench-divider:hover { background: var(--fs-ink-dim); }
 .fs-grid-cell-text { overflow: hidden; white-space: nowrap; }
 
 /* the thin line between two windows of the live window */
