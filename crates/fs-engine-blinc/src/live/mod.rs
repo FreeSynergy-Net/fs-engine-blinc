@@ -7,6 +7,7 @@
 //!
 //! Pattern: Adapter (Blinc window and input in, the raster port and the input words of the contract out) with a Port for the host.
 
+mod clicks;
 mod keys;
 mod run;
 mod slots;

@@ -169,6 +169,7 @@ pub fn draw_values_with_widths(view: &Grid, widths: &[Option<u32>]) -> Div {
 ///
 /// # Errors
 /// Never today; the type is the one of every drawer.
+#[allow(clippy::cast_precision_loss)]
 pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
     let view = values(node);
     let widths = column_widths(node);

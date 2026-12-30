@@ -18,15 +18,12 @@ use blinc_layout::div::{Div, div};
 use blinc_layout::event_handler::EventContext;
 use fs_core_engine::{DrawTarget, Gesture, Point, RawInput};
 
+use super::clicks::Clicks;
 use super::keys::{HeldKeys, KeyDown, Modifiers, key_input, scroll_steps, text_input};
 use super::slots::{Presented, WindowRaster};
 
 /// Where the window's close function is kept once the loop has made it.
 type CloseSlot = Rc<RefCell<Option<Arc<dyn Fn() + Send + Sync>>>>;
-
-/// How long after the first press a second press still makes a double click, and how far it may be from it (card: read the settings of the system).
-const DOUBLE_CLICK_TIME: std::time::Duration = std::time::Duration::from_millis(400);
-const DOUBLE_CLICK_DISTANCE: i32 = 4;
 
 /// The space between two windows in pixels.
 pub const GAP: u32 = 1;
@@ -119,10 +116,17 @@ struct Router {
     placed: RefCell<Vec<Placed>>,
     focus: Cell<Option<DrawTarget>>,
     held: RefCell<HeldKeys>,
-    /// The time and the window position of the last left press that has not made a double click yet.
-    last_press: Cell<Option<(std::time::Instant, Point)>>,
-    /// True while the press that is down made the second press of a double click.
-    second_press: Cell<bool>,
+    /// The memory of the last left press (for the double click).
+    clicks: Clicks,
+}
+
+/// The position of the pointer in the window, in whole logical pixels.
+#[allow(clippy::cast_possible_truncation)]
+fn window_point(ctx: &EventContext) -> Point {
+    Point {
+        x: ctx.mouse_x.floor() as i32,
+        y: ctx.mouse_y.floor() as i32,
+    }
 }
 
 fn modifiers(ctx: &EventContext) -> Modifiers {
@@ -167,25 +171,6 @@ impl Router {
         );
     }
 
-    /// Remembers a left press and decides whether it is the second press of a double click (within `DOUBLE_CLICK_TIME` and
-    /// `DOUBLE_CLICK_DISTANCE` of the first).
-    fn note_press(&self, ctx: &EventContext) {
-        #[allow(clippy::cast_possible_truncation)]
-        let at = Point {
-            x: ctx.mouse_x.floor() as i32,
-            y: ctx.mouse_y.floor() as i32,
-        };
-        let now = std::time::Instant::now();
-        let second = self.last_press.get().is_some_and(|(then, was)| {
-            now.duration_since(then) <= DOUBLE_CLICK_TIME
-                && (at.x - was.x).abs() <= DOUBLE_CLICK_DISTANCE
-                && (at.y - was.y).abs() <= DOUBLE_CLICK_DISTANCE
-        });
-        self.second_press.set(second);
-        self.last_press
-            .set(if second { None } else { Some((now, at)) });
-    }
-
     /// The window the keys go to: the last one pressed, the first one before any press.
     fn key_target(&self) -> Option<DrawTarget> {
         self.focus
@@ -217,7 +202,7 @@ impl Router {
             (self.clone(), self.clone(), self.clone(), self.clone());
         root.on_mouse_down(move |ctx| match ctx.mouse_button {
             0 => {
-                down.note_press(ctx);
+                down.clicks.press(window_point(ctx));
                 down.pointer(ctx, Gesture::Press);
             }
             1 => down.pointer(ctx, Gesture::ContextRequest),
@@ -227,7 +212,7 @@ impl Router {
             if ctx.mouse_button == 0 {
                 up.pointer(ctx, Gesture::Release);
                 // the double click comes AFTER the press and the release of its second press
-                if up.second_press.replace(false) {
+                if up.clicks.take_second() {
                     up.pointer(ctx, Gesture::DoubleClick);
                 }
             }
@@ -276,8 +261,7 @@ impl LiveWindow {
             placed: RefCell::new(Vec::new()),
             focus: Cell::new(None),
             held: RefCell::new(HeldKeys::default()),
-            last_press: Cell::new(None),
-            second_press: Cell::new(false),
+            clicks: Clicks::default(),
         });
         let close: CloseSlot = Rc::new(RefCell::new(None));
         WindowedApp::run(config, move |ctx| {
