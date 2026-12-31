@@ -14,7 +14,7 @@ use std::sync::Mutex;
 
 use blinc_layout::div::{Div, div};
 use fs_core_engine::{
-    CheckedScene, ConnectionAudience, Cursor, DrawTarget, EngineCapabilities, EngineDraw,
+    CheckedScene, ClipText, ConnectionAudience, Cursor, DrawTarget, EngineCapabilities, EngineDraw,
     EngineProfile, Frame, FrameFormat, LookName, MaxSize, Node, NodeId, SceneCode, SceneEvent,
     SceneRefusal, SetText, TEXT_MAX_BYTES_CEILING, TrustedEvent, refuse,
 };
@@ -242,6 +242,16 @@ impl<R: Raster> EngineDraw for BlincEngine<R> {
 
     fn set_cursor(&self, target: DrawTarget, cursor: Cursor) {
         self.live.set_cursor(target, cursor);
+    }
+
+    /// Writes the text to the clipboard of the system through the path Blinc has (write only: the contract has no read). The host calls it
+    /// inside the press, which is what Wayland needs for the write to count.
+    fn set_clipboard(&self, _target: DrawTarget, text: ClipText) -> Result<(), SceneRefusal> {
+        if blinc_layout::widgets::text_edit::clipboard_write(text.as_str()) {
+            Ok(())
+        } else {
+            Err(refuse(SceneCode::ClipboardUnsupported))
+        }
     }
 
     fn fit_width(&self, target: DrawTarget, node: NodeId, column: u32) -> Option<u32> {

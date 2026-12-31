@@ -1346,7 +1346,7 @@ dependencies = [
 [[package]]
 name = "fs-core-engine"
 version = "0.2.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-core-engine?rev=d9c97ffbf755d4f588dcaf83aac08c7fad6af676#d9c97ffbf755d4f588dcaf83aac08c7fad6af676"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-engine?rev=246e99f776e443bb4a21410f05cfb20895d5ca09#246e99f776e443bb4a21410f05cfb20895d5ca09"
 dependencies = [
  "fs-core-code",
 ]
@@ -1354,7 +1354,7 @@ dependencies = [
 [[package]]
 name = "fs-core-engine-kit"
 version = "0.2.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-core-engine?rev=d9c97ffbf755d4f588dcaf83aac08c7fad6af676#d9c97ffbf755d4f588dcaf83aac08c7fad6af676"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-engine?rev=246e99f776e443bb4a21410f05cfb20895d5ca09#246e99f776e443bb4a21410f05cfb20895d5ca09"
 dependencies = [
  "fs-core-engine",
 ]
