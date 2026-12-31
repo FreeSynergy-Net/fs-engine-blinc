@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use fs_core_compositor::compose::ComposeSettings;
-use fs_core_compositor::description::{KnownBlocks, ReadLimits, read_description};
+use fs_core_compositor::compose::{ComposeSettings, SharedTexts};
+use fs_core_compositor::description::{KnownBlocks, Name, ReadLimits, read_description};
 use fs_core_compositor::windows::{Compositor, CompositorLimits, Connection, Parts};
 use fs_core_compositor_contract::FrontendRef;
 use fs_core_compositor_kit::{
@@ -79,6 +79,19 @@ impl Sample {
     }
 }
 
+/// The shared pack of the shell texts (the standard menus are worded ONLY there): the English pack of the shell, `key = text` per line.
+/// The real host builds it from the shared pack itself; the sample reads the copy beside it.
+fn shell_texts() -> SharedTexts {
+    let english = Name::parse("en").expect("a language name");
+    include_str!("shell_texts_en.mf2")
+        .lines()
+        .filter_map(|line| line.split_once(" = "))
+        .filter_map(|(key, text)| Some((Name::parse(key.trim())?, text)))
+        .fold(SharedTexts::new(), |pack, (key, text)| {
+            pack.with(key, english.clone(), text)
+        })
+}
+
 fn compositor(
     engine: &Arc<BlincEngine<WindowRaster>>,
     frontend: &FrontendRef,
@@ -113,7 +126,10 @@ fn compositor(
     };
     // the table of this window is the engine's interactive `grid` block
     let settings = ComposeSettings::standard()
-        .with_table_blocks(vec![BlockName::parse("grid").expect("a block name")]);
+        .with_table_blocks(vec![BlockName::parse("grid").expect("a block name")])
+        .with_shared_texts(shell_texts())
+        // the popup lines are as wide as the widest sample line (the compositor cannot measure text; the engine sizing them is a card)
+        .with_menu_panel_width(320);
     Compositor::new(parts, CompositorLimits::standard(), settings)
 }
 
