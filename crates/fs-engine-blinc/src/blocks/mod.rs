@@ -16,6 +16,7 @@ pub mod grid_drag;
 pub mod grid_fit;
 pub mod grid_marks;
 pub mod grid_metrics;
+pub mod grid_part;
 pub mod grid_resize;
 pub mod grid_text;
 pub mod list;

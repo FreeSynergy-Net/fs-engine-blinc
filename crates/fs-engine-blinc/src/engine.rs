@@ -121,16 +121,17 @@ impl<R: Raster> BlincEngine<R> {
         if node.block.as_str() == "grid" {
             // the parts of a drag are lifted shells of their own at the grid's place, never nested in it: they paint below the trusted layer
             for part in crate::blocks::grid::overlay_of(node) {
+                let (left, top, wide, high) = part.rect;
                 layers.overlay.push(
                     div()
                         .absolute()
-                        .left(x)
-                        .top(y)
-                        .w(width)
-                        .h(height)
+                        .left(x + left)
+                        .top(y + top)
+                        .w(wide)
+                        .h(high)
                         .overflow_clip()
                         .overlay_root()
-                        .child(part),
+                        .child(part.element),
                 );
             }
         }

@@ -12,6 +12,7 @@ use fs_core_engine::{Node, SceneRefusal};
 use super::grid_drag;
 use super::grid_marks::SortMarks;
 use super::grid_metrics::Metrics;
+use super::grid_part::Part;
 use super::grid_text::{HEAD_BOLD_FACTOR, fit_label};
 use super::read::{flag_of, list_of, number_of, text_of};
 use super::scrollbar;
@@ -229,7 +230,7 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
 /// The elements a column drag or a border drag puts over the grid, each as its OWN element: the engine places every one as a lifted shell
 /// of its own over the grid (like a popup), so they paint below the trusted layer; nested in the grid they would paint above it.
 #[allow(clippy::cast_precision_loss)]
-pub fn overlay_of(node: &Node) -> Vec<Div> {
+pub fn overlay_of(node: &Node) -> Vec<Part> {
     let metrics = Metrics::of(node);
     let pixels: Vec<f32> = (0..metrics.view.columns.len())
         .map(|at| {

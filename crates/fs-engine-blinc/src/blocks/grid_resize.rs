@@ -4,10 +4,11 @@
 //!
 //! Pattern: Value reader (the two numbers) and Builder (the line and the readout).
 
-use blinc_layout::div::{Div, div};
+use blinc_layout::div::div;
 use blinc_layout::text;
 use fs_core_engine::Node;
 
+use super::grid_part::Part;
 use super::read::number_of;
 
 /// A border drag (a column being resized) in progress.
@@ -39,28 +40,38 @@ pub fn resize_overlay(
     scroll: f32,
     head: f32,
     resize: &Resize,
-) -> Vec<Div> {
+) -> Vec<Part> {
     if resize.column >= widths.len() {
         return Vec::new();
     }
     let edge: f32 = widths.iter().take(resize.column + 1).sum::<f32>() - scroll;
-    let line = div()
-        .class("fs-grid-resize-line")
-        .absolute()
-        .left((edge - 1.0).clamp(0.0, (frame - 2.0).max(0.0)))
-        .top(0.0)
-        .w(2.0)
-        .h(height);
+    let line = div().class("fs-grid-resize-line").w(2.0).h(height);
     let readout = div()
         .class("fs-grid-resize-readout")
-        .absolute()
-        .left((edge - READOUT_WIDTH - 4.0).clamp(0.0, (frame - READOUT_WIDTH).max(0.0)))
-        .top(0.0)
         .w(READOUT_WIDTH)
         .h(head)
         .px(2.0)
         .child(text(format!("{} px", resize.width)));
-    vec![line, readout]
+    vec![
+        Part {
+            rect: (
+                (edge - 1.0).clamp(0.0, (frame - 2.0).max(0.0)),
+                0.0,
+                2.0,
+                height,
+            ),
+            element: line,
+        },
+        Part {
+            rect: (
+                (edge - READOUT_WIDTH - 4.0).clamp(0.0, (frame - READOUT_WIDTH).max(0.0)),
+                0.0,
+                READOUT_WIDTH,
+                head,
+            ),
+            element: readout,
+        },
+    ]
 }
 
 #[cfg(test)]

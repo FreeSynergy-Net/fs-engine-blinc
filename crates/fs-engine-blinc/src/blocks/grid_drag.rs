@@ -4,11 +4,12 @@
 //!
 //! Pattern: Value reader (the numbers) and Builder (the elements of the drag).
 
-use blinc_layout::div::{Div, div};
+use blinc_layout::div::div;
 use blinc_layout::text;
 use fs_core_component::grid::{Grid, GridColumn};
 use fs_core_engine::Node;
 
+use super::grid_part::Part;
 use super::grid_resize;
 use super::read::number_of;
 
@@ -76,7 +77,7 @@ pub fn overlay(
     scroll: f32,
     head: f32,
     drag: &Drag,
-) -> Vec<Div> {
+) -> Vec<Part> {
     if drag.column >= labels.len() {
         return Vec::new();
     }
@@ -104,15 +105,21 @@ pub fn overlay(
     let ghost_width = width_of(drag.column);
     let ghost = div()
         .class("fs-grid-ghost")
-        .absolute()
-        .left(ghost_left(drag, ghost_width, frame))
-        .top(0.0)
         .w(ghost_width)
         .h(head)
         .px(2.0)
         .opacity(GHOST_OPACITY)
         .child(text(&labels[drag.column]));
-    vec![row, ghost]
+    vec![
+        Part {
+            rect: (0.0, 0.0, frame, head),
+            element: row,
+        },
+        Part {
+            rect: (ghost_left(drag, ghost_width, frame), 0.0, ghost_width, head),
+            element: ghost,
+        },
+    ]
 }
 
 /// The grid as it looks while a column is dragged: the columns in the order after the drop, and in the place of the dragged one an EMPTY
@@ -164,7 +171,7 @@ pub fn parts(
     frame: (f32, f32),
     scroll: f32,
     head: f32,
-) -> Vec<Div> {
+) -> Vec<Part> {
     let mut parts = Vec::new();
     if let Some(drag) = drag_of(node) {
         parts.extend(overlay(labels, pixels, frame.0, scroll, head, &drag));
