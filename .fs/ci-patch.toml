@@ -1,6 +1,6 @@
 # Patch file for the patch-by-sha CI of fs-engine-blinc: the neighbour crates by pushed sha, until the index carries them.
 [registries.freesynergy]
-index = "https://github.com/FreeSynergy-Net/fs-crates"
+index = "sparse+https://raw.githubusercontent.com/FreeSynergy-Net/Repository/main/crates/"
 
 [patch.freesynergy]
 fs-core-code = { git = "https://github.com/FreeSynergy-Net/fs-core-registry", rev = "d17fbc62628d60e324f668cc704035f4ab375ca7" }
