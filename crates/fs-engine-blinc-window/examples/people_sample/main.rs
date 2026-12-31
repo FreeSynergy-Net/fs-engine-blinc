@@ -43,25 +43,62 @@ fn reference(text: &str) -> Reference {
     Reference::parse(text).expect("a valid reference")
 }
 
+/// What the sample window shows: the description and the records of its (fake) module. The compiled-in people sample is the default;
+/// `--description <file>` and `--records <file>` (with `--form <iri>`, `--module <name>`, `--title <text>`) swap in other data without a rebuild.
+struct Sample {
+    description: String,
+    records: String,
+    form: String,
+    module: String,
+    title: String,
+}
+
+impl Sample {
+    fn read<I: Iterator<Item = String>>(mut arguments: I) -> Result<Self, String> {
+        let mut sample = Self {
+            description: DESCRIPTION.to_string(),
+            records: RECORDS.to_string(),
+            form: "urn:fs:form:person".to_string(),
+            module: "people".to_string(),
+            title: "People (sample data)".to_string(),
+        };
+        while let Some(flag) = arguments.next() {
+            let value = arguments.next().ok_or(format!("{flag} needs a value"))?;
+            let file =
+                |path: &str| std::fs::read_to_string(path).map_err(|why| format!("{path}: {why}"));
+            match flag.as_str() {
+                "--description" => sample.description = file(&value)?,
+                "--records" => sample.records = file(&value)?,
+                "--form" => sample.form = value,
+                "--module" => sample.module = value,
+                "--title" => sample.title = value,
+                other => return Err(format!("unknown argument {other}")),
+            }
+        }
+        Ok(sample)
+    }
+}
+
 fn compositor(
     engine: &Arc<BlincEngine<WindowRaster>>,
     frontend: &FrontendRef,
+    sample: &Sample,
 ) -> Compositor<Ports> {
     let blocks = engine.capabilities().blocks;
     let known = KnownBlocks::from_names(blocks.iter().map(BlockName::as_str))
         .expect("the blocks of the engine are block names");
-    let description = read_description(DESCRIPTION, &known, ReadLimits::default())
+    let description = read_description(&sample.description, &known, ReadLimits::default())
         .expect("the description reads");
     let link = Arc::new(FakeModuleLink::new());
     link.admit_everywhere(
         Admitted {
-            module: ModuleName::parse("people").expect("a module name"),
+            module: ModuleName::parse(&sample.module).expect("a module name"),
             need: Need::at_least(1),
         },
         1,
         vec![FormData {
-            form: reference("urn:fs:form:person"),
-            pages: vec![RECORDS.as_bytes().to_vec()],
+            form: reference(&sample.form),
+            pages: vec![sample.records.as_bytes().to_vec()],
         }],
     );
     let parts = Parts {
@@ -81,6 +118,7 @@ fn compositor(
 }
 
 fn run() -> Result<(), String> {
+    let sample = Sample::read(std::env::args().skip(1))?;
     let engine = Arc::new(BlincEngine::new(WindowRaster));
     let frontend = FrontendRef(reference("urn:fs:frontend:people:1"));
     let person = PersonRef {
@@ -88,7 +126,7 @@ fn run() -> Result<(), String> {
         kind: PartyKind::Person,
         frozen_copy: None,
     };
-    let compositor = compositor(&engine, &frontend);
+    let compositor = compositor(&engine, &frontend, &sample);
     let view = compositor.as_subject(person.clone());
     let host = WindowHost {
         engine,
@@ -99,7 +137,7 @@ fn run() -> Result<(), String> {
     };
     let (width, height) = desktop_size(&[SIZE]);
     let config = WindowConfig {
-        title: "People (sample data)".into(),
+        title: sample.title.clone(),
         width,
         height,
         ..WindowConfig::default()
