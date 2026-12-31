@@ -8,7 +8,7 @@ use common::{FakeRaster, checked, node, scene, text};
 use fs_core_engine::{
     DrawTarget, EngineDraw, Frame, Node, NodeState, SlotName, SlotValue, StateFlag,
 };
-use fs_engine_blinc::blocks_parts::{item_values, scroll_text};
+use fs_engine_blinc::blocks_parts::item_values;
 use fs_engine_blinc::{BlincEngine, BlincRaster};
 
 fn item(id: u64, label: &str) -> Node {
@@ -63,13 +63,6 @@ fn three() -> Vec<Node> {
 fn the_selected_flag_is_read() {
     assert!(item_values(&item(2, "A").with_state(selected())).selected);
     assert!(!item_values(&item(2, "A")).selected);
-}
-
-#[test]
-fn the_scroll_text_names_the_shown_range_and_clamps() {
-    assert_eq!(scroll_text(12, 2, 3), "3-5/12");
-    assert_eq!(scroll_text(12, 11, 3), "12-12/12");
-    assert_eq!(scroll_text(0, 0, 0), "0-0/0");
 }
 
 #[test]

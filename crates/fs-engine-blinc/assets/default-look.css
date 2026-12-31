@@ -95,7 +95,6 @@
 .fs-item-disabled .fs-item-label { text-decoration: line-through; }
 .fs-item-mark { width: 12px; }
 .fs-item-shortcut { color: var(--fs-ink-dim); }
-.fs-list-scroll { background: var(--fs-bar); color: var(--fs-ink-dim); padding: var(--fs-space-small) var(--fs-space-large); border-top: 1px solid var(--fs-line); }
 
 /* the status line at the foot of the window */
 .fs-status-line {

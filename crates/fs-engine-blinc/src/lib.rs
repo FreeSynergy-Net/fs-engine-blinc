@@ -71,7 +71,7 @@ pub mod blocks_parts {
     pub use crate::blocks::grid_fit::best_fit_width as grid_best_fit_width;
     pub use crate::blocks::list::{
         ITEM_PARTS_USED as ITEM, Item, LIST_PARTS_USED as LIST,
-        SELECTED_MARK as ITEM_SELECTED_MARK, draw_list, draw_values as draw_item, scroll_text,
+        SELECTED_MARK as ITEM_SELECTED_MARK, draw_list, draw_values as draw_item,
         values as item_values,
     };
     pub use crate::blocks::menu::{

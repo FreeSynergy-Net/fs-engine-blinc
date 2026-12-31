@@ -2,13 +2,14 @@
 //!
 //! Pattern: Adapter – a list is a column whose children (the items) stand one below the other; an item shows its `label` (and its
 //! `shortcut`, dimmed, when the composer wrote one). A `Disabled` item gets a class (the look dims it and strikes the label through, a cue that does not depend on colour); a `Selected` item gets a class and the mark `>`. A list that carries the slots `count` and
-//! `offset` draws a scroll position line such as `3-5/12`. The drawers read only displayed values; nothing here is a command or builds a route.
+//! `offset` draws the scroll bar of the drawers (a track with a thumb). The drawers read only displayed values; nothing here is a command or builds a route.
 
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
 use fs_core_engine::{Node, SceneRefusal, StateFlag};
 
 use super::read::{number_of, text_of};
+use super::scrollbar;
 
 /// The parts the list drawer sets as classes.
 pub const LIST_PARTS_USED: [&str; 2] = ["root", "scroll"];
@@ -73,16 +74,7 @@ pub fn draw_values(view: &Item) -> Div {
     root
 }
 
-/// The scroll position line of a list that shows items `offset + 1` to `offset + shown` of `count`, e.g. `3-5/12`.
-pub fn scroll_text(count: i64, offset: i64, shown: usize) -> String {
-    let shown = i64::try_from(shown).unwrap_or(i64::MAX);
-    let count = count.max(0);
-    let first = offset.clamp(0, count);
-    let last = first.saturating_add(shown).min(count);
-    format!("{}-{last}/{count}", first.saturating_add(1).min(count))
-}
-
-/// The drawer of a list node; with the slots `count` and `offset` it starts with the scroll position line.
+/// The drawer of a list node; with the slots `count` and `offset` it carries the scroll bar (the one helper of `scrollbar.rs`), like the grid.
 ///
 /// # Errors
 /// Never today; the type is the one of every drawer.
@@ -91,8 +83,14 @@ pub fn draw_list_node(node: &Node) -> Result<Div, SceneRefusal> {
     let (Some(count), Some(offset)) = (number_of(node, "count"), number_of(node, "offset")) else {
         return Ok(list);
     };
-    let line = scroll_text(count, offset, node.children.len());
-    Ok(list.child(div().class("fs-list-scroll").child(text(&line))))
+    #[allow(clippy::cast_precision_loss)]
+    let height = node.geometry.height() as f32;
+    Ok(
+        match scrollbar::vertical(count, offset, node.children.len(), 0.0, height) {
+            Some(bar) => list.child(bar),
+            None => list,
+        },
+    )
 }
 
 /// The drawer of an item node.
