@@ -131,7 +131,7 @@ pub fn draw_values(view: &MenuEntry) -> Div {
             div()
                 .class("fs-menu-entry-shortcut")
                 .opacity(SHORTCUT_OPACITY)
-                .child(text(&shortcut_text(shortcut, cfg!(target_vendor = "apple")))),
+                .child(text(shortcut_text(shortcut, cfg!(target_vendor = "apple")))),
         );
     }
     root.child(row)
