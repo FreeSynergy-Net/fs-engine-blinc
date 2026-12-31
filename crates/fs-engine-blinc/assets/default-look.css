@@ -91,6 +91,7 @@
 /* the line under the pointer (a disabled line stays as it is) */
 .fs-menu-entry:hover { background: var(--fs-accent); color: var(--fs-accent-ink); }
 .fs-popup-line .fs-menu-entry:hover { background: var(--fs-accent); }
+.fs-menu-entry-separator:hover, .fs-popup-line .fs-menu-entry-separator:hover { background: var(--fs-surface); }
 .fs-menu-entry-disabled:hover, .fs-popup-line .fs-menu-entry-disabled:hover { background: var(--fs-surface); color: var(--fs-ink-dim); }
 .fs-menu-entry:hover .fs-menu-entry-shortcut { color: var(--fs-accent-ink); }
 
