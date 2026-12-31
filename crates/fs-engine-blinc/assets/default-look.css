@@ -71,6 +71,7 @@
 .fs-menu-bar { background: var(--fs-bar); border-bottom: 1px solid var(--fs-line); }
 .fs-menu-entry { background: var(--fs-bar); color: var(--fs-ink); padding: var(--fs-space-small) var(--fs-space-large); }
 .fs-menu-entry-row { gap: var(--fs-space-large); justify-content: space-between; }
+.fs-menu-entry-label, .fs-menu-entry-shortcut { white-space: nowrap; flex-shrink: 0; }
 .fs-menu-entry-shortcut { color: var(--fs-ink-dim); }
 .fs-menu-entry-disabled { color: var(--fs-ink-dim); }
 .fs-menu-entry-disabled .fs-menu-entry-label { text-decoration: line-through; }

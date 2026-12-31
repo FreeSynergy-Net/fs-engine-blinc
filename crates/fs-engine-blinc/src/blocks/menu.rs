@@ -95,6 +95,18 @@ pub fn draw_bar() -> Div {
     div().class("fs-menu-bar").flex_row()
 }
 
+/// The shortcut as the person reads it: the compositor sends ONE notation, in which `Primary` is the main modifier of the platform
+/// (Control on Linux and Windows, Command on Apple systems).
+#[must_use]
+pub fn shortcut_text(notation: &str, apple: bool) -> String {
+    let main = if apple { "Cmd" } else { "Ctrl" };
+    notation
+        .split('+')
+        .map(|part| if part == "Primary" { main } else { part })
+        .collect::<Vec<_>>()
+        .join("+")
+}
+
 /// The element of one menu entry (the lines below it are added as children by the engine).
 pub fn draw_values(view: &MenuEntry) -> Div {
     let mut root = div().class("fs-menu-entry");
@@ -119,7 +131,7 @@ pub fn draw_values(view: &MenuEntry) -> Div {
             div()
                 .class("fs-menu-entry-shortcut")
                 .opacity(SHORTCUT_OPACITY)
-                .child(text(shortcut)),
+                .child(text(&shortcut_text(shortcut, cfg!(target_os = "macos")))),
         );
     }
     root.child(row)
@@ -162,5 +174,12 @@ mod tests {
         assert_eq!(mark_of(&entry(Mark::Unchecked)), Some(MARK_UNCHECKED));
         assert_eq!(mark_of(&entry(Mark::Chosen)), Some(MARK_CHOSEN));
         assert_eq!(mark_of(&entry(Mark::Plain)), None);
+    }
+
+    #[test]
+    fn the_primary_modifier_reads_as_the_main_key_of_the_platform() {
+        assert_eq!(shortcut_text("Primary+Backspace", false), "Ctrl+Backspace");
+        assert_eq!(shortcut_text("Primary+Q", true), "Cmd+Q");
+        assert_eq!(shortcut_text("Shift+F5", false), "Shift+F5");
     }
 }
