@@ -12,7 +12,9 @@ use fs_core_engine::{
 };
 use fs_engine_blinc::{BlincEngine, BlincRaster};
 
-const FRAME: (u32, u32, u32, u32) = (0, 0, 320, 24);
+/// The frame without its outermost ring of pixels: the raster feathers the edge of a box by about a pixel (the row 0 of the frame is
+/// 87 % covered, so what lies under that ring shows through by up to 13 %); the inside of the frame is exact.
+const FRAME: (u32, u32, u32, u32) = (1, 1, 318, 22);
 /// The prompt without its rounded corners (a radius shows what lies below the corner pixels, which is no overpaint): inset by 6 px.
 const PROMPT: (u32, u32, u32, u32) = (46, 66, 228, 68);
 
@@ -84,7 +86,13 @@ fn differing(a: &image::RgbaImage, b: &image::RgbaImage, rect: (u32, u32, u32, u
 }
 
 fn leaves_the_layer_alone(children: Vec<Node>, what: &str) {
-    let Some(alone) = pixels(vec![]) else { return };
+    leaves_the_layer_as_with(vec![], children, what);
+}
+
+/// The frame and the prompt are as drawn with `base` alone when `children` are drawn: `base` is what the scene holds without the thing
+/// that is tested (a grid has a background of its own that shows through the layer by a level of colour, which is no overpaint).
+fn leaves_the_layer_as_with(base: Vec<Node>, children: Vec<Node>, what: &str) {
+    let Some(alone) = pixels(base) else { return };
     let Some(over) = pixels(children) else { return };
     assert_eq!(differing(&alone, &over, FRAME), 0, "{what}: the frame");
     assert_eq!(differing(&alone, &over, PROMPT), 0, "{what}: the prompt");
@@ -111,6 +119,11 @@ fn the_lines_of_a_client_menu_over_the_frame_and_the_prompt_paint_below_them() {
 /// A grid with a column drag in progress whose head row (the ghost, the marker and the preview of the drag) is as high as the prompt
 /// reaches, with the pointer in the middle of the window: the whole drag overlay lies over the frame and the prompt.
 fn grid_under_a_drag() -> Node {
+    grid(true)
+}
+
+/// The same grid with no drag in progress: the base of the row (what the grid alone puts under the layer).
+fn grid(dragging: bool) -> Node {
     let number = |name: &str, value: i64| {
         (
             SlotName::parse(name).expect("slot"),
@@ -135,12 +148,18 @@ fn grid_under_a_drag() -> Node {
     )
     .with_slot(SlotName::parse("columns").expect("slot"), columns);
     for (name, value) in [drag_column, drop_index, drag_x] {
-        grid = grid.with_slot(name, value);
+        if dragging {
+            grid = grid.with_slot(name, value);
+        }
     }
     grid
 }
 
 #[test]
 fn the_overlay_of_a_column_drag_paints_below_the_frame_and_the_prompt() {
-    leaves_the_layer_alone(vec![grid_under_a_drag()], "column drag overlay");
+    leaves_the_layer_as_with(
+        vec![grid(false)],
+        vec![grid_under_a_drag()],
+        "column drag overlay",
+    );
 }
