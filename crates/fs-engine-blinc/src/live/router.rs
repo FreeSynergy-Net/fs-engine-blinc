@@ -132,6 +132,7 @@ impl Router {
         })
         .on_mouse_move(move |ctx| moved.pointer(ctx, Gesture::Move))
         .on_scroll(move |ctx| {
+            super::frame_log::wheel_event();
             let (horizontal, vertical) = (
                 contract_steps(ctx.scroll_delta_x),
                 contract_steps(ctx.scroll_delta_y),

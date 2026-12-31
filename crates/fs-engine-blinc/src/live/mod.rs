@@ -9,6 +9,7 @@
 
 mod clicks;
 mod cursor;
+pub mod frame_log;
 mod keys;
 mod router;
 mod run;

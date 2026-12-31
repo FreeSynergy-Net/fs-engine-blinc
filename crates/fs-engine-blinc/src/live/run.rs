@@ -163,7 +163,9 @@ impl LiveWindow {
             }
             let (root, placed) = row(presented);
             *router.placed.borrow_mut() = placed;
-            router.attach(root)
+            let root = router.attach(root);
+            super::frame_log::frame_built();
+            root
         })
         .map_err(|why| why.to_string())
     }
