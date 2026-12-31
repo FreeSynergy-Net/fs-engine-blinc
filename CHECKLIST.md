@@ -41,3 +41,8 @@
 - [ ] 30.12. The grid drawer copies values of the default look as constants (padding 12, head 28, cell padding 8, default column width 150, bold factor 1.08): read them from the look (`cell-padding` slot of the component contract) so a theme that changes them stays right.
 - [ ] 30.12. The double click memory of the live window is not reset when the second press lands in another window (reset on target change).
 - [ ] 30.12. Horizontal scroll: the columns shift left by a negative margin of the first cell, so the shifted content shows in the 8 px side padding of the head and rows; clip it exactly (an inner clip box) and check it in a picture.
+- [ ] 31.12. Frame blocks `split`, `flow`, `tabs`: the compositor asks the engine for these frame blocks and refuses a window when the engine lists none (block-unsupported, by design). Draw them in the Blinc engine (or the compositor settings fall back to `workbench`; decide with the compositor owner).
+- [ ] 31.12. Window binary: hand the compositor the shared shell text pack (`shell-menu-program`, `shell-menu-help`, `shell-quit`, ...) with `ComposeSettings::with_shared_texts`; today the standard menus show their raw keys.
+- [ ] 31.12. Menu drawer: a menu line whose label is longer than the line wraps to two lines inside a one-line row (text overlaps and is clipped), the shortcut text is cut (`Primary+Backsp`) and the popup is too narrow; the popup must size to its widest label + shortcut, or cut with an ellipsis.
+- [ ] 31.12. Status line with no text shows a lone `i`: find what the engine draws for an empty status line and draw nothing (or the one text the description gives).
+
