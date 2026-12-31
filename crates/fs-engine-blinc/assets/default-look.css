@@ -145,14 +145,14 @@
 .fs-grid-cell-text { overflow: hidden; white-space: nowrap; }
 
 /* the column drag: the ghost of the head under the pointer, the drop marker and the preview of the head row after the drop */
-.fs-grid-ghost { background: var(--fs-accent); color: var(--fs-accent-ink); border: 1px solid var(--fs-line); font-weight: 600; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35); align-items: center; overflow: hidden; white-space: nowrap; }
+.fs-grid-ghost { background: var(--fs-accent); color: var(--fs-accent-ink); border: 1px solid var(--fs-line); font-weight: 600; align-items: center; overflow: hidden; white-space: nowrap; }
 .fs-grid-gap { background: var(--fs-page); border-right: 1px solid var(--fs-line); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.18); flex-shrink: 0; }
 .fs-grid-preview { background: var(--fs-bar); border-bottom: 1px solid var(--fs-line); overflow: hidden; font-weight: 600; }
 .fs-grid-preview-chip { font-weight: 600; align-items: center; overflow: hidden; white-space: nowrap; flex-shrink: 0; border-right: 1px solid var(--fs-line); color: var(--fs-ink); }
 
 /* the border drag: a strong line at the border and the width of the column */
 .fs-grid-resize-line { background: var(--fs-accent-ink); }
-.fs-grid-resize-readout { background: var(--fs-accent); color: var(--fs-accent-ink); border: 1px solid var(--fs-line); font-weight: 600; font-size: 12px; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
+.fs-grid-resize-readout { background: var(--fs-accent); color: var(--fs-accent-ink); border: 1px solid var(--fs-line); font-weight: 600; font-size: 12px; align-items: center; justify-content: center; }
 
 /* the thin line between two windows of the live window */
 .fs-live-desktop { background: var(--fs-line); }
