@@ -157,18 +157,47 @@ pub fn text_input(ch: char, mods: Modifiers) -> Option<RawInput> {
 /// Pixels of one scroll step.
 const STEP_PIXELS: f32 = 40.0;
 
-/// The steps of a scroll delta in pixels: at least one step for any non-zero delta, the sign as Blinc gives it. Blinc counts a wheel
-/// turned DOWN or to the RIGHT as negative (checked with X11 wheel buttons 4/5/6/7); the engine contract counts down and right as
-/// positive, so the router negates both axes.
+/// The most steps one scroll event can give (a huge or infinite delta does not overflow the sign flip).
+const STEPS_MAX: i32 = 1000;
+
+/// The steps of a scroll delta in pixels: at least one step for any non-zero delta, at most [`STEPS_MAX`], the sign as Blinc gives it.
+/// Blinc counts a wheel turned DOWN or to the RIGHT as negative (checked with X11 wheel buttons 4/5/6/7).
 #[allow(clippy::cast_possible_truncation)]
 pub fn scroll_steps(delta: f32) -> i32 {
     if delta == 0.0 || delta.is_nan() {
         return 0;
     }
-    let steps = (delta / STEP_PIXELS).round() as i32;
+    let steps = ((delta / STEP_PIXELS).round() as i32).clamp(-STEPS_MAX, STEPS_MAX);
     if steps == 0 {
         if delta > 0.0 { 1 } else { -1 }
     } else {
         steps
+    }
+}
+
+/// The steps the engine contract wants for a Blinc scroll delta: down and right are positive there, so the sign of Blinc is flipped.
+pub fn contract_steps(delta: f32) -> i32 {
+    -scroll_steps(delta)
+}
+
+#[cfg(test)]
+mod scroll_tests {
+    use super::*;
+
+    #[test]
+    fn a_wheel_turned_down_or_right_is_a_positive_contract_step() {
+        assert_eq!(contract_steps(-40.0), 1);
+        assert_eq!(contract_steps(40.0), -1);
+        assert_eq!(contract_steps(-120.0), 3);
+        assert_eq!(contract_steps(0.0), 0);
+    }
+
+    #[test]
+    fn an_infinite_or_huge_delta_is_clamped_and_never_overflows() {
+        for delta in [f32::INFINITY, f32::NEG_INFINITY, f32::MAX, f32::MIN] {
+            assert!(contract_steps(delta).abs() <= STEPS_MAX);
+        }
+        assert_eq!(contract_steps(f32::NEG_INFINITY), STEPS_MAX);
+        assert_eq!(contract_steps(f32::NAN), 0);
     }
 }

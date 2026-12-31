@@ -10,7 +10,7 @@ use blinc_layout::event_handler::EventContext;
 use fs_core_engine::{DrawTarget, Gesture, Point, RawInput};
 
 use super::clicks::Clicks;
-use super::keys::{HeldKeys, KeyDown, Modifiers, key_input, scroll_steps, text_input};
+use super::keys::{HeldKeys, KeyDown, Modifiers, contract_steps, key_input, text_input};
 use super::run::{LiveHost, LiveWindow};
 
 /// One window in the row: its target and its box in the live window.
@@ -133,8 +133,8 @@ impl Router {
         .on_mouse_move(move |ctx| moved.pointer(ctx, Gesture::Move))
         .on_scroll(move |ctx| {
             let (horizontal, vertical) = (
-                -scroll_steps(ctx.scroll_delta_x),
-                -scroll_steps(ctx.scroll_delta_y),
+                contract_steps(ctx.scroll_delta_x),
+                contract_steps(ctx.scroll_delta_y),
             );
             wheel.pointer(ctx, |_| Gesture::Scroll {
                 horizontal,
