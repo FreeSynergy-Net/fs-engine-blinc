@@ -97,9 +97,11 @@ mod tests {
 
     #[test]
     fn the_runtime_folder_is_the_absolute_xdg_runtime_dir() {
+        // The temp folder is absolute on every platform (a Unix path with a leading slash is not absolute on Windows).
+        let absolute = std::env::temp_dir();
         assert_eq!(
-            runtime_folder(Some("/run/user/1000".into())),
-            Ok(PathBuf::from("/run/user/1000"))
+            runtime_folder(Some(absolute.clone().into_os_string())),
+            Ok(absolute)
         );
         assert!(runtime_folder(None).is_err());
         assert!(runtime_folder(Some("run/user".into())).is_err());
