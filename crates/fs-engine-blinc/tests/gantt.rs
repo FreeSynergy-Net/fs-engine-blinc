@@ -6,8 +6,8 @@
 mod common;
 
 use common::{FakeRaster, checked, node, scene, text};
-use fs_core_component::gantt::LinkKind;
-use fs_core_component::{BlockName, Catalog};
+use fs_core_compositor_component::gantt::LinkKind;
+use fs_core_compositor_component::{BlockName, Catalog};
 use fs_core_engine::{DrawTarget, EngineDraw, Node, SlotName, SlotValue};
 use fs_engine_blinc::BlincEngine;
 use fs_engine_blinc::blocks_parts::{GANTT, gantt_kept, gantt_values};

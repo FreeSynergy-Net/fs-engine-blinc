@@ -6,7 +6,7 @@
 
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
-use fs_core_component::table::Table;
+use fs_core_compositor_component::table::Table;
 use fs_core_engine::{Node, SceneRefusal};
 
 use super::read::{list_of, text_of};

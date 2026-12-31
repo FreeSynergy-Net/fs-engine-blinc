@@ -6,7 +6,7 @@
 
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
-use fs_core_component::checklist::{Checklist, ChecklistItem};
+use fs_core_compositor_component::checklist::{Checklist, ChecklistItem};
 use fs_core_engine::{Node, SceneRefusal};
 
 use super::read::{flag_of, list_of, more_line, text_of};

@@ -45,9 +45,9 @@ pub fn resize_overlay(
         return Vec::new();
     }
     let edge: f32 = widths.iter().take(resize.column + 1).sum::<f32>() - scroll;
-    let line = div().class("fs-grid-resize-line").w(2.0).h(height);
+    let line = div().class("fs-grid-guide").w(2.0).h(height);
     let readout = div()
-        .class("fs-grid-resize-readout")
+        .class("fs-grid-readout")
         .w(READOUT_WIDTH)
         .h(head)
         .px(2.0)

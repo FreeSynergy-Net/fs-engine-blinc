@@ -4,8 +4,8 @@
 mod common;
 
 use common::{FakeRaster, checked, flag, node, scene, text};
-use fs_core_component::form_field::{FieldChoice, FieldVariant};
-use fs_core_component::{BlockName, Catalog};
+use fs_core_compositor_component::form_field::{FieldChoice, FieldVariant};
+use fs_core_compositor_component::{BlockName, Catalog};
 use fs_core_engine::{DrawTarget, EngineDraw, Node, NodeState, SlotName, SlotValue, StateFlag};
 use fs_engine_blinc::BlincEngine;
 use fs_engine_blinc::blocks_parts::{
@@ -91,7 +91,7 @@ fn a_state_has_a_mark_that_is_text_not_only_a_colour() {
 
 #[test]
 fn the_classes_of_the_root_follow_the_states_and_the_variant() {
-    let classes = |view: &fs_core_component::form_field::FormField| -> Vec<String> {
+    let classes = |view: &fs_core_compositor_component::form_field::FormField| -> Vec<String> {
         draw_form_field(view, None)
             .classes()
             .iter()

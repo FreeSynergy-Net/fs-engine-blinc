@@ -1,6 +1,6 @@
 [package]
 name = "fs-engine-blinc"
-description = "FreeSynergy engine on Blinc: draws the scene of the compositor (EngineDraw) with the Blinc drawers of the blocks of fs-core-component"
+description = "FreeSynergy engine on Blinc: draws the scene of the compositor (EngineDraw) with the Blinc drawers of the blocks of fs-core-compositor-component"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,7 +11,7 @@ publish = false
 [dependencies]
 # The one engine contract and the engine-free blocks (not released yet: local builds override them by path in an uncommitted config).
 fs-core-engine = { version = "0.2.0", registry = "freesynergy" }
-fs-core-component = { version = "0.0.1", registry = "freesynergy" }
+fs-core-compositor-component = { version = "0.1.0", registry = "freesynergy" }
 blinc_layout.workspace = true
 blinc_theme.workspace = true
 blinc_recorder = { workspace = true, features = ["headless"] }

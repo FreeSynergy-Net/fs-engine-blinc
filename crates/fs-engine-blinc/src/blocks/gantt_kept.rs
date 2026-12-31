@@ -6,8 +6,8 @@
 
 use std::collections::BTreeSet;
 
-use fs_core_component::Gantt;
-use fs_core_component::gantt::GanttProblem;
+use fs_core_compositor_component::Gantt;
+use fs_core_compositor_component::gantt::GanttProblem;
 
 /// The chart without its faulty bars and links, and how many were left out. A bar is faulty when it ends before it starts, shows a progress
 /// above 100, stands on an unknown row or repeats the id of an earlier bar; a link is faulty when it ties a bar to itself or names a bar

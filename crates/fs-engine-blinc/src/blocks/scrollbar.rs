@@ -27,13 +27,30 @@ pub fn thumb(total: f64, offset: f64, visible: f64, track: f32) -> Option<(f32, 
     Some((start, len))
 }
 
+/// The classes a bar sets besides the generic ones: the part of its block that it is (the grid names `scrollbar-y`, `scrollbar-x`, `thumb`).
+#[derive(Clone, Copy)]
+pub struct Parts {
+    /// The class of the bar.
+    pub bar: &'static str,
+    /// The class of the thumb.
+    pub thumb: &'static str,
+}
+
 /// The vertical bar at the right edge of a table, starting `top` pixels below its top (under the head) and `height` pixels long, showing `shown` of `count` rows from `offset`.
 #[allow(clippy::cast_precision_loss)]
-pub fn vertical(count: i64, offset: i64, shown: usize, top: f32, height: f32) -> Option<Div> {
+pub fn vertical(
+    count: i64,
+    offset: i64,
+    shown: usize,
+    top: f32,
+    height: f32,
+    parts: Parts,
+) -> Option<Div> {
     let (start, len) = thumb(count as f64, offset as f64, shown as f64, height)?;
     Some(
         div()
             .class("fs-scrollbar")
+            .class(parts.bar)
             .absolute()
             .right(0.0)
             .top(top)
@@ -42,6 +59,7 @@ pub fn vertical(count: i64, offset: i64, shown: usize, top: f32, height: f32) ->
             .child(
                 div()
                     .class("fs-scrollbar-thumb")
+                    .class(parts.thumb)
                     .absolute()
                     .left(2.0)
                     .top(start)
@@ -52,7 +70,7 @@ pub fn vertical(count: i64, offset: i64, shown: usize, top: f32, height: f32) ->
 }
 
 /// The horizontal bar at the bottom edge of a pane of `width` pixels showing `visible` of `total` pixels from `scroll`.
-pub fn horizontal(total: f32, scroll: f32, visible: f32, width: f32) -> Option<Div> {
+pub fn horizontal(total: f32, scroll: f32, visible: f32, width: f32, parts: Parts) -> Option<Div> {
     let (start, len) = thumb(
         f64::from(total),
         f64::from(scroll),
@@ -62,6 +80,7 @@ pub fn horizontal(total: f32, scroll: f32, visible: f32, width: f32) -> Option<D
     Some(
         div()
             .class("fs-scrollbar")
+            .class(parts.bar)
             .absolute()
             .left(0.0)
             .bottom(0.0)
@@ -70,6 +89,7 @@ pub fn horizontal(total: f32, scroll: f32, visible: f32, width: f32) -> Option<D
             .child(
                 div()
                     .class("fs-scrollbar-thumb")
+                    .class(parts.thumb)
                     .absolute()
                     .top(2.0)
                     .left(start)

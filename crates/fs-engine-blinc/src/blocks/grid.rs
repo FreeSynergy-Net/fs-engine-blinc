@@ -6,7 +6,7 @@
 
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
-use fs_core_component::grid::{Grid, GridColumn, GridRow};
+use fs_core_compositor_component::grid::{Grid, GridColumn, GridRow};
 use fs_core_engine::{Node, SceneRefusal};
 
 use super::grid_drag;
@@ -18,7 +18,29 @@ use super::read::{flag_of, list_of, number_of, text_of};
 use super::scrollbar;
 
 /// The parts this drawer sets as classes (every one must be a part of the block).
-pub const PARTS_USED: [&str; 4] = ["root", "head", "row", "cell"];
+pub const PARTS_USED: [&str; 11] = [
+    "root",
+    "head",
+    "row",
+    "cell",
+    "scrollbar-x",
+    "scrollbar-y",
+    "thumb",
+    "gap",
+    "ghost",
+    "guide",
+    "readout",
+];
+
+/// The classes of the vertical and the horizontal bar (parts of the block).
+const BAR_Y: scrollbar::Parts = scrollbar::Parts {
+    bar: "fs-grid-scrollbar-y",
+    thumb: "fs-grid-thumb",
+};
+const BAR_X: scrollbar::Parts = scrollbar::Parts {
+    bar: "fs-grid-scrollbar-x",
+    thumb: "fs-grid-thumb",
+};
 
 /// The text of a head cell: the label, and the mark of the order when the column node carries the slot `order` (`ascending` or
 /// `descending`; the state is the compositor's, the drawer only shows it as text, never by colour alone).
@@ -210,6 +232,7 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
             metrics.view.rows.len(),
             metrics.body_top,
             (metrics.frame_height - metrics.body_top - corner).max(0.0),
+            BAR_Y,
         )
     {
         grid = grid.child(bar);
@@ -220,6 +243,7 @@ pub fn draw(node: &Node) -> Result<Div, SceneRefusal> {
             metrics.scroll,
             metrics.visible,
             metrics.frame_width - metrics.track,
+            BAR_X,
         )
     {
         grid = grid.child(bar);

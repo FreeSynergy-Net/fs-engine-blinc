@@ -1,6 +1,6 @@
 //! Tests: a drawer sets only parts its block names, and draws no more actions than the slot takes.
 
-use fs_core_component::{
+use fs_core_compositor_component::{
     BlockName, Catalog,
     board::{BOARD, CARD, COLUMN},
     empty_state::{BLOCK, EmptyState, MOST_ACTIONS},
@@ -61,7 +61,7 @@ fn every_style_word_of_the_text_block_is_understood_by_the_drawer() {
 fn the_table_drawer_uses_only_parts_of_its_block() {
     let catalog = Catalog::first_light();
     let block = catalog
-        .get(&BlockName::parse(fs_core_component::table::BLOCK).expect("name"))
+        .get(&BlockName::parse(fs_core_compositor_component::table::BLOCK).expect("name"))
         .expect("the block");
     for part in fs_engine_blinc::blocks_parts::TABLE {
         assert!(block.has_part(part), "{part} is no part of the block");
@@ -72,7 +72,7 @@ fn the_table_drawer_uses_only_parts_of_its_block() {
 fn the_grid_drawer_uses_only_parts_of_its_block() {
     let catalog = Catalog::first_light();
     let block = catalog
-        .get(&BlockName::parse(fs_core_component::grid::BLOCK).expect("name"))
+        .get(&BlockName::parse(fs_core_compositor_component::grid::BLOCK).expect("name"))
         .expect("the block");
     for part in fs_engine_blinc::blocks_parts::GRID {
         assert!(block.has_part(part), "{part} is no part of the block");
@@ -83,7 +83,7 @@ fn the_grid_drawer_uses_only_parts_of_its_block() {
 fn the_select_drawer_uses_only_parts_of_its_block() {
     let catalog = Catalog::first_light();
     let block = catalog
-        .get(&BlockName::parse(fs_core_component::select::BLOCK).expect("name"))
+        .get(&BlockName::parse(fs_core_compositor_component::select::BLOCK).expect("name"))
         .expect("the block");
     for part in fs_engine_blinc::blocks_parts::SELECT {
         assert!(block.has_part(part), "{part} is no part of the block");

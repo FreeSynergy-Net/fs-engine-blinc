@@ -3,8 +3,8 @@
 mod common;
 
 use common::{flag, node, text};
-use fs_core_component::detail_page::BLOCK;
-use fs_core_component::{BlockName, Catalog};
+use fs_core_compositor_component::detail_page::BLOCK;
+use fs_core_compositor_component::{BlockName, Catalog};
 use fs_core_engine::{Node, SlotName, SlotValue};
 use fs_engine_blinc::blocks_parts::{detail_page_values, draw_detail_page};
 
@@ -89,7 +89,7 @@ fn the_editing_state_is_a_state_of_the_block() {
 
 #[test]
 fn only_a_plain_icon_name_becomes_a_class_so_no_other_block_can_be_imitated() {
-    let mut field = fs_core_component::detail_page::DetailField::new("Mail", "a@x");
+    let mut field = fs_core_compositor_component::detail_page::DetailField::new("Mail", "a@x");
     field.icon = Some("mail".into());
     assert_eq!(
         fs_engine_blinc::blocks_parts::detail_icon_class(&field),
@@ -107,7 +107,7 @@ fn only_a_plain_icon_name_becomes_a_class_so_no_other_block_can_be_imitated() {
 
 #[test]
 fn a_field_over_the_value_cap_says_how_many_are_cut() {
-    let mut field = fs_core_component::detail_page::DetailField::new("Mail", "a@x");
+    let mut field = fs_core_compositor_component::detail_page::DetailField::new("Mail", "a@x");
     assert_eq!(
         fs_engine_blinc::blocks_parts::detail_field_more(&field),
         None

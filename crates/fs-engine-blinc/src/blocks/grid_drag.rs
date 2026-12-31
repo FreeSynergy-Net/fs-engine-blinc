@@ -6,7 +6,7 @@
 
 use blinc_layout::div::div;
 use blinc_layout::text;
-use fs_core_component::grid::{Grid, GridColumn};
+use fs_core_compositor_component::grid::{Grid, GridColumn};
 use fs_core_engine::Node;
 
 use super::grid_part::Part;
@@ -247,9 +247,9 @@ mod tests {
                 .collect(),
             ..Grid::default()
         };
-        view.rows = vec![fs_core_component::grid::GridRow {
+        view.rows = vec![fs_core_compositor_component::grid::GridRow {
             cells: ["1", "2", "3"].iter().map(|c| (*c).to_owned()).collect(),
-            ..fs_core_component::grid::GridRow::default()
+            ..fs_core_compositor_component::grid::GridRow::default()
         }];
         let (shown, widths) = reordered(&view, &[Some(10), Some(20), Some(30)], &drag(0, 1));
         let heads: Vec<&str> = shown.columns.iter().map(|c| c.label.as_str()).collect();

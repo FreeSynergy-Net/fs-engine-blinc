@@ -8,8 +8,8 @@
 
 use blinc_layout::div::{Div, div};
 use blinc_layout::text;
-use fs_core_component::detail_page::{DetailField, DetailPage, DetailSection};
-use fs_core_component::form_field::FieldVariant;
+use fs_core_compositor_component::detail_page::{DetailField, DetailPage, DetailSection};
+use fs_core_compositor_component::form_field::FieldVariant;
 use fs_core_engine::{Node, SceneRefusal};
 
 use super::avatar;

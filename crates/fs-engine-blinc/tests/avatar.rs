@@ -4,8 +4,8 @@
 mod common;
 
 use common::{FakeRaster, checked, flag, node, scene, text};
-use fs_core_component::avatar::{DEFAULT_SHOWN, Presence};
-use fs_core_component::{BlockName, Catalog};
+use fs_core_compositor_component::avatar::{DEFAULT_SHOWN, Presence};
+use fs_core_compositor_component::{BlockName, Catalog};
 use fs_core_engine::{DrawTarget, EngineDraw, Node, SlotName, SlotValue};
 use fs_engine_blinc::BlincEngine;
 use fs_engine_blinc::blocks_parts::{

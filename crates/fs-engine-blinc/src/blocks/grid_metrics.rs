@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object – computed once from a node, read by `grid::draw` and `grid::overlay_of`.
 
-use fs_core_component::grid::Grid;
+use fs_core_compositor_component::grid::Grid;
 use fs_core_engine::Node;
 
 use super::grid::{

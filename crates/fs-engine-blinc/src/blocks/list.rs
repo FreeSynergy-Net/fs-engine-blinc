@@ -86,7 +86,17 @@ pub fn draw_list_node(node: &Node) -> Result<Div, SceneRefusal> {
     #[allow(clippy::cast_precision_loss)]
     let height = node.geometry.height() as f32;
     Ok(
-        match scrollbar::vertical(count, offset, node.children.len(), 0.0, height) {
+        match scrollbar::vertical(
+            count,
+            offset,
+            node.children.len(),
+            0.0,
+            height,
+            scrollbar::Parts {
+                bar: "fs-list-scrollbar",
+                thumb: "fs-list-thumb",
+            },
+        ) {
             Some(bar) => list.child(bar),
             None => list,
         },
