@@ -15,6 +15,7 @@
   --fs-space-small: 4px;
   --fs-space: 8px;
   --fs-space-large: 12px;
+  --fs-space-wide: 20px;
   --fs-radius: 4px;
 }
 
@@ -86,7 +87,12 @@
   border-right: 1px solid var(--fs-line);
 }
 .fs-popup-last { border-bottom: 1px solid var(--fs-line); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22); }
-.fs-popup-line .fs-menu-entry { background: var(--fs-surface); }
+.fs-popup-line .fs-menu-entry { background: var(--fs-surface); padding: var(--fs-space-small) var(--fs-space-wide); }
+/* the line under the pointer (a disabled line stays as it is) */
+.fs-menu-entry:hover { background: var(--fs-accent); color: var(--fs-accent-ink); }
+.fs-popup-line .fs-menu-entry:hover { background: var(--fs-accent); }
+.fs-menu-entry-disabled:hover, .fs-popup-line .fs-menu-entry-disabled:hover { background: var(--fs-surface); color: var(--fs-ink-dim); }
+.fs-menu-entry:hover .fs-menu-entry-shortcut { color: var(--fs-accent-ink); }
 
 /* lists and items */
 .fs-list { background: var(--fs-surface); }

@@ -129,7 +129,8 @@ fn compositor(
         .with_table_blocks(vec![BlockName::parse("grid").expect("a block name")])
         .with_shared_texts(shell_texts())
         // the popup lines are as wide as the widest sample line (the compositor cannot measure text; the engine sizing them is a card)
-        .with_menu_panel_width(320);
+        .with_menu_panel_width(360)
+        .with_menu_height(32);
     Compositor::new(parts, CompositorLimits::standard(), settings)
 }
 
