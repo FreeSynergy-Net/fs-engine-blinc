@@ -133,8 +133,8 @@ impl Router {
         .on_mouse_move(move |ctx| moved.pointer(ctx, Gesture::Move))
         .on_scroll(move |ctx| {
             let (horizontal, vertical) = (
-                scroll_steps(ctx.scroll_delta_x),
-                scroll_steps(ctx.scroll_delta_y),
+                -scroll_steps(ctx.scroll_delta_x),
+                -scroll_steps(ctx.scroll_delta_y),
             );
             wheel.pointer(ctx, |_| Gesture::Scroll {
                 horizontal,

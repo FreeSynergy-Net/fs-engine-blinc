@@ -157,8 +157,9 @@ pub fn text_input(ch: char, mods: Modifiers) -> Option<RawInput> {
 /// Pixels of one scroll step.
 const STEP_PIXELS: f32 = 40.0;
 
-/// The steps of a scroll delta in pixels: at least one step for any non-zero delta, the sign as Blinc gives it (the direction on the
-/// screen is NOT verified; it needs a real wheel).
+/// The steps of a scroll delta in pixels: at least one step for any non-zero delta, the sign as Blinc gives it. Blinc counts a wheel
+/// turned DOWN or to the RIGHT as negative (checked with X11 wheel buttons 4/5/6/7); the engine contract counts down and right as
+/// positive, so the router negates both axes.
 #[allow(clippy::cast_possible_truncation)]
 pub fn scroll_steps(delta: f32) -> i32 {
     if delta == 0.0 || delta.is_nan() {
