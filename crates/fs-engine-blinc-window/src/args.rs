@@ -1,6 +1,7 @@
-//! The command line of the window binary, as the starter spawns it: `--runtime <dir> --program <name> --frontend <name>`.
+//! The command line of the window binary, as the starter spawns it: `--program <name> --frontend <name>`. The runtime folder is NOT an
+//! argument: the window reads `XDG_RUNTIME_DIR` (the one variable the starter sets besides the display, A1 row 15112).
 //!
-//! Pattern: Value Object – the three arguments parsed once; the exit codes the starter reads are named here.
+//! Pattern: Value Object – the two arguments parsed once; the exit codes the starter reads are named here.
 
 use std::path::PathBuf;
 
@@ -11,11 +12,9 @@ pub const EXIT_USAGE: i32 = 2;
 /// The contract of the program host is not the one this window speaks.
 pub const EXIT_CONTRACT: i32 = 7;
 
-/// The three arguments of the window.
+/// The two arguments of the window.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Args {
-    /// The runtime folder (the same value as `XDG_RUNTIME_DIR` of the process).
-    pub runtime: PathBuf,
     /// The program the window shows.
     pub program: String,
     /// The frontend of that program.
@@ -26,13 +25,12 @@ impl Args {
     /// Parse the arguments after the program name.
     ///
     /// # Errors
-    /// A text naming the fault, for an unknown flag, a missing value, a repeated flag or a missing one of the three.
+    /// A text naming the fault, for an unknown flag (`--runtime` too), a missing value, a repeated flag or a missing one of the two.
     pub fn parse<I: IntoIterator<Item = String>>(arguments: I) -> Result<Self, String> {
-        let (mut runtime, mut program, mut frontend) = (None, None, None);
+        let (mut program, mut frontend) = (None, None);
         let mut arguments = arguments.into_iter();
         while let Some(flag) = arguments.next() {
             let slot = match flag.as_str() {
-                "--runtime" => &mut runtime,
                 "--program" => &mut program,
                 "--frontend" => &mut frontend,
                 other => return Err(format!("unknown argument {other}")),
@@ -45,14 +43,23 @@ impl Args {
                 return Err(format!("{flag} given twice"));
             }
         }
-        match (runtime, program, frontend) {
-            (Some(runtime), Some(program), Some(frontend)) => Ok(Self {
-                runtime: PathBuf::from(runtime),
-                program,
-                frontend,
-            }),
-            _ => Err("--runtime, --program and --frontend are all needed".to_string()),
+        match (program, frontend) {
+            (Some(program), Some(frontend)) => Ok(Self { program, frontend }),
+            _ => Err("--program and --frontend are both needed".to_string()),
         }
+    }
+}
+
+/// The runtime folder of the process: the value of `XDG_RUNTIME_DIR`, which must be an absolute path.
+///
+/// # Errors
+/// A text when the variable is missing or the path is not absolute.
+pub fn runtime_folder(value: Option<std::ffi::OsString>) -> Result<PathBuf, String> {
+    let folder = PathBuf::from(value.ok_or("XDG_RUNTIME_DIR is not set")?);
+    if folder.is_absolute() {
+        Ok(folder)
+    } else {
+        Err("XDG_RUNTIME_DIR is not an absolute path".to_string())
     }
 }
 
@@ -65,28 +72,36 @@ mod tests {
     }
 
     #[test]
-    fn the_three_arguments_in_any_order_are_read() {
-        let args = Args::parse(words(
-            "--program people --runtime /run/x --frontend manager",
-        ))
-        .unwrap();
-        assert_eq!(args.runtime, PathBuf::from("/run/x"));
+    fn the_two_arguments_in_any_order_are_read() {
+        let args = Args::parse(words("--program people --frontend manager")).unwrap();
         assert_eq!(
             (args.program.as_str(), args.frontend.as_str()),
             ("people", "manager")
         );
+        assert!(Args::parse(words("--frontend manager --program people")).is_ok());
     }
 
     #[test]
-    fn a_missing_repeated_unknown_or_valueless_argument_is_refused() {
+    fn a_missing_repeated_unknown_runtime_or_valueless_argument_is_refused() {
         for line in [
-            "--program people --runtime /run/x",
-            "--program a --program b --runtime /r --frontend f",
-            "--program a --runtime /r --frontend f --extra",
-            "--program a --runtime /r --frontend",
-            "--program --runtime /r --frontend f",
+            "--program people",
+            "--program a --program b --frontend f",
+            "--program a --frontend f --extra",
+            "--program a --frontend f --runtime /run/x",
+            "--program a --frontend",
+            "--program --frontend f",
         ] {
             assert!(Args::parse(words(line)).is_err(), "{line}");
         }
+    }
+
+    #[test]
+    fn the_runtime_folder_is_the_absolute_xdg_runtime_dir() {
+        assert_eq!(
+            runtime_folder(Some("/run/user/1000".into())),
+            Ok(PathBuf::from("/run/user/1000"))
+        );
+        assert!(runtime_folder(None).is_err());
+        assert!(runtime_folder(Some("run/user".into())).is_err());
     }
 }
