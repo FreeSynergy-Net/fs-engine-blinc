@@ -12,9 +12,12 @@ use fs_core_engine::{
 };
 use fs_engine_blinc::{BlincEngine, BlincRaster};
 
-/// The frame without its outermost ring of pixels: the raster feathers the edge of a box by about a pixel (the row 0 of the frame is
-/// 87 % covered, so what lies under that ring shows through by up to 13 %); the inside of the frame is exact.
-const FRAME: (u32, u32, u32, u32) = (1, 1, 318, 22);
+/// The frame and the frame without its outermost ring of pixels: the raster feathers the edge of a box by about a pixel (the row 0 of the
+/// frame is 87 % covered, so what lies under that ring shows through by up to 13 %): the inside is exact, the ring is bound.
+const FRAME: (u32, u32, u32, u32) = (0, 0, 320, 24);
+const FRAME_INSIDE: (u32, u32, u32, u32) = (1, 1, 318, 22);
+/// The most a channel of a ring pixel may differ: 15 % of the full range (the measured feather is 13 %).
+const RING_BOUND: u8 = 38;
 /// The prompt without its rounded corners (a radius shows what lies below the corner pixels, which is no overpaint): inset by 6 px.
 const PROMPT: (u32, u32, u32, u32) = (46, 66, 228, 68);
 
@@ -85,6 +88,30 @@ fn differing(a: &image::RgbaImage, b: &image::RgbaImage, rect: (u32, u32, u32, u
     count
 }
 
+/// The pixels of the rectangle where a channel differs by more than `bound`.
+fn beyond(
+    a: &image::RgbaImage,
+    b: &image::RgbaImage,
+    rect: (u32, u32, u32, u32),
+    bound: u8,
+) -> usize {
+    let (x, y, width, height) = rect;
+    let mut count = 0;
+    for py in y..y + height {
+        for px in x..x + width {
+            let (p, q) = (a.get_pixel(px, py), b.get_pixel(px, py));
+            if p.0
+                .iter()
+                .zip(q.0.iter())
+                .any(|(c, d)| c.abs_diff(*d) > bound)
+            {
+                count += 1;
+            }
+        }
+    }
+    count
+}
+
 fn leaves_the_layer_alone(children: Vec<Node>, what: &str) {
     leaves_the_layer_as_with(vec![], children, what);
 }
@@ -94,7 +121,16 @@ fn leaves_the_layer_alone(children: Vec<Node>, what: &str) {
 fn leaves_the_layer_as_with(base: Vec<Node>, children: Vec<Node>, what: &str) {
     let Some(alone) = pixels(base) else { return };
     let Some(over) = pixels(children) else { return };
-    assert_eq!(differing(&alone, &over, FRAME), 0, "{what}: the frame");
+    assert_eq!(
+        differing(&alone, &over, FRAME_INSIDE),
+        0,
+        "{what}: the frame"
+    );
+    assert_eq!(
+        beyond(&alone, &over, FRAME, RING_BOUND),
+        0,
+        "{what}: the outer ring of the frame"
+    );
     assert_eq!(differing(&alone, &over, PROMPT), 0, "{what}: the prompt");
 }
 
