@@ -63,6 +63,30 @@ pub fn runtime_folder(value: Option<std::ffi::OsString>) -> Result<PathBuf, Stri
     }
 }
 
+/// What the window starts from: its two arguments and the folder of the runtime sockets, each judged once.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Start {
+    /// The arguments of the starter.
+    pub args: Args,
+    /// The runtime folder (`XDG_RUNTIME_DIR`), absolute.
+    pub runtime: PathBuf,
+}
+
+impl Start {
+    /// Judge the command line and the environment together; the one place the binary reads them.
+    ///
+    /// # Errors
+    /// The refusal text and the exit code the starter reads ([`EXIT_USAGE`]): no window is opened for a start that is not the starter's.
+    pub fn read<I: IntoIterator<Item = String>>(
+        arguments: I,
+        runtime: Option<std::ffi::OsString>,
+    ) -> Result<Self, (i32, String)> {
+        let args = Args::parse(arguments).map_err(|why| (EXIT_USAGE, why))?;
+        let runtime = runtime_folder(runtime).map_err(|why| (EXIT_USAGE, why))?;
+        Ok(Self { args, runtime })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -105,5 +129,30 @@ mod tests {
         );
         assert!(runtime_folder(None).is_err());
         assert!(runtime_folder(Some("run/user".into())).is_err());
+    }
+
+    #[test]
+    fn the_start_needs_arguments_and_an_absolute_runtime_folder() {
+        let absolute = std::env::temp_dir();
+        let start = Start::read(
+            words("--program people --frontend manager"),
+            Some(absolute.clone().into_os_string()),
+        )
+        .unwrap();
+        assert_eq!(
+            (start.args.program.as_str(), start.runtime),
+            ("people", absolute.clone())
+        );
+        let usage = |line: &str, runtime: Option<std::ffi::OsString>| {
+            Start::read(words(line), runtime).unwrap_err().0
+        };
+        assert_eq!(
+            usage("--program people", Some(absolute.into_os_string())),
+            EXIT_USAGE
+        );
+        assert_eq!(
+            usage("--program people --frontend manager", None),
+            EXIT_USAGE
+        );
     }
 }
