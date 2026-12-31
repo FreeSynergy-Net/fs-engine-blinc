@@ -90,20 +90,21 @@ fn differing(a: &image::RgbaImage, b: &image::RgbaImage, rect: (u32, u32, u32, u
 
 /// The pixels of the rectangle where a channel differs by more than `bound`.
 fn beyond(
-    a: &image::RgbaImage,
-    b: &image::RgbaImage,
+    first: &image::RgbaImage,
+    second: &image::RgbaImage,
     rect: (u32, u32, u32, u32),
     bound: u8,
 ) -> usize {
-    let (x, y, width, height) = rect;
+    let (left, top, width, height) = rect;
     let mut count = 0;
-    for py in y..y + height {
-        for px in x..x + width {
-            let (p, q) = (a.get_pixel(px, py), b.get_pixel(px, py));
-            if p.0
+    for row in top..top + height {
+        for column in left..left + width {
+            let one = first.get_pixel(column, row).0;
+            let other = second.get_pixel(column, row).0;
+            if one
                 .iter()
-                .zip(q.0.iter())
-                .any(|(c, d)| c.abs_diff(*d) > bound)
+                .zip(other.iter())
+                .any(|(here, there)| here.abs_diff(*there) > bound)
             {
                 count += 1;
             }
