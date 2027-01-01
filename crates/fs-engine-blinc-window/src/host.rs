@@ -5,7 +5,10 @@
 use std::sync::Arc;
 
 use fs_core_compositor::windows::{Ports, StampedView};
-use fs_core_compositor_contract::{ActorRef, Engine, FrontendRef, OpenWindow, RENDER_SIZE_CODE_CEILING, Size, SizeCeiling, WindowRef};
+use fs_core_compositor_contract::{
+    ActorRef, Engine, FrontendRef, OpenWindow, RENDER_SIZE_CODE_CEILING, Size, SizeCeiling,
+    WindowRef,
+};
 use fs_core_engine::{Cursor, DrawTarget, RawInput};
 use fs_core_value::PersonRef;
 use fs_engine_blinc::live::{LiveHost, Presenting};
@@ -51,9 +54,12 @@ impl<P: Ports> LiveHost for WindowHost<P> {
         match self.window {
             Some((window, _)) => {
                 // the compositor checks its own ceiling again; this one is the code ceiling every table keeps at most
-                let ceiling = SizeCeiling::new(RENDER_SIZE_CODE_CEILING).map_err(|why| format!("{why:?}"))?;
+                let ceiling =
+                    SizeCeiling::new(RENDER_SIZE_CODE_CEILING).map_err(|why| format!("{why:?}"))?;
                 let size = Size::new(width, height, ceiling).map_err(|why| format!("{why:?}"))?;
-                self.view.resize(window, size).map_err(|why| format!("{why:?}"))
+                self.view
+                    .resize(window, size)
+                    .map_err(|why| format!("{why:?}"))
             }
             None => Ok(()),
         }
