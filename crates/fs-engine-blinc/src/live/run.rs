@@ -170,10 +170,10 @@ impl LiveWindow {
                 }
             }
             let size = (whole_pixels(ctx.width), whole_pixels(ctx.height));
-            if last_size.replace(Some(size)).is_some_and(|before| before != size) {
-                if let Err(why) = router.host.borrow_mut().resize(size.0, size.1) {
-                    eprintln!("live window: resize refused: {why}");
-                }
+            if last_size.replace(Some(size)).is_some_and(|before| before != size)
+                && let Err(why) = router.host.borrow_mut().resize(size.0, size.1)
+            {
+                eprintln!("live window: resize refused: {why}");
             }
             match router.host.borrow_mut().redraw() {
                 Ok(Presenting::Close) => {
