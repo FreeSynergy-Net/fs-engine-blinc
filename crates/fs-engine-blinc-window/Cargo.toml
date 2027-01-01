@@ -19,3 +19,7 @@ fs-core-compositor-contract = { version = "0.1.0", registry = "freesynergy" }
 # The sample window (an example) runs on the fakes of the compositor's kit until the attach client gives the binary a real program host.
 fs-core-compositor-sources = { version = "0.1.0", registry = "freesynergy" }
 fs-core-compositor-kit = { version = "0.1.0", registry = "freesynergy" }
+# T3 (local only, NEVER landed): the file-backed people store and the two compositor ports over it
+fs-core-objects-local = { path = "/srv/FreeSynergy/.scratch/c14/ports-wt/crates/fs-core-objects-local" }
+fs-core-objects-local-ports = { path = "/srv/FreeSynergy/.scratch/c14/ports-wt/crates/fs-core-objects-local-ports" }
+tokio = { version = "1", features = ["rt-multi-thread"] }
