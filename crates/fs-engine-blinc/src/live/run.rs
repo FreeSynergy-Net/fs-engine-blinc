@@ -60,6 +60,26 @@ pub trait LiveHost: 'static {
     fn cursor_of(&self, _target: DrawTarget) -> Cursor {
         Cursor::Default
     }
+
+    /// True when the person may drag the edge of the window (the host then takes the new size through [`LiveHost::resize`]).
+    fn resizable(&self) -> bool {
+        false
+    }
+
+    /// The window has the size `width` x `height` (logical pixels) after the person dragged its edge; the host composes its windows
+    /// again at that size. Called once per changed size, before the next [`LiveHost::redraw`].
+    ///
+    /// # Errors
+    /// The words of the refusal; the windows keep their size.
+    fn resize(&mut self, _width: u32, _height: u32) -> Result<(), String> {
+        Ok(())
+    }
+}
+
+/// A length of Blinc (logical pixels, never negative, far below `u32::MAX`) as whole pixels.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn whole_pixels(length: f32) -> u32 {
+    length.max(0.0).round() as u32
 }
 
 /// The size of the live window for windows of these sizes standing in a row.
@@ -129,7 +149,7 @@ impl LiveWindow {
     /// # Errors
     /// The words of the failure of Blinc (no display, no graphics adapter).
     pub fn run<H: LiveHost>(mut config: WindowConfig, host: H) -> Result<(), String> {
-        config.resizable = false;
+        config.resizable = host.resizable();
         let router = Rc::new(Router {
             host: RefCell::new(Box::new(host)),
             placed: RefCell::new(Vec::new()),
@@ -137,6 +157,7 @@ impl LiveWindow {
             held: RefCell::new(HeldKeys::default()),
             clicks: Clicks::default(),
         });
+        let last_size: Cell<Option<(u32, u32)>> = Cell::new(None);
         let close: CloseSlot = Rc::new(RefCell::new(None));
         WindowedApp::run(config, move |ctx| {
             WindowRaster::enter_loop();
@@ -146,6 +167,12 @@ impl LiveWindow {
                 *close.borrow_mut() = Some(ctx.close_callback());
                 if let Err(why) = router.host.borrow_mut().open() {
                     eprintln!("live window: opening failed: {why}");
+                }
+            }
+            let size = (whole_pixels(ctx.width), whole_pixels(ctx.height));
+            if last_size.replace(Some(size)).is_some_and(|before| before != size) {
+                if let Err(why) = router.host.borrow_mut().resize(size.0, size.1) {
+                    eprintln!("live window: resize refused: {why}");
                 }
             }
             match router.host.borrow_mut().redraw() {
