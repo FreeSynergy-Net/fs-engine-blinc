@@ -35,10 +35,7 @@ pub const UNCHECKED_MARK: &str = "[ ]";
 /// The values the node carries.
 pub fn values(node: &Node) -> FormField {
     FormField {
-        // the compositor gives the words of a form row as the `title` of its place (the description names it with `title = "label-*"`)
-        label: text_of(node, "label")
-            .or_else(|| text_of(node, "title"))
-            .unwrap_or_default(),
+        label: text_of(node, "label").unwrap_or_default(),
         value: text_of(node, "value").unwrap_or_default(),
         placeholder: text_of(node, "placeholder"),
         choices: list_of(node, "choices")

@@ -1275,7 +1275,7 @@ source = "git+https://github.com/FreeSynergy-Net/fs-core-registry?rev=d17fbc6262
 [[package]]
 name = "fs-core-compositor"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-core-compositor?rev=f7150fc7f7ee2dbc2f1ef7c2f4bf33929aeeabda#f7150fc7f7ee2dbc2f1ef7c2f4bf33929aeeabda"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-compositor?rev=b8164efd7d57e32e626d1be32642dd42fa24ba67#b8164efd7d57e32e626d1be32642dd42fa24ba67"
 dependencies = [
  "fs-core-characters",
  "fs-core-code",
@@ -1293,7 +1293,7 @@ dependencies = [
 [[package]]
 name = "fs-core-compositor-component"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-core-compositor?rev=f7150fc7f7ee2dbc2f1ef7c2f4bf33929aeeabda#f7150fc7f7ee2dbc2f1ef7c2f4bf33929aeeabda"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-compositor?rev=b8164efd7d57e32e626d1be32642dd42fa24ba67#b8164efd7d57e32e626d1be32642dd42fa24ba67"
 dependencies = [
  "fs-core-characters",
  "fs-object-grid-layout",
@@ -1304,7 +1304,7 @@ dependencies = [
 [[package]]
 name = "fs-core-compositor-contract"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-core-compositor?rev=f7150fc7f7ee2dbc2f1ef7c2f4bf33929aeeabda#f7150fc7f7ee2dbc2f1ef7c2f4bf33929aeeabda"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-compositor?rev=b8164efd7d57e32e626d1be32642dd42fa24ba67#b8164efd7d57e32e626d1be32642dd42fa24ba67"
 dependencies = [
  "fs-core-code",
  "fs-core-value",
@@ -1313,7 +1313,7 @@ dependencies = [
 [[package]]
 name = "fs-core-compositor-kit"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-core-compositor?rev=f7150fc7f7ee2dbc2f1ef7c2f4bf33929aeeabda#f7150fc7f7ee2dbc2f1ef7c2f4bf33929aeeabda"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-compositor?rev=b8164efd7d57e32e626d1be32642dd42fa24ba67#b8164efd7d57e32e626d1be32642dd42fa24ba67"
 dependencies = [
  "fs-core-compositor",
  "fs-core-compositor-contract",
@@ -1325,7 +1325,7 @@ dependencies = [
 [[package]]
 name = "fs-core-compositor-sources"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-core-compositor?rev=f7150fc7f7ee2dbc2f1ef7c2f4bf33929aeeabda#f7150fc7f7ee2dbc2f1ef7c2f4bf33929aeeabda"
+source = "git+https://github.com/FreeSynergy-Net/fs-core-compositor?rev=b8164efd7d57e32e626d1be32642dd42fa24ba67#b8164efd7d57e32e626d1be32642dd42fa24ba67"
 dependencies = [
  "fs-core-code",
  "fs-core-value",
